@@ -1,0 +1,32 @@
+# macOS / éditeurs
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Environnement local
+.ddev/.global_commands/
+.ddev/db_snapshots/
+.env
+*.sql
+*.sql.gz
+
+# Drupal (pour chaque projet : new/ et partitions/)
+# Dépendances installées par Composer
+*/vendor/
+*/web/core/
+*/web/modules/contrib/
+*/web/themes/contrib/
+*/web/profiles/contrib/
+*/web/libraries/
+*/drush/Commands/contrib/
+
+# Fichiers envoyés sur le site et fichiers privés (PDF des partitions)
+*/web/sites/*/files/
+*/private/
+
+# Réglages contenant des secrets
+*/web/sites/*/settings.local.php
+*/web/sites/*/settings.*.local.php
+*/web/sites/*/services.local.yml
+.htpasswd

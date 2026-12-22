@@ -108,7 +108,7 @@ final class Comptes {
   }
 
   /**
-   * Prénom, sinon prénom + 1, 2, 3… lettres du nom, sinon un numéro.
+   * Prénom, prénomn, prénomno, prénomnom : le premier libre, sinon un numéro.
    *
    * @param string[] $taken
    *   Identifiants déjà pris, en minuscules.
@@ -123,9 +123,10 @@ final class Comptes {
       return '';
     }
     $base = substr($base, 0, 30);
-    for ($n = 0; $n <= strlen($letters); $n++) {
-      if (!in_array($base . substr($letters, 0, $n), $taken, TRUE)) {
-        return $base . substr($letters, 0, $n);
+    foreach ([0, 1, 2, 28] as $length) {
+      $name = $base . substr($letters, 0, $length);
+      if (!in_array($name, $taken, TRUE)) {
+        return $name;
       }
     }
     for ($n = 2; in_array($base . $n, $taken, TRUE); $n++);

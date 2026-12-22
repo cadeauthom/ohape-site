@@ -123,13 +123,14 @@ Zoé;de la Tour;zoe@exemple.fr</pre>
   </ul>
   <details>
     <summary>Comment l’identifiant est choisi</summary>
-    <p>C’est le prénom, en minuscules et sans accents. S’il est déjà pris, on ajoute une lettre du nom, puis deux, et ainsi de suite.</p>
+    <p>C’est le prénom, en minuscules et sans accents. S’il est déjà pris, on ajoute la première lettre du nom, puis les deux premières, puis le nom entier.</p>
     <table>
       <thead><tr><th>Dans l’ordre de la liste</th><th>Identifiant</th></tr></thead>
       <tbody>
         <tr><td>Jean Dupont</td><td>jean</td></tr>
         <tr><td>Jean Martin</td><td>jeanm</td></tr>
         <tr><td>Jean Marchand</td><td>jeanma</td></tr>
+        <tr><td>Jean Mallet</td><td>jeanmallet</td></tr>
         <tr><td>Jean-Pierre Le Gall</td><td>jean-pierre</td></tr>
       </tbody>
     </table>

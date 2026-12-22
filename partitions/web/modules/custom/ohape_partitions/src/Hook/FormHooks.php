@@ -85,7 +85,7 @@ final class FormHooks {
       '#value' => $this->passwordGenerator->generate(32),
     ];
     $form['account']['name']['#title'] = 'Identifiant';
-    $form['account']['name']['#description'] = 'Laissez vide pour le créer à partir du prénom et du nom.';
+    $form['account']['name']['#description'] = 'Laissez vide pour utiliser le prénom : « marie ». S’il est déjà pris, ce sera « mariem », puis « mariema », puis « mariemartin ».';
     $form['account']['name']['#required'] = FALSE;
     $form['account']['name']['#element_validate'][] = [self::class, 'fillName'];
     $form['account']['name']['#weight'] = -10;

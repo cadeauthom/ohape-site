@@ -47,7 +47,7 @@ Deux usages, **deux points d'entrée séparés** :
 - Couper un accès = bloquer le compte (statut « bloqué », effet immédiat).
   Départ d'un musicien → blocage puis suppression (ex. fin de saison).
 - Création en lot (`/gestion/musiciens/importer`) : coller « prénom nom email », identifiant automatique
-  (prénom, sinon prénom + 1, 2, 3… lettres du nom). Liens de connexion renvoyables aux comptes jamais connectés.
+  (prénom, sinon prénom + 1 lettre du nom, puis 2 lettres, puis le nom entier). Liens de connexion renvoyables aux comptes jamais connectés.
 - Données par compte : prénom, nom, identifiant, email (reset mot de passe), mot de passe haché.
 - Drupal garde aussi la date de **dernière visite** (`access`) : mentionnée dans la note RGPD.
 - **Date de dernière connexion CONSERVÉE** (choix explicite, Drupal la stocke par défaut) :

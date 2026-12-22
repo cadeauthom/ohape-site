@@ -8,6 +8,7 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Link;
+use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
 use Drupal\media\MediaInterface;
 use Drupal\ohape_partitions\Concerts;
@@ -25,6 +26,7 @@ final class ViewHooks {
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly Concerts $concerts,
+    private readonly AccountInterface $currentUser,
   ) {}
 
   /**
@@ -50,6 +52,8 @@ final class ViewHooks {
     if (!in_array($view->id(), self::VIEWS, TRUE)) {
       return;
     }
+    // Concerts désactivés : seuls ceux qui gèrent les partitions les voient.
+    $view->result = array_values(array_filter($view->result, static fn($row) => $row->_entity->access('view')));
     $keys = [];
     foreach ($view->result as $i => $row) {
       $media = $row->_entity;
@@ -133,7 +137,7 @@ final class ViewHooks {
     if (!in_array($form_state->get('view')?->id(), self::VIEWS, TRUE) || !isset($form['concert'])) {
       return;
     }
-    $options = ['All' => 'Tous les concerts'] + $this->concerts->options();
+    $options = ['All' => 'Tous les concerts'] + $this->concerts->options($this->gere());
     $form['concert']['#options'] = $options;
     $form['concert']['#weight'] = -3;
     $form['pupitre']['#weight'] = -1;
@@ -174,6 +178,10 @@ final class ViewHooks {
     }
   }
 
+  private function gere(): bool {
+    return $this->currentUser->hasPermission('edit any partition media');
+  }
+
   /**
    * Titres des œuvres, éventuellement d'un seul concert : id => titre.
    */
@@ -183,7 +191,11 @@ final class ViewHooks {
     if (is_scalar($concert) && ctype_digit((string) $concert)) {
       $query->condition('field_concerts', $concert);
     }
-    $titles = array_map(static fn($node) => (string) $node->label(), $storage->loadMultiple($query->execute()));
+    $nodes = $storage->loadMultiple($query->execute());
+    if (!$this->gere()) {
+      $nodes = array_filter($nodes, Concerts::visible(...));
+    }
+    $titles = array_map(static fn($node) => (string) $node->label(), $nodes);
     uasort($titles, 'strnatcasecmp');
     return $titles;
   }

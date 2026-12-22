@@ -3,6 +3,7 @@ langcode: fr
 status: true
 dependencies:
   config:
+    - field.storage.taxonomy_term.field_actif
     - field.storage.taxonomy_term.field_date
     - taxonomy.vocabulary.concert
   module:
@@ -48,6 +49,18 @@ display:
           settings:
             timezone_override: ''
             date_format: d/m/Y
+        field_actif:
+          id: field_actif
+          table: taxonomy_term__field_actif
+          field: field_actif
+          relationship: none
+          plugin_id: field
+          label: État
+          type: boolean
+          settings:
+            format: custom
+            format_custom_false: Désactivé
+            format_custom_true: Activé
         edit_taxonomy_term:
           id: edit_taxonomy_term
           table: taxonomy_term_data
@@ -108,6 +121,7 @@ display:
         - 'languages:language_interface'
         - user.permissions
       tags:
+        - 'config:field.storage.taxonomy_term.field_actif'
         - 'config:field.storage.taxonomy_term.field_date'
   page:
     id: page
@@ -124,4 +138,5 @@ display:
         - 'languages:language_interface'
         - user.permissions
       tags:
+        - 'config:field.storage.taxonomy_term.field_actif'
         - 'config:field.storage.taxonomy_term.field_date'

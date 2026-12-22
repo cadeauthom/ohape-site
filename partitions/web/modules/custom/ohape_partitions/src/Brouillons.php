@@ -17,7 +17,6 @@ final class Brouillons {
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly Titres $titres,
-    private readonly Concerts $concerts,
     private readonly AccountInterface $currentUser,
   ) {}
 
@@ -35,8 +34,6 @@ final class Brouillons {
       'field_pupitres' => array_values($ids),
       'field_oeuvre' => $oeuvre,
       'field_titre_propose' => $oeuvre ? NULL : mb_substr(PupitreGuesser::titrePropose($read['titre']), 0, 255),
-      // Une œuvre connue a déjà ses concerts : on n'en ajoute pas d'office.
-      'field_concert_propose' => $oeuvre ? NULL : $this->concerts->next(),
     ]);
     $media->save();
     return $media;

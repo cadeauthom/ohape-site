@@ -78,7 +78,8 @@ Deux usages, **deux points d'entrée séparés** :
   Flûtes, Hautbois, Basson, Clarinettes (toutes), Saxophones (tous), Trompettes, Cors, Trombones,
   Euphoniums/Saxhorns, Basses (tuba, basse, contrebasse), Percussions, Piano, **Conducteur**, **Autre**.
   (Conducteur séparé de Autre : c'est la partie la plus cherchée.)
-- Vocabulaire **Concert** : nom + champ date (termes créés par l'archiviste).
+- Vocabulaire **Concert** : nom + date + **activé** (`field_actif`) ; programme coché dans le formulaire du concert
+  (enregistré dans `field_concerts` de l'œuvre). **Les musiciens ne voient que les œuvres d'un concert activé**, PDF compris.
 - Type de contenu **Œuvre** : titre, compositeur, arrangeur, éditeur,
   **Concerts** (référence multiple vers termes Concert).
   Une œuvre rejouée à un autre concert : on ajoute le concert à l'œuvre, toutes ses parties suivent.
@@ -104,11 +105,12 @@ Deux usages, **deux points d'entrée séparés** :
 - Créer l'œuvre (et le terme Concert si nouveau), cocher les concerts.
 - **Envoi des PDF** (`/gestion/envoyer`, module `ohape_partitions`, sans module contrib, 50 fichiers max par envoi, un par requête) : chaque fichier devient une
   Partition **non publiée**, invisible pour les musiciens. Titre, partie et pupitre sont lus dans le nom du fichier.
-- **À valider** (`/gestion/valider`) : tableau prérempli (concert, titre, pupitre), modifiable et validable par ligne ou
-  par lot. Valider publie, crée l'œuvre ou le concert si besoin et **ajoute** le concert à l'œuvre (jamais de retrait).
+- **À valider** (`/gestion/valider`) : tableau prérempli (titre, pupitre ; pas de concert à cette étape), modifiable et validable par ligne ou
+  par lot. Valider publie et crée l'œuvre si besoin ; elle devient visible une fois au programme d'un concert activé.
   Le lien nom de fichier → œuvre est gardé dans l'œuvre (`field_noms_fichiers`) et réutilisé aux envois suivants.
 - **Suppressions** : supprimer une partition supprime son PDF ; une œuvre qui a encore des partitions ne peut pas être
-  supprimée ; supprimer un compte ne supprime jamais de partitions.
+  supprimée ; supprimer un compte ne supprime jamais de partitions ; supprimer un concert propose de supprimer
+  son programme et les PDF (sauf les œuvres jouées à un autre concert).
 - **Module custom léger** (`ohape_partitions`) : au `presave` d'un média Partition, si Pupitres est vide,
   le déduire du nom de fichier via une table d'alias
   (« clar », « cl. », « clarinette » → Clarinettes ; « tuba » ; « euph », « saxhorn » → Euphoniums ;

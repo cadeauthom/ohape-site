@@ -1,0 +1,23 @@
+uuid: 3c927d6c-4d4e-47c6-9b5b-1a7306c74f7e
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_actif
+    - taxonomy.vocabulary.concert
+id: taxonomy_term.concert.field_actif
+field_name: field_actif
+entity_type: taxonomy_term
+bundle: concert
+label: Activé
+description: 'Les musiciens voient le programme de ce concert.'
+required: false
+translatable: true
+default_value:
+  -
+    value: 1
+default_value_callback: ''
+settings:
+  on_label: Activé
+  off_label: Désactivé
+field_type: boolean

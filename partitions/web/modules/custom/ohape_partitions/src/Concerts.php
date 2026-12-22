@@ -7,9 +7,11 @@ namespace Drupal\ohape_partitions;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\node\NodeInterface;
+use Drupal\taxonomy\TermInterface;
 
 /**
- * Liste, recherche et création des concerts.
+ * Concerts, leur programme et ce qu'ils rendent visible.
  */
 final class Concerts {
 
@@ -20,12 +22,12 @@ final class Concerts {
   ) {}
 
   /**
-   * Du plus ancien au plus récent : id => [nom, date AAAA-MM-JJ].
+   * Du plus ancien au plus récent : id => [nom, date AAAA-MM-JJ, activé].
    */
   public function all(): array {
     $list = [];
     foreach ($this->entityTypeManager->getStorage('taxonomy_term')->loadByProperties(['vid' => 'concert', 'status' => 1]) as $id => $term) {
-      $list[$id] = [(string) $term->label(), (string) $term->get('field_date')->value];
+      $list[$id] = [(string) $term->label(), (string) $term->get('field_date')->value, self::actif($term)];
     }
     uasort($list, static fn($a, $b) => $a[1] <=> $b[1]);
     return $list;
@@ -34,38 +36,75 @@ final class Concerts {
   /**
    * Du plus récent au plus ancien : id => « Nom (JJ/MM/AAAA) ».
    */
-  public function options(): array {
-    return array_map(
-      static fn($c) => $c[1] ? $c[0] . ' (' . implode('/', array_reverse(explode('-', $c[1]))) . ')' : $c[0],
-      array_reverse($this->all(), TRUE),
-    );
+  public function options(bool $all): array {
+    $options = [];
+    foreach (array_reverse($this->all(), TRUE) as $id => [$name, $date, $actif]) {
+      if ($all || $actif) {
+        $options[$id] = $name . ($date ? ' (' . implode('/', array_reverse(explode('-', $date))) . ')' : '') . ($actif ? '' : ' – désactivé');
+      }
+    }
+    return $options;
   }
 
   /**
-   * Prochain concert, jour même compris.
+   * Prochain concert activé, jour même compris.
    */
   public function next(): ?string {
     $today = $this->dateFormatter->format($this->time->getRequestTime(), 'custom', 'Y-m-d');
-    foreach ($this->all() as $id => [, $date]) {
-      if ($date >= $today) {
+    foreach ($this->all() as $id => [, $date, $actif]) {
+      if ($actif && $date >= $today) {
         return (string) $id;
       }
     }
     return NULL;
   }
 
+  public static function actif(TermInterface $concert): bool {
+    return $concert->get('field_actif')->isEmpty() || (bool) $concert->get('field_actif')->value;
+  }
+
   /**
-   * Concert de ce nom à cette date, créé s'il n'existe pas.
+   * Les musiciens voient les œuvres au programme d'un concert activé.
    */
-  public function findOrCreate(string $name, string $date): string {
-    foreach ($this->all() as $id => [$label, $day]) {
-      if ($day === $date && PupitreGuesser::key($label) === PupitreGuesser::key($name)) {
-        return (string) $id;
+  public static function visible(?NodeInterface $oeuvre): bool {
+    foreach ($oeuvre?->get('field_concerts')->referencedEntities() ?? [] as $concert) {
+      if (self::actif($concert)) {
+        return TRUE;
       }
     }
-    $term = $this->entityTypeManager->getStorage('taxonomy_term')->create(['vid' => 'concert', 'name' => $name, 'field_date' => $date]);
-    $term->save();
-    return (string) $term->id();
+    return FALSE;
+  }
+
+  /**
+   * Œuvres au programme d'un concert, par titre.
+   *
+   * @return \Drupal\node\NodeInterface[]
+   */
+  public function programme(int|string $concert): array {
+    $storage = $this->entityTypeManager->getStorage('node');
+    return $storage->loadMultiple($storage->getQuery()->accessCheck(FALSE)
+      ->condition('type', 'oeuvre')->condition('field_concerts', $concert)->sort('title')->execute());
+  }
+
+  /**
+   * Partitions d'une œuvre, à valider comprises.
+   *
+   * @return int[]
+   */
+  public function partitions(int|string $oeuvre): array {
+    return array_values($this->entityTypeManager->getStorage('media')->getQuery()->accessCheck(FALSE)
+      ->condition('bundle', 'partition')->condition('field_oeuvre', $oeuvre)->execute());
+  }
+
+  /**
+   * Ajoute l'œuvre au programme du concert, ou l'en retire.
+   */
+  public function programmer(NodeInterface $oeuvre, int|string $concert, bool $present): void {
+    $ids = array_column($oeuvre->get('field_concerts')->getValue(), 'target_id');
+    if (in_array($concert, $ids) !== $present) {
+      $ids = $present ? [...$ids, $concert] : array_values(array_filter($ids, static fn($id) => $id != $concert));
+      $oeuvre->set('field_concerts', $ids)->save();
+    }
   }
 
 }

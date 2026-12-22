@@ -3,6 +3,7 @@ langcode: fr
 status: true
 dependencies:
   config:
+    - field.field.taxonomy_term.concert.field_actif
     - field.field.taxonomy_term.concert.field_date
     - taxonomy.vocabulary.concert
   module:
@@ -23,4 +24,5 @@ content:
     region: content
 hidden:
   description: true
+  field_actif: true
   langcode: true

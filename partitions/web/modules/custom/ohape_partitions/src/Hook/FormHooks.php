@@ -52,22 +52,6 @@ final class FormHooks {
   }
 
   /**
-   * Concert : nom et date.
-   */
-  #[Hook('form_taxonomy_term_concert_form_alter')]
-  public function concertForm(array &$form): void {
-    $this->hide($form, ['relations', 'advanced', 'revision', 'revision_information', 'revision_log_message', 'status']);
-    $form['actions']['submit']['#submit'][] = [self::class, 'goToConcerts'];
-    if (isset($form['actions']['overview'])) {
-      $form['actions']['overview']['#access'] = FALSE;
-    }
-  }
-
-  public static function goToConcerts(array $form, FormStateInterface $form_state): void {
-    $form_state->setRedirect('view.concerts.page');
-  }
-
-  /**
    * Partition seule : fichier, libellé, œuvre, pupitres.
    */
   #[Hook('form_media_partition_edit_form_alter')]
@@ -145,11 +129,16 @@ final class FormHooks {
   }
 
   /**
-   * Pas d'onglet « Voir » : la page « Modifier » contient tout.
+   * Pas d'onglets « Voir » ou « Versions » : la page « Modifier » contient tout.
    */
   #[Hook('local_tasks_alter')]
   public function localTasks(array &$tasks): void {
-    unset($tasks['entity.user.canonical']);
+    unset(
+      $tasks['entity.user.canonical'],
+      $tasks['entity.taxonomy_term.canonical'],
+      $tasks['entity.taxonomy_term.delete_form'],
+      $tasks['entity.taxonomy_term.version_history'],
+    );
   }
 
   #[Hook('form_user_form_alter')]

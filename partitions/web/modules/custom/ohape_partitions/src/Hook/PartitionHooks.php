@@ -11,6 +11,7 @@ use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\file\FileInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\media\MediaInterface;
+use Drupal\ohape_partitions\Concerts;
 use Drupal\ohape_partitions\PupitreGuesser;
 use Drupal\ohape_partitions\UploadedNames;
 
@@ -64,14 +65,25 @@ final class PartitionHooks {
   }
 
   /**
-   * Une partition à valider n'est lisible que par ceux qui valident.
+   * Un musicien ne lit que les partitions validées d'un concert activé.
    */
   #[Hook('media_access')]
   public function mediaAccess(MediaInterface $media, string $operation, AccountInterface $account): AccessResultInterface {
-    if ($operation === 'view' && $media->bundle() === 'partition' && !$media->isPublished()) {
-      return AccessResult::allowedIfHasPermission($account, 'edit any partition media')->addCacheableDependency($media);
+    if ($operation !== 'view' || $media->bundle() !== 'partition') {
+      return AccessResult::neutral();
     }
-    return AccessResult::neutral();
+    $manager = AccessResult::allowedIfHasPermission($account, 'edit any partition media')->addCacheableDependency($media);
+    if ($manager->isAllowed() || !$media->isPublished()) {
+      return $manager;
+    }
+    $oeuvre = $media->get('field_oeuvre')->entity;
+    $result = AccessResult::forbiddenIf(!Concerts::visible($oeuvre))->addCacheableDependency($manager);
+    foreach ([$oeuvre, ...($oeuvre?->get('field_concerts')->referencedEntities() ?? [])] as $entity) {
+      if ($entity) {
+        $result->addCacheableDependency($entity);
+      }
+    }
+    return $result;
   }
 
 }

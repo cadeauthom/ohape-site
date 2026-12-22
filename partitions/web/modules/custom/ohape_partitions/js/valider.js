@@ -1,7 +1,7 @@
 /**
  * « À valider » : saisies « + Nouveau… » et changements sur les lignes cochées.
  */
-((settings) => {
+(() => {
   document.addEventListener('DOMContentLoaded', () => {
     const form = document.querySelector('form.validation');
     const bar = form && form.querySelector('[data-lot-barre]');
@@ -11,13 +11,9 @@
     const field = (row, name) => row.querySelector(`select[data-champ="${name}"]`);
     const checked = () => rows.filter((row) => box(row).checked);
 
-    // Affiche la saisie libre et les concerts que l'œuvre a déjà.
+    // Affiche la saisie libre du titre.
     const refresh = (row) => {
-      ['concert', 'titre'].forEach((name) => {
-        row.querySelector(`[data-nouveau="${name}"]`).hidden = field(row, name).value !== 'nouveau';
-      });
-      const known = (settings.ohapeProgrammes || {})[field(row, 'titre').value] || [];
-      row.querySelector('[data-deja]').textContent = known.length ? `Déjà dans : ${known.join(', ')}` : '';
+      row.querySelector('[data-nouveau="titre"]').hidden = field(row, 'titre').value !== 'nouveau';
     };
 
     const boxes = [...form.querySelectorAll('[data-cocher]')];
@@ -54,7 +50,7 @@
         extra.querySelectorAll('[id], [name], [for]').forEach((e) => ['id', 'name', 'for', 'data-drupal-selector'].forEach((a) => e.removeAttribute(a)));
         extra.querySelectorAll('input').forEach((input, i) => {
           input.value = '';
-          input.setAttribute('aria-label', ['Nom', 'Date'][i]);
+          input.setAttribute('aria-label', 'Nouveau titre');
           input.addEventListener('input', () => checked().forEach((row) => {
             row.querySelectorAll(`[data-nouveau="${name}"] input`)[i].value = input.value;
           }));
@@ -80,4 +76,4 @@
     rows.forEach(refresh);
     count();
   });
-})(window.drupalSettings || {});
+})();

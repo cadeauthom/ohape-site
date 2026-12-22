@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Drupal\ohape_partitions\Form;
 
+use Drupal\Component\Utility\Html;
 use Drupal\Core\DependencyInjection\AutowireTrait;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Render\Markup;
 use Drupal\Core\Url;
 use Drupal\media\MediaInterface;
+use Drupal\node\NodeInterface;
 use Drupal\ohape_partitions\Concerts;
 use Drupal\ohape_partitions\PupitreGuesser;
 use Drupal\ohape_partitions\Titres;
@@ -19,7 +22,7 @@ use Drupal\ohape_partitions\Titres;
  * Tableau des partitions à valider (médias non publiés).
  *
  * Valeurs des listes : « o:12 » œuvre existante, « t:Titre » titre proposé,
- * « nouveau » saisie libre. Le concert choisi s'ajoute à ceux de l'œuvre.
+ * « nouveau » saisie libre. Le concert se choisit ensuite, dans son programme.
  */
 final class ValiderForm extends FormBase {
 
@@ -34,7 +37,6 @@ final class ValiderForm extends FormBase {
     protected EntityTypeManagerInterface $entityTypeManager,
     protected FileUrlGeneratorInterface $fileUrlGenerator,
     protected Titres $titres,
-    protected Concerts $concerts,
   ) {}
 
   public function getFormId(): string {
@@ -69,14 +71,11 @@ final class ValiderForm extends FormBase {
     uksort($rows, static fn($a, $b) => strnatcasecmp($rows[$a][1], $rows[$b][1]) ?: $a <=> $b);
     $rows = array_slice($rows, 0, self::MAX, TRUE);
 
-    $existing = $programmes = [];
-    $concerts = $this->concerts->options();
+    $existing = [];
     foreach ($this->titres->oeuvres() as $oeuvre) {
       $existing['o:' . $oeuvre->id()] = (string) $oeuvre->label();
-      $programmes['o:' . $oeuvre->id()] = array_values(array_intersect_key($concerts, array_flip(array_column($oeuvre->get('field_concerts')->getValue(), 'target_id'))));
     }
     $titles = array_filter(['Œuvres existantes' => $existing]) + ['nouveau' => '+ Nouveau titre…'];
-    $concertOptions = ['' => 'Aucun ajout'] + $concerts + ['nouveau' => '+ Nouveau concert…'];
     $pupitres = [];
     foreach ($this->entityTypeManager->getStorage('taxonomy_term')->loadTree('pupitre') as $term) {
       $pupitres[$term->tid] = $term->name;
@@ -84,7 +83,6 @@ final class ValiderForm extends FormBase {
 
     $form['#attributes']['class'][] = 'validation';
     $form['#attached']['library'][] = 'ohape_partitions/valider';
-    $form['#attached']['drupalSettings']['ohapeProgrammes'] = $programmes;
 
     // En premier : la touche Entrée enregistre, elle ne valide rien.
     $form['actions'] = [
@@ -99,7 +97,7 @@ final class ValiderForm extends FormBase {
     ];
     $form['lot'] = [
       '#type' => 'inline_template',
-      '#template' => '<div class="lot" data-lot-barre hidden><strong data-lot-compte></strong><div><label>Concert <select data-lot="concert"></select></label></div><div><label>Titre <select data-lot="titre"></select></label></div><div><label>Pupitre <select data-lot="pupitre"></select></label></div></div>',
+      '#template' => '<div class="lot" data-lot-barre hidden><strong data-lot-compte></strong><div><label>Titre <select data-lot="titre"></select></label></div><div><label>Pupitre <select data-lot="pupitre"></select></label></div></div>',
     ];
     if ($total > self::MAX) {
       $form['reste'] = ['#markup' => '<p>Les ' . self::MAX . ' premières partitions sur ' . $total . ' sont affichées. Les suivantes apparaîtront au fur et à mesure.</p>'];
@@ -110,7 +108,7 @@ final class ValiderForm extends FormBase {
       '#tree' => TRUE,
       '#header' => [
         ['data' => ['#type' => 'inline_template', '#template' => '<input type="checkbox" data-cocher="tout" aria-label="Tout cocher">']],
-        'Fichier', 'Concert', 'Titre', 'Pupitre', '',
+        'Fichier', 'Titre', 'Pupitre', '',
       ],
     ];
     $group = NULL;
@@ -124,17 +122,17 @@ final class ValiderForm extends FormBase {
             '#type' => 'inline_template',
             '#template' => '<label><input type="checkbox" data-cocher="{{ g }}"> {{ t }} <span>({{ n }})</span></label>',
             '#context' => ['g' => "g$id", 't' => $title !== '' ? $title : 'Titre non reconnu', 'n' => $counts[$value]],
-            '#wrapper_attributes' => ['colspan' => 6],
+            '#wrapper_attributes' => ['colspan' => 5],
           ],
         ];
         $groupId = "g$id";
       }
-      $form['lignes'][$id] = $this->row($drafts[$id], $value, $titles, $concertOptions, $pupitres) + ['#attributes' => ['data-ligne' => $groupId]];
+      $form['lignes'][$id] = $this->row($drafts[$id], $value, $titles, $pupitres) + ['#attributes' => ['data-ligne' => $groupId]];
     }
     return $form;
   }
 
-  private function row(MediaInterface $media, string $title, array $titles, array $concerts, array $pupitres): array {
+  private function row(MediaInterface $media, string $title, array $titles, array $pupitres): array {
     $file = $media->get('field_media_document')->entity;
     $ids = array_column($media->get('field_pupitres')->getValue(), 'target_id');
     $current = implode('-', $ids);
@@ -156,15 +154,6 @@ final class ValiderForm extends FormBase {
           '#attributes' => ['target' => '_blank'],
         ],
         'partie' => ['#type' => 'textfield', '#title' => 'Nom affiché', '#default_value' => $media->label(), '#maxlength' => 255, '#size' => 20],
-      ],
-      'concert' => [
-        'choix' => ['#type' => 'select', '#title' => 'Concert', '#options' => $concerts, '#default_value' => (string) $media->get('field_concert_propose')->target_id, '#attributes' => ['data-champ' => 'concert']] + $hidden,
-        'nouveau' => [
-          '#type' => 'container', '#attributes' => ['data-nouveau' => 'concert'],
-          'nom' => ['#type' => 'textfield', '#title' => 'Nom du concert', '#maxlength' => 255, '#size' => 20],
-          'date' => ['#type' => 'date', '#title' => 'Date'],
-        ],
-        'deja' => ['#type' => 'inline_template', '#template' => '<div class="description" data-deja></div>'],
       ],
       'titre' => [
         'choix' => ['#type' => 'select', '#title' => 'Titre', '#options' => $titles, '#default_value' => $title, '#attributes' => ['data-champ' => 'titre']] + $hidden,
@@ -195,9 +184,6 @@ final class ValiderForm extends FormBase {
       if ($row['titre']['choix'] === 'nouveau' && PupitreGuesser::key($row['titre']['nouveau']['nom']) === '') {
         $form_state->setErrorByName("lignes][$id][titre][nouveau][nom", 'Écrivez le nouveau titre.');
       }
-      if ($row['concert']['choix'] === 'nouveau' && (trim($row['concert']['nouveau']['nom']) === '' || !$row['concert']['nouveau']['date'])) {
-        $form_state->setErrorByName("lignes][$id][concert][nouveau][nom", 'Indiquez le nom et la date du nouveau concert.');
-      }
     }
   }
 
@@ -206,6 +192,7 @@ final class ValiderForm extends FormBase {
     $targets = $action === 'garder' ? [] : $this->targets($form_state);
     $drafts = $this->drafts();
     $done = 0;
+    $hidden = [];
     foreach ($form_state->getValue('lignes') ?? [] as $id => $row) {
       // Déjà traitée dans un autre onglet, ou ligne de titre du tableau.
       if (!isset($drafts[$id], $row['titre']['choix'])) {
@@ -221,7 +208,10 @@ final class ValiderForm extends FormBase {
       // Les saisies des autres lignes sont gardées aussi.
       $this->fill($media, $row);
       if ($chosen) {
-        $this->publish($media);
+        $oeuvre = $this->publish($media);
+        if (!Concerts::visible($oeuvre)) {
+          $hidden[$oeuvre->id()] = $oeuvre->label();
+        }
         $done++;
       }
       $media->save();
@@ -233,6 +223,10 @@ final class ValiderForm extends FormBase {
       'supprimer' => $this->formatPlural($done, '1 fichier supprimé.', '@count fichiers supprimés.') . $rest,
       default => 'Modifications enregistrées.' . $rest,
     });
+    if ($hidden) {
+      $this->messenger()->addWarning(Markup::create('Pas encore visible par les musiciens : ' . Html::escape(implode(', ', $hidden))
+        . '. Pour cela, <a href="' . Url::fromRoute('view.concerts.page')->toString() . '">ajoutez-le au programme d’un concert activé</a>.'));
+    }
   }
 
   /**
@@ -251,32 +245,21 @@ final class ValiderForm extends FormBase {
       default => [NULL, $new !== '' ? $new : NULL],
     };
     $media->set('field_oeuvre', $oeuvre)->set('field_titre_propose', $title);
-
-    $concert = $row['concert']['choix'];
-    if ($concert === 'nouveau') {
-      $name = trim($row['concert']['nouveau']['nom']);
-      $date = $row['concert']['nouveau']['date'];
-      $concert = $name !== '' && $date ? $this->concerts->findOrCreate($name, $date) : NULL;
-    }
-    $media->set('field_concert_propose', $concert ?: NULL);
   }
 
   /**
-   * Crée ou retrouve l'œuvre, lui ajoute le concert et publie.
+   * Crée ou retrouve l'œuvre et publie.
    */
-  private function publish(MediaInterface $media): void {
+  private function publish(MediaInterface $media): NodeInterface {
     $title = (string) $media->get('field_titre_propose')->value;
     $oeuvre = $media->get('field_oeuvre')->entity ?? $this->titres->find($title)
       ?? $this->entityTypeManager->getStorage('node')->create(['type' => 'oeuvre', 'title' => $title, 'uid' => $this->currentUser()->id()]);
-    $concert = $media->get('field_concert_propose')->target_id;
-    if ($concert && !in_array($concert, array_column($oeuvre->get('field_concerts')->getValue(), 'target_id'))) {
-      $oeuvre->get('field_concerts')->appendItem($concert);
-    }
     if ($file = $media->get('field_media_document')->entity) {
       $this->titres->remember($oeuvre, [PupitreGuesser::parse($file->getFilename())['titre']]);
     }
     $oeuvre->save();
-    $media->set('field_oeuvre', $oeuvre)->set('field_titre_propose', NULL)->set('field_concert_propose', NULL)->setPublished();
+    $media->set('field_oeuvre', $oeuvre)->set('field_titre_propose', NULL)->setPublished();
+    return $oeuvre;
   }
 
   /**

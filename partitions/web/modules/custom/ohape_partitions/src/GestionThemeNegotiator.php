@@ -13,7 +13,7 @@ use Drupal\Core\Theme\ThemeNegotiatorInterface;
 final class GestionThemeNegotiator implements ThemeNegotiatorInterface {
 
   private const ROUTES = [
-    'media_bulk_upload.upload_form',
+    'ohape_partitions.envoi',
     'view.partitions_gestion.page',
     'entity.media.edit_form',
     'entity.media.delete_form',

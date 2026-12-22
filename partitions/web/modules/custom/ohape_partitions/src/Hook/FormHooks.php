@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Drupal\ohape_partitions\Hook;
 
-use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Password\PasswordGeneratorInterface;
-use Symfony\Component\HttpFoundation\RequestStack;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\user\NotificationHandler;
 
 /**
  * Réduit les formulaires de gestion aux champs utiles.
@@ -16,8 +16,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 final class FormHooks {
 
   public function __construct(
-    private readonly EntityTypeManagerInterface $entityTypeManager,
-    private readonly RequestStack $requestStack,
+    private readonly AccountInterface $currentUser,
     private readonly PasswordGeneratorInterface $passwordGenerator,
   ) {}
 
@@ -27,6 +26,7 @@ final class FormHooks {
   #[Hook('form_node_oeuvre_form_alter')]
   public function oeuvreForm(array &$form): void {
     $this->hide($form, ['advanced', 'meta', 'author', 'options', 'revision', 'revision_information', 'revision_log', 'status']);
+    $this->hide($form, ['field_noms_fichiers']);
     $form['actions']['submit']['#value'] = 'Enregistrer et envoyer les PDF';
     $form['actions']['submit']['#submit'][] = [self::class, 'goToUpload'];
   }
@@ -38,8 +38,7 @@ final class FormHooks {
   }
 
   public static function goToUpload(array $form, FormStateInterface $form_state): void {
-    $form_state->setRedirect('media_bulk_upload.upload_form', ['media_bulk_config' => 'partitions'],
-      ['query' => ['oeuvre' => $form_state->getFormObject()->getEntity()->id()]]);
+    $form_state->setRedirect('ohape_partitions.envoi', [], ['query' => ['oeuvre' => $form_state->getFormObject()->getEntity()->id()]]);
   }
 
   public static function goToOeuvres(array $form, FormStateInterface $form_state): void {
@@ -77,38 +76,6 @@ final class FormHooks {
   }
 
   /**
-   * Envoi en lot : les fichiers et l'œuvre.
-   */
-  #[Hook('form_media_bulk_upload_form_alter')]
-  public function bulkForm(array &$form): void {
-    $this->hide($form, ['information_wrapper']);
-    $form['file_upload']['#title'] = 'Fichiers PDF';
-    $form['file_upload']['#description'] = 'Jusqu’à ' . ini_get('max_file_uploads') . ' fichiers à la fois. Le pupitre est déduit du nom du fichier (« Clarinette 1.pdf »).';
-    $form['submit']['#value'] = 'Ajouter ces partitions';
-    if (!isset($form['fields']['shared'])) {
-      return;
-    }
-    $shared = &$form['fields']['shared'];
-    $form['fields']['#type'] = 'container';
-    $form['fields']['#weight'] = -10;
-    $this->hide($shared, ['advanced', 'revision', 'revision_information', 'revision_log_message']);
-    if (!isset($shared['field_oeuvre']['widget'][0]['target_id'])) {
-      return;
-    }
-    $element = &$shared['field_oeuvre']['widget'][0]['target_id'];
-    // Sans œuvre, les partitions seraient introuvables.
-    $element['#required'] = TRUE;
-    $element['#description'] = 'Tapez les premières lettres du titre, puis choisissez dans la liste.';
-    $id = $this->requestStack->getCurrentRequest()?->query->get('oeuvre');
-    if (is_string($id) && ctype_digit($id)) {
-      $oeuvre = $this->entityTypeManager->getStorage('node')->load($id);
-      if ($oeuvre?->bundle() === 'oeuvre' && $oeuvre->access('view')) {
-        $element['#default_value'] = $oeuvre;
-      }
-    }
-  }
-
-  /**
    * Nouveau compte : pas de mot de passe à saisir, un lien part par email.
    */
   #[Hook('form_user_register_form_alter')]
@@ -142,11 +109,34 @@ final class FormHooks {
   }
 
   #[Hook('form_user_form_alter')]
-  public function userForm(array &$form): void {
+  public function userForm(array &$form, FormStateInterface $form_state): void {
     $this->hide($form, ['language']);
     $form['account']['mail']['#description'] = '';
     if (isset($form['account']['roles']['authenticated'])) {
       $form['account']['roles']['authenticated']['#access'] = FALSE;
+    }
+    $account = $form_state->getFormObject()->getEntity();
+    if ($this->currentUser->hasPermission('administer users') && $account->id() != $this->currentUser->id()) {
+      $form['account']['pass']['#access'] = FALSE;
+      $form['actions']['reset'] = [
+        '#type' => 'submit',
+        '#value' => 'Envoyer un email pour changer le mot de passe',
+        '#submit' => [[self::class, 'sendReset']],
+        '#limit_validation_errors' => [],
+        '#access' => $account->isActive() && $account->getEmail(),
+        '#attributes' => ['class' => ['button--secondary']],
+        '#weight' => 6,
+      ];
+    }
+  }
+
+  public static function sendReset(array $form, FormStateInterface $form_state): void {
+    $account = $form_state->getFormObject()->getEntity();
+    if (\Drupal::service(NotificationHandler::class)->sendPasswordReset($account)) {
+      \Drupal::messenger()->addStatus('Email envoyé à ' . $account->getEmail() . '. Le lien est valable 7 jours.');
+    }
+    else {
+      \Drupal::messenger()->addError('L’email n’a pas pu être envoyé.');
     }
   }
 

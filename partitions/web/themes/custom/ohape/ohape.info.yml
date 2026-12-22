@@ -9,6 +9,7 @@ libraries:
   - ohape/global
 regions:
   header: En-tête
+  account: Compte
   nav: Menu
   highlighted: Messages
   content: Contenu

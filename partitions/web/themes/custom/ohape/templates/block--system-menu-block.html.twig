@@ -1,0 +1,4 @@
+{# Intitulé pour les lecteurs d'écran, absent du texte copié. #}
+<nav aria-label="{{ configuration.label }}"{{ attributes|without('role', 'aria-labelledby') }}>
+  {{ content }}
+</nav>

@@ -5,11 +5,14 @@
       <img src="/{{ directory }}/logo.png" alt="" width="41" height="52">
       <span><strong>OHAPE</strong> <span class="brand-sub">Partothèque</span></span>
     </a>
-    <div class="site-nav">
-      {{ page.nav }}
+    <div class="site-nav site-account">
+      {{ page.account }}
       <button type="button" class="theme-toggle" data-theme-toggle hidden></button>
     </div>
   </div>
+  {% if page.nav %}
+    <div class="site-nav site-menu"><div class="wrap">{{ page.nav }}</div></div>
+  {% endif %}
 </header>
 <main id="contenu" class="wrap" tabindex="-1">
   {{ page.highlighted }}

@@ -54,7 +54,7 @@ h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 1rem; }
 
 /* Bandeau toujours sombre : le logo a des lettres blanches. */
 .site-header { background: #111; color: #fff; border-bottom: 3px solid var(--orange); }
-.site-header .wrap { max-width: 76rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; padding-block: .6rem; }
+.site-header > .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; padding-block: .6rem; }
 .brand { display: flex; align-items: center; gap: .75rem; color: #fff; text-decoration: none; }
 .brand strong { color: var(--orange); font-size: 1.35rem; letter-spacing: .06em; }
 .brand-sub { margin-left: .35rem; }
@@ -112,3 +112,29 @@ a.button { display: inline-flex; align-items: center; }
 @media (max-width: 40rem) {
   .view-oeuvres, .view-concerts, .view-musiciens, .view-partitions-gestion { overflow-x: auto; }
 }
+.button--secondary, input.button--secondary[type="submit"] { background: transparent; border: 1px solid var(--control); color: var(--text); }
+.button--secondary:hover, input.button--secondary[type="submit"]:hover { background: var(--hover); }
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+main form.ohape-partitions-envoi .form-wrapper, main form.ohape-partitions-envoi fieldset { max-width: none; }
+fieldset table { margin-bottom: 0; }
+fieldset td .form-item { margin: 0; }
+
+/* Menu principal : une ligne sous le bandeau, inutile s'il n'a qu'un lien. */
+.site-menu { border-top: 1px solid #333; }
+.site-menu > .wrap { width: 100%; }
+.site-menu:not(:has(li + li)) { display: none; }
+
+/* Barre d'administration, assortie au thème. */
+#toolbar-administration .toolbar-tray, #toolbar-administration .toolbar-tray-horizontal .toolbar-lining,
+#toolbar-administration .toolbar-tray .menu-item, #toolbar-administration .toolbar-toggle-orientation {
+  background-color: var(--surface); border-color: var(--line); color: var(--text); }
+#toolbar-administration .toolbar-tray a, #toolbar-administration .toolbar-tray button { color: var(--text); }
+#toolbar-administration .toolbar-tray a:hover, #toolbar-administration .toolbar-tray a.is-active { color: var(--link); }
+#toolbar-administration .toolbar-bar .toolbar-tab > .toolbar-item.is-active { background: var(--surface); color: var(--text); }
+:root[data-theme="dark"] #toolbar-administration .toolbar-bar .toolbar-icon-menu::before { filter: brightness(0) invert(1); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) #toolbar-administration .toolbar-bar .toolbar-icon-menu::before { filter: brightness(0) invert(1); }
+}
+
+/* Onglets « Voir / Modifier ». */
+main ul:has(> li > a[data-drupal-link-system-path]) { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; margin: 0 0 1rem; padding: 0; }

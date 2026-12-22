@@ -5,3 +5,5 @@ services:
   Drupal\ohape_partitions\GestionThemeNegotiator:
     tags:
       - { name: theme_negotiator, priority: 100 }
+  Drupal\ohape_partitions\Titres:
+    autowire: true

@@ -1,0 +1,19 @@
+uuid: 953a1ce6-480c-454b-97d3-6f688b58aac6
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_noms_fichiers
+    - node.type.oeuvre
+id: node.oeuvre.field_noms_fichiers
+field_name: field_noms_fichiers
+entity_type: node
+bundle: oeuvre
+label: 'Titres reconnus dans les noms de fichiers'
+description: 'Rempli automatiquement à l’envoi : un fichier portant l’un de ces titres est rattaché à cette œuvre.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

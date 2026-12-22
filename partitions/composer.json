@@ -20,7 +20,6 @@
         "drupal/core-project-message": "^11.5",
         "drupal/core-recipe-unpack": "^11.5",
         "drupal/core-recommended": "^11.5",
-        "drupal/media_bulk_upload": "^3.0",
         "drush/drush": "^13.8"
     },
     "conflict": {

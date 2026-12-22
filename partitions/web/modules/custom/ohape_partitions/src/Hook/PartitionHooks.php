@@ -6,8 +6,10 @@ namespace Drupal\ohape_partitions\Hook;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\file\FileInterface;
 use Drupal\media\MediaInterface;
 use Drupal\ohape_partitions\PupitreGuesser;
+use Drupal\ohape_partitions\UploadedNames;
 
 /**
  * Pré-remplit les partitions à l'enregistrement.
@@ -16,7 +18,18 @@ final class PartitionHooks {
 
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
+    private readonly UploadedNames $uploadedNames,
   ) {}
+
+  /**
+   * Garde le nom envoyé quand deux fichiers portent le même.
+   */
+  #[Hook('file_presave')]
+  public function filePresave(FileInterface $file): void {
+    if ($file->isNew()) {
+      $file->setFilename($this->uploadedNames->original((string) $file->getFilename()));
+    }
+  }
 
   /**
    * Complète le libellé et les pupitres, sans écraser une saisie.

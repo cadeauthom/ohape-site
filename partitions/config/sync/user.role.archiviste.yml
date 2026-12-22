@@ -8,7 +8,6 @@ dependencies:
     - taxonomy.vocabulary.concert
   module:
     - media
-    - media_bulk_upload
     - node
     - system
     - taxonomy
@@ -30,5 +29,4 @@ permissions:
   - 'edit any oeuvre content'
   - 'edit any partition media'
   - 'edit terms in concert'
-  - 'use partitions bulk upload form'
   - 'view media'

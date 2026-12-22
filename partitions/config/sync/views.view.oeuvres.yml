@@ -71,7 +71,7 @@ display:
             alter_text: true
             text: 'Envoyer des PDF'
             make_link: true
-            path: 'media/bulk-upload/partitions?oeuvre={{ nid }}'
+            path: 'gestion/envoyer?oeuvre={{ nid }}'
           type: number_unformatted
         edit_node:
           id: edit_node

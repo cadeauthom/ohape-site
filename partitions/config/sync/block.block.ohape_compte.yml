@@ -11,7 +11,7 @@ dependencies:
     - ohape
 id: ohape_compte
 theme: ohape
-region: nav
+region: account
 weight: 1
 provider: null
 plugin: 'system_menu_block:account'

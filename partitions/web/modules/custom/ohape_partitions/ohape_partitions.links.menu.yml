@@ -17,8 +17,7 @@ ohape_partitions.concerts:
 ohape_partitions.envoyer:
   title: 'Envoyer des PDF'
   menu_name: main
-  route_name: media_bulk_upload.upload_form
-  route_parameters: { media_bulk_config: partitions }
+  route_name: ohape_partitions.envoi
   weight: 3
 ohape_partitions.verifier:
   title: 'À vérifier'

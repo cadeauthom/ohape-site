@@ -12,6 +12,7 @@ use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Link;
 use Drupal\media\MediaInterface;
 use Drupal\ohape_partitions\PupitreGuesser;
+use Drupal\views\Plugin\views\query\QueryPluginBase;
 use Drupal\views\ViewExecutable;
 
 /**
@@ -111,9 +112,57 @@ final class ViewHooks {
       $options[$id] = $date ? $label . ' (' . $this->dateFormatter->format(strtotime($date . ' 12:00'), 'custom', 'd/m/Y') . ')' : $label;
     }
     $form['concert']['#options'] = $options;
+    $form['concert']['#weight'] = -3;
+    $form['pupitre']['#weight'] = -1;
+
+    $input = $form_state->getUserInput();
+    $titles = $this->titles($input['concert'] ?? 'All');
+    $chosen = $input['titre'] ?? 'All';
+    if ($chosen !== 'All' && !isset($titles[$chosen])) {
+      // Lien direct vers une œuvre hors du concert choisi, ou titre inconnu.
+      $titles += array_intersect_key($this->titles('All'), [$chosen => 1]);
+    }
+    if (!isset($titles[$chosen])) {
+      $input['titre'] = 'All';
+      $form_state->setUserInput($input);
+    }
+    $form['titre'] = [
+      '#type' => 'select',
+      '#title' => 'Titre',
+      '#options' => ['All' => 'Tous les titres'] + $titles,
+      '#default_value' => 'All',
+      '#weight' => -2,
+    ];
+    $form['#attributes']['data-filtre-auto'] = '';
+    $form['#attached']['library'][] = 'ohape_partitions/filtres';
     if (isset($form['pupitre']['#options']['All'])) {
       $form['pupitre']['#options']['All'] = 'Tous les pupitres';
     }
+  }
+
+  /**
+   * Filtre par titre.
+   */
+  #[Hook('views_query_alter')]
+  public function queryAlter(ViewExecutable $view, QueryPluginBase $query): void {
+    $id = (string) ($view->getExposedInput()['titre'] ?? 'All');
+    if (in_array($view->id(), self::VIEWS, TRUE) && ctype_digit($id) && isset($this->titles('All')[$id])) {
+      $query->addWhere(1, 'media__field_oeuvre.field_oeuvre_target_id', $id);
+    }
+  }
+
+  /**
+   * Titres des œuvres, éventuellement d'un seul concert : id => titre.
+   */
+  private function titles(mixed $concert): array {
+    $storage = $this->entityTypeManager->getStorage('node');
+    $query = $storage->getQuery()->accessCheck(TRUE)->condition('type', 'oeuvre');
+    if (is_scalar($concert) && ctype_digit((string) $concert)) {
+      $query->condition('field_concerts', $concert);
+    }
+    $titles = array_map(static fn($node) => (string) $node->label(), $storage->loadMultiple($query->execute()));
+    uasort($titles, 'strnatcasecmp');
+    return $titles;
   }
 
   /**

@@ -58,21 +58,6 @@ display:
           group_rows: true
           multi_type: separator
           separator: ', '
-        nid:
-          id: nid
-          table: node_field_data
-          field: nid
-          relationship: none
-          entity_type: node
-          entity_field: nid
-          plugin_id: field
-          label: Partitions
-          alter:
-            alter_text: true
-            text: 'Envoyer des PDF'
-            make_link: true
-            path: 'gestion/envoyer?oeuvre={{ nid }}'
-          type: number_unformatted
         edit_node:
           id: edit_node
           table: node

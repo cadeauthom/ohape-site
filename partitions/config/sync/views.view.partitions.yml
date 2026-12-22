@@ -77,6 +77,15 @@ display:
           group_rows: true
           multi_type: separator
           separator: ', '
+        edit_media:
+          id: edit_media
+          table: media
+          field: edit_media
+          relationship: none
+          entity_type: media
+          plugin_id: entity_link_edit
+          label: Action
+          text: Modifier
       pager:
         type: none
         options:
@@ -186,6 +195,9 @@ display:
               field: title
               rendered: true
               rendered_strip: false
+          info:
+            edit_media:
+              empty_column: true
       row:
         type: fields
       query:

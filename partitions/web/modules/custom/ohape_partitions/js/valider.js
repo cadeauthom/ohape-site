@@ -1,0 +1,82 @@
+/**
+ * « À valider » : saisies « + Nouveau… » et changements sur les lignes cochées.
+ */
+((settings) => {
+  document.addEventListener('DOMContentLoaded', () => {
+    const form = document.querySelector('form.validation');
+    const bar = form && form.querySelector('[data-lot-barre]');
+    if (!bar) return;
+    const rows = [...form.querySelectorAll('tr[data-ligne]')];
+    const box = (row) => row.querySelector('input[type="checkbox"]');
+    const field = (row, name) => row.querySelector(`select[data-champ="${name}"]`);
+    const checked = () => rows.filter((row) => box(row).checked);
+
+    // Affiche la saisie libre et les concerts que l'œuvre a déjà.
+    const refresh = (row) => {
+      ['concert', 'titre'].forEach((name) => {
+        row.querySelector(`[data-nouveau="${name}"]`).hidden = field(row, name).value !== 'nouveau';
+      });
+      const known = (settings.ohapeProgrammes || {})[field(row, 'titre').value] || [];
+      row.querySelector('[data-deja]').textContent = known.length ? `Déjà dans : ${known.join(', ')}` : '';
+    };
+
+    const boxes = [...form.querySelectorAll('[data-cocher]')];
+    const members = (b) => rows.filter((row) => b.dataset.cocher === 'tout' || row.dataset.ligne === b.dataset.cocher);
+    const count = () => {
+      const n = checked().length;
+      bar.hidden = n === 0;
+      bar.querySelector('[data-lot-compte]').textContent = n > 1 ? `Changer les ${n} lignes cochées :` : 'Changer la ligne cochée :';
+      boxes.forEach((b) => {
+        const list = members(b);
+        const on = list.filter((row) => box(row).checked).length;
+        b.checked = on === list.length;
+        b.indeterminate = on > 0 && on < list.length;
+      });
+    };
+    boxes.forEach((b) => b.addEventListener('change', () => {
+      members(b).forEach((row) => { box(row).checked = b.checked; });
+      count();
+    }));
+
+    // Barre de lot : mêmes choix que les lignes, appliqués aussitôt.
+    bar.querySelectorAll('select[data-lot]').forEach((select) => {
+      const name = select.dataset.lot;
+      select.append(new Option('Ne pas changer', '-'));
+      [...field(rows[0], name).children].forEach((child) => {
+        // Les pupitres doubles (« 9-10 ») sont propres à une ligne.
+        if (name !== 'pupitre' || !child.value.includes('-')) select.append(child.cloneNode(true));
+      });
+      select.value = '-';
+      const extra = name === 'pupitre' ? null : rows[0].querySelector(`[data-nouveau="${name}"]`).cloneNode(true);
+      if (extra) {
+        extra.hidden = true;
+        extra.querySelectorAll('[id], [name], [for]').forEach((e) => ['id', 'name', 'for', 'data-drupal-selector'].forEach((a) => e.removeAttribute(a)));
+        extra.querySelectorAll('input').forEach((input, i) => {
+          input.value = '';
+          input.setAttribute('aria-label', ['Nom', 'Date'][i]);
+          input.addEventListener('input', () => checked().forEach((row) => {
+            row.querySelectorAll(`[data-nouveau="${name}"] input`)[i].value = input.value;
+          }));
+        });
+        select.closest('label').after(extra);
+      }
+      select.addEventListener('change', () => {
+        if (extra) extra.hidden = select.value !== 'nouveau';
+        if (select.value === '-') return;
+        checked().forEach((row) => { field(row, name).value = select.value; refresh(row); });
+      });
+    });
+
+    form.addEventListener('change', (event) => {
+      const row = event.target.closest('tr[data-ligne]');
+      if (row) refresh(row);
+      count();
+    });
+    form.addEventListener('click', (event) => {
+      const text = event.target.dataset.confirmer;
+      if (text && !window.confirm(text)) event.preventDefault();
+    });
+    rows.forEach(refresh);
+    count();
+  });
+})(window.drupalSettings || {});

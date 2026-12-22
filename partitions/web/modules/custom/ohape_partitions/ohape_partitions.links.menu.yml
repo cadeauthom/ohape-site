@@ -20,9 +20,9 @@ ohape_partitions.envoyer:
   route_name: ohape_partitions.envoi
   weight: 3
 ohape_partitions.verifier:
-  title: 'À vérifier'
+  title: 'À valider'
   menu_name: main
-  route_name: view.partitions_gestion.page
+  route_name: ohape_partitions.valider
   weight: 4
 ohape_partitions.musiciens:
   title: 'Musiciens'

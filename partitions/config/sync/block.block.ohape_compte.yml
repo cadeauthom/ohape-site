@@ -1,33 +1,20 @@
-uuid: 19496ece-dd20-414f-988b-2a2b45efcc8c
+uuid: cd3a6018-a73b-4946-97f8-0541de6626de
 langcode: fr
 status: true
 dependencies:
-  config:
-    - system.menu.account
   module:
-    - system
-    - user
+    - ohape_partitions
   theme:
     - ohape
 id: ohape_compte
 theme: ohape
 region: account
-weight: 1
+weight: 0
 provider: null
-plugin: 'system_menu_block:account'
+plugin: ohape_compte
 settings:
-  id: 'system_menu_block:account'
+  id: ohape_compte
   label: Compte
   label_display: '0'
-  provider: system
-  level: 1
-  depth: 1
-  expand_all_items: false
-visibility:
-  user_role:
-    id: user_role
-    negate: false
-    context_mapping:
-      user: '@user.current_user_context:current_user'
-    roles:
-      authenticated: authenticated
+  provider: ohape_partitions
+visibility: {  }

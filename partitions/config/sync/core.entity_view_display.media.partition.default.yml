@@ -3,9 +3,11 @@ langcode: fr
 status: true
 dependencies:
   config:
+    - field.field.media.partition.field_concert_propose
     - field.field.media.partition.field_media_document
     - field.field.media.partition.field_oeuvre
     - field.field.media.partition.field_pupitres
+    - field.field.media.partition.field_titre_propose
     - media.type.partition
   module:
     - file
@@ -40,6 +42,8 @@ content:
     region: content
 hidden:
   created: true
+  field_concert_propose: true
+  field_titre_propose: true
   langcode: true
   name: true
   thumbnail: true

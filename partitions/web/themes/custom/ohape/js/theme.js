@@ -18,6 +18,18 @@
   apply();
 
   document.addEventListener('DOMContentLoaded', () => {
+    // Le menu du compte se ferme par un clic ailleurs ou Échap.
+    const menu = document.querySelector('details.compte');
+    if (menu) {
+      document.addEventListener('click', (event) => {
+        if (!menu.contains(event.target)) menu.open = false;
+      });
+      menu.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !menu.open) return;
+        menu.open = false;
+        menu.querySelector('summary').focus();
+      });
+    }
     const button = document.querySelector('[data-theme-toggle]');
     if (!button) return;
     const label = () => { button.textContent = `Thème : ${MODES[mode]}`; };

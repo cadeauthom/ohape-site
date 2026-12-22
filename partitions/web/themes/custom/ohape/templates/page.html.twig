@@ -7,7 +7,9 @@
     </a>
     <div class="site-nav site-account">
       {{ page.account }}
-      <button type="button" class="theme-toggle" data-theme-toggle hidden></button>
+      {% if not logged_in %}
+        <button type="button" class="theme-toggle" data-theme-toggle hidden></button>
+      {% endif %}
     </div>
   </div>
   {% if page.nav %}

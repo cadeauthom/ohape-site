@@ -1,0 +1,21 @@
+uuid: 77c3888c-a585-4937-8a17-9e279010b379
+langcode: fr
+status: true
+dependencies:
+  module:
+    - media
+id: media.field_titre_propose
+field_name: field_titre_propose
+entity_type: media
+type: string
+settings:
+  max_length: 255
+  case_sensitive: false
+  is_ascii: false
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

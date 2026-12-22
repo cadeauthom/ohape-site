@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Drupal\ohape_partitions\Hook;
 
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\file\FileInterface;
+use Drupal\Core\Session\AccountInterface;
 use Drupal\media\MediaInterface;
 use Drupal\ohape_partitions\PupitreGuesser;
 use Drupal\ohape_partitions\UploadedNames;
@@ -58,6 +61,17 @@ final class PartitionHooks {
         ->execute();
       $media->set('field_pupitres', array_values($ids));
     }
+  }
+
+  /**
+   * Une partition à valider n'est lisible que par ceux qui valident.
+   */
+  #[Hook('media_access')]
+  public function mediaAccess(MediaInterface $media, string $operation, AccountInterface $account): AccessResultInterface {
+    if ($operation === 'view' && $media->bundle() === 'partition' && !$media->isPublished()) {
+      return AccessResult::allowedIfHasPermission($account, 'edit any partition media')->addCacheableDependency($media);
+    }
+    return AccessResult::neutral();
   }
 
 }

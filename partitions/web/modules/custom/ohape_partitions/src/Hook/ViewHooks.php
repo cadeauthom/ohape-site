@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Drupal\ohape_partitions\Hook;
 
-use Drupal\Component\Datetime\TimeInterface;
-use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Link;
 use Drupal\media\MediaInterface;
-use Drupal\ohape_partitions\PupitreGuesser;
+use Drupal\ohape_partitions\Concerts;
 use Drupal\views\Plugin\views\query\QueryPluginBase;
 use Drupal\views\ViewExecutable;
 
@@ -20,28 +18,21 @@ use Drupal\views\ViewExecutable;
  */
 final class ViewHooks {
 
-  private const VIEWS = ['partitions', 'partitions_gestion'];
+  private const VIEWS = ['partitions'];
 
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
-    private readonly TimeInterface $time,
-    private readonly DateFormatterInterface $dateFormatter,
+    private readonly Concerts $concerts,
   ) {}
 
   /**
-   * Sans choix : prochain concert (musiciens) ou pupitre « Autre » (gestion).
+   * Sans choix : prochain concert.
    */
   #[Hook('views_pre_view')]
   public function preView(ViewExecutable $view): void {
     $input = $view->getExposedInput();
     if ($view->id() === 'partitions' && !isset($input['concert'])) {
-      $input['concert'] = $this->nextConcert() ?? 'All';
-      $view->setExposedInput($input);
-    }
-    elseif ($view->id() === 'partitions_gestion' && !isset($input['pupitre'])) {
-      $terms = $this->entityTypeManager->getStorage('taxonomy_term')
-        ->loadByProperties(['vid' => 'pupitre', 'name' => PupitreGuesser::AUTRE]);
-      $input['pupitre'] = $terms ? (string) key($terms) : 'All';
+      $input['concert'] = $this->concerts->next() ?? 'All';
       $view->setExposedInput($input);
     }
   }
@@ -107,10 +98,7 @@ final class ViewHooks {
     if (!in_array($form_state->get('view')?->id(), self::VIEWS, TRUE) || !isset($form['concert'])) {
       return;
     }
-    $options = ['All' => 'Tous les concerts'];
-    foreach (array_reverse($this->concerts(), TRUE) as $id => [$label, $date]) {
-      $options[$id] = $date ? $label . ' (' . $this->dateFormatter->format(strtotime($date . ' 12:00'), 'custom', 'd/m/Y') . ')' : $label;
-    }
+    $options = ['All' => 'Tous les concerts'] + $this->concerts->options();
     $form['concert']['#options'] = $options;
     $form['concert']['#weight'] = -3;
     $form['pupitre']['#weight'] = -1;
@@ -163,31 +151,6 @@ final class ViewHooks {
     $titles = array_map(static fn($node) => (string) $node->label(), $storage->loadMultiple($query->execute()));
     uasort($titles, 'strnatcasecmp');
     return $titles;
-  }
-
-  /**
-   * Identifiant du prochain concert, jour même compris.
-   */
-  private function nextConcert(): ?string {
-    $today = $this->dateFormatter->format($this->time->getRequestTime(), 'custom', 'Y-m-d');
-    foreach ($this->concerts() as $id => [, $date]) {
-      if ($date >= $today) {
-        return (string) $id;
-      }
-    }
-    return NULL;
-  }
-
-  /**
-   * Concerts triés par date croissante : id => [nom, date].
-   */
-  private function concerts(): array {
-    $list = [];
-    foreach ($this->entityTypeManager->getStorage('taxonomy_term')->loadByProperties(['vid' => 'concert', 'status' => 1]) as $id => $term) {
-      $list[$id] = [$term->label(), (string) $term->get('field_date')->value];
-    }
-    uasort($list, static fn($a, $b) => $a[1] <=> $b[1]);
-    return $list;
   }
 
 }

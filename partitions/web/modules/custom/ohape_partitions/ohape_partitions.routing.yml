@@ -5,3 +5,10 @@ ohape_partitions.envoi:
     _title: 'Envoyer des partitions'
   requirements:
     _permission: 'create partition media,create oeuvre content,edit any oeuvre content'
+ohape_partitions.valider:
+  path: '/gestion/valider'
+  defaults:
+    _form: '\Drupal\ohape_partitions\Form\ValiderForm'
+    _title: 'Partitions à valider'
+  requirements:
+    _permission: 'edit any partition media,create oeuvre content,edit any oeuvre content,create terms in concert'

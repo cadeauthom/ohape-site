@@ -21,24 +21,20 @@ final class FormHooks {
   ) {}
 
   /**
-   * Œuvre : création puis envoi des PDF.
+   * Œuvre : titre, auteurs et concerts.
    */
   #[Hook('form_node_oeuvre_form_alter')]
   public function oeuvreForm(array &$form): void {
     $this->hide($form, ['advanced', 'meta', 'author', 'options', 'revision', 'revision_information', 'revision_log', 'status']);
     $this->hide($form, ['field_noms_fichiers']);
-    $form['actions']['submit']['#value'] = 'Enregistrer et envoyer les PDF';
-    $form['actions']['submit']['#submit'][] = [self::class, 'goToUpload'];
+    $form['actions']['submit']['#value'] = 'Enregistrer';
+    $form['actions']['submit']['#submit'][] = [self::class, 'goToOeuvres'];
   }
 
   #[Hook('form_node_oeuvre_edit_form_alter')]
   public function oeuvreEditForm(array &$form): void {
     $this->hide($form, ['advanced', 'meta', 'author', 'options', 'revision', 'revision_information', 'revision_log', 'status']);
     $form['actions']['submit']['#submit'][] = [self::class, 'goToOeuvres'];
-  }
-
-  public static function goToUpload(array $form, FormStateInterface $form_state): void {
-    $form_state->setRedirect('ohape_partitions.envoi', [], ['query' => ['oeuvre' => $form_state->getFormObject()->getEntity()->id()]]);
   }
 
   public static function goToOeuvres(array $form, FormStateInterface $form_state): void {
@@ -68,11 +64,11 @@ final class FormHooks {
   public function partitionForm(array &$form): void {
     $this->hide($form, ['advanced', 'revision', 'revision_information', 'revision_log_message', 'status']);
     $form['name']['widget'][0]['value']['#title'] = 'Libellé';
-    $form['actions']['submit']['#submit'][] = [self::class, 'goToVerifier'];
+    $form['actions']['submit']['#submit'][] = [self::class, 'goToPartitions'];
   }
 
-  public static function goToVerifier(array $form, FormStateInterface $form_state): void {
-    $form_state->setRedirect('view.partitions_gestion.page');
+  public static function goToPartitions(array $form, FormStateInterface $form_state): void {
+    $form_state->setRedirect('view.partitions.page', [], ['query' => ['concert' => 'All', 'titre' => $form_state->getFormObject()->getEntity()->get('field_oeuvre')->target_id ?? 'All']]);
   }
 
   /**

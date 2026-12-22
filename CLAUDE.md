@@ -99,9 +99,11 @@ Deux usages, **deux points d'entrée séparés** :
 
 ### Saisie archiviste
 - Créer l'œuvre (et le terme Concert si nouveau), cocher les concerts.
-- **Envoi des PDF** (`/gestion/envoyer`, module `ohape_partitions`, sans module contrib) : titre, partie et pupitre
-  sont lus dans le nom du fichier, proposés puis corrigeables ; le lien nom de fichier → œuvre est gardé dans l'œuvre
-  (`field_noms_fichiers`) et réutilisé aux envois suivants.
+- **Envoi des PDF** (`/gestion/envoyer`, module `ohape_partitions`, sans module contrib) : chaque fichier devient une
+  Partition **non publiée**, invisible pour les musiciens. Titre, partie et pupitre sont lus dans le nom du fichier.
+- **À valider** (`/gestion/valider`) : tableau prérempli (concert, titre, pupitre), modifiable et validable par ligne ou
+  par lot. Valider publie, crée l'œuvre ou le concert si besoin et **ajoute** le concert à l'œuvre (jamais de retrait).
+  Le lien nom de fichier → œuvre est gardé dans l'œuvre (`field_noms_fichiers`) et réutilisé aux envois suivants.
 - **Module custom léger** (`ohape_partitions`) : au `presave` d'un média Partition, si Pupitres est vide,
   le déduire du nom de fichier via une table d'alias
   (« clar », « cl. », « clarinette » → Clarinettes ; « tuba » ; « euph », « saxhorn » → Euphoniums ;

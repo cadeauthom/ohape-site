@@ -1,7 +1,7 @@
 ohape_partitions.envoi:
   path: '/gestion/envoyer'
   defaults:
-    _form: '\Drupal\ohape_partitions\Form\EnvoiForm'
+    _controller: '\Drupal\ohape_partitions\Controller\EnvoiController::page'
     _title: 'Envoyer des partitions'
   requirements:
     _permission: 'create partition media,create oeuvre content,edit any oeuvre content'
@@ -12,3 +12,32 @@ ohape_partitions.valider:
     _title: 'Partitions à valider'
   requirements:
     _permission: 'edit any partition media,create oeuvre content,edit any oeuvre content,create terms in concert'
+ohape_partitions.envoi_fichier:
+  path: '/gestion/envoyer/fichier'
+  defaults:
+    _controller: '\Drupal\ohape_partitions\Controller\EnvoiController::fichier'
+  methods: [POST]
+  requirements:
+    _permission: 'create partition media,create oeuvre content,edit any oeuvre content'
+    _csrf_request_header_token: 'TRUE'
+ohape_partitions.zip:
+  path: '/partitions/zip'
+  defaults:
+    _controller: '\Drupal\ohape_partitions\Controller\ZipController::telecharger'
+  methods: [POST]
+  requirements:
+    _permission: 'view media'
+ohape_partitions.import_comptes:
+  path: '/gestion/musiciens/importer'
+  defaults:
+    _form: '\Drupal\ohape_partitions\Form\ImportComptesForm'
+    _title: 'Ajouter plusieurs musiciens'
+  requirements:
+    _permission: 'administer users'
+ohape_partitions.relance:
+  path: '/gestion/musiciens/relancer'
+  defaults:
+    _form: '\Drupal\ohape_partitions\Form\RelanceForm'
+    _title: 'Envoyer les liens de connexion'
+  requirements:
+    _permission: 'administer users'

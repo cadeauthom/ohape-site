@@ -2,6 +2,9 @@ uuid: a0a3a95d-5ef6-4a99-b51e-1602b5399bf3
 langcode: fr
 status: true
 dependencies:
+  config:
+    - field.storage.user.field_nom
+    - field.storage.user.field_prenom
   module:
     - user
 id: musiciens
@@ -20,6 +23,26 @@ display:
     display_options:
       title: Musiciens
       fields:
+        field_prenom:
+          id: field_prenom
+          table: user__field_prenom
+          field: field_prenom
+          relationship: none
+          plugin_id: field
+          label: Prénom
+          type: string
+          settings:
+            link_to_entity: false
+        field_nom:
+          id: field_nom
+          table: user__field_nom
+          field: field_nom
+          relationship: none
+          plugin_id: field
+          label: Nom
+          type: string
+          settings:
+            link_to_entity: false
         name:
           id: name
           table: users_field_data
@@ -113,6 +136,20 @@ display:
           empty: true
           content: 'Aucun compte.'
       sorts:
+        field_nom_value:
+          id: field_nom_value
+          table: user__field_nom
+          field: field_nom_value
+          relationship: none
+          plugin_id: standard
+          order: ASC
+        field_prenom_value:
+          id: field_prenom_value
+          table: user__field_prenom
+          field: field_prenom_value
+          relationship: none
+          plugin_id: standard
+          order: ASC
         name:
           id: name
           table: users_field_data
@@ -143,7 +180,9 @@ display:
         - 'languages:language_content'
         - 'languages:language_interface'
         - user.permissions
-      tags: {  }
+      tags:
+        - 'config:field.storage.user.field_nom'
+        - 'config:field.storage.user.field_prenom'
   page:
     id: page
     display_title: Page
@@ -158,4 +197,6 @@ display:
         - 'languages:language_content'
         - 'languages:language_interface'
         - user.permissions
-      tags: {  }
+      tags:
+        - 'config:field.storage.user.field_nom'
+        - 'config:field.storage.user.field_prenom'

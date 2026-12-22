@@ -19,6 +19,7 @@ final class GestionThemeNegotiator implements ThemeNegotiatorInterface {
     'entity.media.delete_form',
     'user.admin_create',
     'entity.user.edit_form',
+    'entity.user.cancel_form',
   ];
 
   public function applies(RouteMatchInterface $route_match): bool {

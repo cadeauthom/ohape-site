@@ -9,3 +9,7 @@ services:
     autowire: true
   Drupal\ohape_partitions\Concerts:
     autowire: true
+  Drupal\ohape_partitions\Brouillons:
+    autowire: true
+  Drupal\ohape_partitions\Comptes:
+    autowire: true

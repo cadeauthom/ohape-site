@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\ohape_partitions;
+
+use Drupal\Core\Batch\BatchBuilder;
+use Drupal\user\NotificationHandler;
+
+/**
+ * Création de comptes et envoi d'emails par étapes, sans dépasser le temps PHP.
+ */
+final class ComptesBatch {
+
+  public static function creation(array $people, bool $notify): array {
+    $batch = (new BatchBuilder())->setTitle('Création des comptes')->setFinishCallback([self::class, 'finished']);
+    foreach ($people as $person) {
+      $batch->addOperation([self::class, 'create'], [$person, $notify]);
+    }
+    return $batch->toArray();
+  }
+
+  public static function envoi(array $uids): array {
+    $batch = (new BatchBuilder())->setTitle('Envoi des emails')->setFinishCallback([self::class, 'finished']);
+    foreach ($uids as $uid) {
+      $batch->addOperation([self::class, 'mail'], [$uid]);
+    }
+    return $batch->toArray();
+  }
+
+  public static function create(array $person, bool $notify, &$context): void {
+    $comptes = \Drupal::service(Comptes::class);
+    // Page rechargée ou compte créé entre-temps.
+    if (in_array($person['mail'], $comptes->emails(), TRUE) || in_array($person['identifiant'], $comptes->identifiants(), TRUE)) {
+      $context['results']['ignored'][] = $person['mail'];
+      return;
+    }
+    $account = $comptes->creer($person['prenom'], $person['nom'], $person['mail'], $person['identifiant']);
+    $context['results']['created'][] = $account->id();
+    if ($notify) {
+      self::mail((int) $account->id(), $context);
+    }
+  }
+
+  public static function mail(int $uid, &$context): void {
+    $account = \Drupal::entityTypeManager()->getStorage('user')->load($uid);
+    if ($account) {
+      $sent = \Drupal::service(NotificationHandler::class)->sendRegisterAdminCreated($account);
+      $context['results'][$sent ? 'sent' : 'failed'][] = $account->getEmail();
+    }
+  }
+
+  public static function finished(bool $success, array $results): void {
+    $messenger = \Drupal::messenger();
+    $n = static fn(string $key): int => count($results[$key] ?? []);
+    if ($n('created')) {
+      $messenger->addStatus($n('created') > 1 ? $n('created') . ' comptes créés.' : '1 compte créé.');
+    }
+    if ($n('sent')) {
+      $messenger->addStatus(($n('sent') > 1 ? $n('sent') . ' emails envoyés.' : '1 email envoyé.') . ' Le lien est valable 7 jours.');
+    }
+    if ($n('ignored')) {
+      $messenger->addWarning('Compte déjà existant, non recréé : ' . implode(', ', $results['ignored']));
+    }
+    if ($n('failed')) {
+      $messenger->addError('Email non envoyé : ' . implode(', ', $results['failed']));
+    }
+    if (!$success) {
+      $messenger->addError('L’opération s’est arrêtée en route. Vérifiez la liste avant de recommencer.');
+    }
+  }
+
+}

@@ -1,6 +1,14 @@
 filtres:
   js:
     js/filtres.js: {}
+envoi:
+  js:
+    js/envoi.js: {}
+  dependencies:
+    - core/drupalSettings
+zip:
+  js:
+    js/zip.js: {}
 valider:
   js:
     js/valider.js: {}

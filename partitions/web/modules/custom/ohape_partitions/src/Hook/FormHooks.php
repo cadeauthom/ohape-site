@@ -8,6 +8,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Password\PasswordGeneratorInterface;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\ohape_partitions\Comptes;
 use Drupal\user\NotificationHandler;
 
 /**
@@ -84,7 +85,9 @@ final class FormHooks {
       '#value' => $this->passwordGenerator->generate(32),
     ];
     $form['account']['name']['#title'] = 'Identifiant';
-    $form['account']['name']['#description'] = 'Pour se connecter, par exemple « prenom.nom ».';
+    $form['account']['name']['#description'] = 'Laissez vide pour le créer à partir du prénom et du nom.';
+    $form['account']['name']['#required'] = FALSE;
+    $form['account']['name']['#element_validate'][] = [self::class, 'fillName'];
     $form['account']['name']['#weight'] = -10;
     $form['account']['mail']['#title'] = 'Adresse email';
     $form['account']['mail']['#description'] = '';
@@ -98,6 +101,23 @@ final class FormHooks {
     $this->hide($form, ['language']);
     $form['actions']['submit']['#value'] = 'Créer le compte';
     $form['actions']['submit']['#submit'][] = [self::class, 'goToMusiciens'];
+  }
+
+  /**
+   * Identifiant automatique, avant les contrôles de Drupal.
+   */
+  public static function fillName(array $element, FormStateInterface $form_state): void {
+    if (trim((string) $form_state->getValue('name')) === '') {
+      $name = Comptes::identifiant(
+        (string) $form_state->getValue(['field_prenom', 0, 'value']),
+        (string) $form_state->getValue(['field_nom', 0, 'value']),
+        \Drupal::service(Comptes::class)->identifiants(),
+      );
+      if ($name === '') {
+        $form_state->setError($element, 'Indiquez un prénom ou un identifiant.');
+      }
+      $form_state->setValueForElement($element, $name);
+    }
   }
 
   public static function goToMusiciens(array $form, FormStateInterface $form_state): void {

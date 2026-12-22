@@ -1,0 +1,38 @@
+uuid: 28e685c4-041c-4e0d-8784-035148ef74e9
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.field.user.user.field_nom
+    - field.field.user.user.field_prenom
+  module:
+    - user
+id: user.user.default
+targetEntityType: user
+bundle: user
+mode: default
+content:
+  account:
+    weight: -10
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_nom:
+    type: string_textfield
+    weight: -19
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_prenom:
+    type: string_textfield
+    weight: -20
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  language:
+    weight: 0
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+hidden:
+  langcode: true

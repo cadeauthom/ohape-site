@@ -170,3 +170,30 @@ main form.validation .form-wrapper { max-width: none; }
 .validation .groupe label { margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--text); }
 .validation .groupe span { font-weight: 400; color: var(--muted); }
 @media (max-width: 60rem) { form.validation table { display: block; overflow-x: auto; } }
+
+
+/* Envoi des PDF. */
+.envoi { max-width: 44rem; }
+.envoi input[type="file"] { padding: 2rem 1rem; border-width: 2px; }
+.envoi.depot input[type="file"] { border-color: var(--orange); background: var(--hover); }
+.envoi progress { width: 100%; height: 1rem; accent-color: var(--orange); }
+.envoi [data-envoi-erreurs] { color: var(--error); }
+[hidden] { display: none !important; }
+
+/* Sélection et zip. */
+.zip { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: 1.25rem; }
+.zip input:disabled { opacity: .5; cursor: not-allowed; }
+td.views-field-name { padding-left: .8rem; }
+td.views-field-name input[type="checkbox"], caption input[type="checkbox"] { margin-right: .7rem; }
+caption label.option { font-weight: 700; }
+
+/* Ajout de plusieurs comptes. */
+main:has(.import-comptes, .view-musiciens), body:has(.import-comptes, .view-musiciens) .site-header .wrap { max-width: 76rem; }
+.import-comptes th, .view-musiciens :is(th, td) { overflow-wrap: normal; }
+main :has(> li > a.button) { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0 0 1rem; padding: 0; }
+main :has(> li > a.button) > li { margin: 0; }
+.import-comptes td { padding: .35rem .5rem; vertical-align: middle; }
+.import-comptes td .form-item { margin: 0; }
+.import-comptes th:first-child { width: 4rem; }
+.import-comptes th:nth-child(4) { width: 30%; }
+@media (max-width: 50rem) { .import-comptes table { display: block; overflow-x: auto; } .import-comptes td { min-width: 9rem; } }

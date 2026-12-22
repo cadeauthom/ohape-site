@@ -12,3 +12,11 @@ ohape_partitions.ajouter_musicien:
   title: 'Ajouter un musicien'
   route_name: user.admin_create
   appears_on: [view.musiciens.page]
+ohape_partitions.importer_musiciens:
+  title: 'Ajouter plusieurs musiciens'
+  route_name: ohape_partitions.import_comptes
+  appears_on: [view.musiciens.page]
+ohape_partitions.relancer_musiciens:
+  title: 'Envoyer les liens de connexion'
+  route_name: ohape_partitions.relance
+  appears_on: [view.musiciens.page]

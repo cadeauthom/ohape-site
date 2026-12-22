@@ -24,7 +24,7 @@ final class LoginHooks {
   <p>Accès réservé aux musiciens de l’OHAPE. Pour obtenir un compte ou de l’aide : <a href="mailto:{{ contact }}">{{ contact }}</a>.</p>
   <details>
     <summary>Vos données personnelles</summary>
-    <p>L’OHAPE enregistre votre identifiant, votre adresse email, votre mot de passe (sous forme hachée, donc illisible) et la date de votre dernière connexion. Ces données servent uniquement à donner aux adhérents l’accès aux partitions et à repérer les comptes inutilisés.</p>
+    <p>L’OHAPE enregistre votre prénom, votre nom, votre identifiant, votre adresse email, votre mot de passe (sous forme hachée, donc illisible) et la date de votre dernière connexion. Ces données servent uniquement à donner aux adhérents l’accès aux partitions et à repérer les comptes inutilisés.</p>
     <p>Vos téléchargements ne sont pas suivis. L’hébergeur, OVHcloud, conserve ses propres journaux techniques, comme la loi l’y oblige. Le seul cookie utilisé sert à rester connecté.</p>
     <p>Votre compte est conservé pendant votre adhésion, puis bloqué et supprimé. Pour consulter, corriger ou faire supprimer vos données, écrivez à <a href="mailto:{{ contact }}">{{ contact }}</a>. Vous pouvez aussi adresser une réclamation à la CNIL.</p>
   </details>

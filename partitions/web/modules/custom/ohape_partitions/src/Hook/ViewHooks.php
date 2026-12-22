@@ -8,8 +8,10 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Link;
+use Drupal\Core\Url;
 use Drupal\media\MediaInterface;
 use Drupal\ohape_partitions\Concerts;
+use Drupal\ohape_partitions\Controller\ZipController;
 use Drupal\views\Plugin\views\query\QueryPluginBase;
 use Drupal\views\ViewExecutable;
 
@@ -86,8 +88,41 @@ final class ViewHooks {
     }
     $media = $variables['row']->_entity;
     if ($media instanceof MediaInterface && $file = $media->get('field_media_document')->entity) {
-      $variables['output'] = Link::fromTextAndUrl($media->label(), \Drupal::service('file_url_generator')->generate($file->getFileUri()))->toRenderable();
+      $variables['output'] = [
+        '#type' => 'inline_template',
+        '#template' => '<input type="checkbox" form="zip" name="ids[]" value="{{ id }}" aria-label="Sélectionner {{ nom }}">{{ lien }}',
+        '#context' => [
+          'id' => $media->id(),
+          'nom' => $media->label(),
+          'lien' => Link::fromTextAndUrl($media->label(), \Drupal::service('file_url_generator')->generate($file->getFileUri()))->toRenderable(),
+        ],
+      ];
     }
+  }
+
+  /**
+   * Bouton de téléchargement groupé, entre les filtres et la liste.
+   *
+   * En POST : la liste choisie n'apparaît pas dans les journaux du serveur.
+   */
+  #[Hook('preprocess_views_view')]
+  public function preprocessView(array &$variables): void {
+    $view = $variables['view'];
+    $variables['attributes']['class'][] = 'view-' . $view->id();
+    if (!in_array($view->id(), self::VIEWS, TRUE) || !$view->result) {
+      return;
+    }
+    $ids = array_map(static fn($row) => $row->_entity->id(), $view->result);
+    $variables['attachment_before'] = [
+      '#type' => 'inline_template',
+      '#template' => '<form id="zip" class="zip" method="post" action="{{ url }}" data-max="{{ max }}"><input type="hidden" name="tout" value="{{ ids }}"><input type="submit" class="button--secondary" value="Télécharger (zip)"><span data-zip-note role="status"></span></form>',
+      '#context' => [
+        'url' => Url::fromRoute('ohape_partitions.zip')->toString(),
+        'max' => ZipController::MAX,
+        'ids' => implode(',', $ids),
+      ],
+      '#attached' => ['library' => ['ohape_partitions/zip']],
+    ];
   }
 
   /**

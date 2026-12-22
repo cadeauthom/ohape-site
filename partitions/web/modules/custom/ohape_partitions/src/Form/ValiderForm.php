@@ -213,9 +213,7 @@ final class ValiderForm extends FormBase {
       $media = $drafts[$id];
       $chosen = in_array((int) $id, $targets, TRUE);
       if ($chosen && $action === 'supprimer') {
-        $file = $media->get('field_media_document')->entity;
         $media->delete();
-        $file?->delete();
         $done++;
         continue;
       }

@@ -46,7 +46,9 @@ Deux usages, **deux points d'entrée séparés** :
   - `Administrateur` (Thomas) : tout, gestion des comptes.
 - Couper un accès = bloquer le compte (statut « bloqué », effet immédiat).
   Départ d'un musicien → blocage puis suppression (ex. fin de saison).
-- Données par compte : identifiant, email (reset mot de passe), mot de passe haché.
+- Création en lot (`/gestion/musiciens/importer`) : coller « prénom nom email », identifiant automatique
+  (prénom, sinon prénom + 1, 2, 3… lettres du nom). Liens de connexion renvoyables aux comptes jamais connectés.
+- Données par compte : prénom, nom, identifiant, email (reset mot de passe), mot de passe haché.
 - **Date de dernière connexion CONSERVÉE** (choix explicite, Drupal la stocke par défaut) :
   vérifier que les comptes sont utilisés, purger les inactifs. À mentionner dans la note RGPD.
 - Emails de reset : envoi via le SMTP OVH du domaine.
@@ -95,15 +97,17 @@ Deux usages, **deux points d'entrée séparés** :
 - Filtres exposés : **Concert** (via la relation Partition → Œuvre → Concerts ; défaut : prochain concert,
   option « tous ») et **Pupitre** (défaut : tous, inclut Autre et Conducteur).
 - Regroupement par œuvre, tri par ordre de pupitre.
-- Optionnel / plus tard : « télécharger la sélection » en zip (module custom ou contrib à évaluer).
+- Téléchargement en zip de la sélection ou de toute la liste (200 partitions / 300 Mo max), sans aucun suivi.
 
 ### Saisie archiviste
 - Créer l'œuvre (et le terme Concert si nouveau), cocher les concerts.
-- **Envoi des PDF** (`/gestion/envoyer`, module `ohape_partitions`, sans module contrib) : chaque fichier devient une
+- **Envoi des PDF** (`/gestion/envoyer`, module `ohape_partitions`, sans module contrib, 50 fichiers max par envoi, un par requête) : chaque fichier devient une
   Partition **non publiée**, invisible pour les musiciens. Titre, partie et pupitre sont lus dans le nom du fichier.
 - **À valider** (`/gestion/valider`) : tableau prérempli (concert, titre, pupitre), modifiable et validable par ligne ou
   par lot. Valider publie, crée l'œuvre ou le concert si besoin et **ajoute** le concert à l'œuvre (jamais de retrait).
   Le lien nom de fichier → œuvre est gardé dans l'œuvre (`field_noms_fichiers`) et réutilisé aux envois suivants.
+- **Suppressions** : supprimer une partition supprime son PDF ; une œuvre qui a encore des partitions ne peut pas être
+  supprimée ; supprimer un compte ne supprime jamais de partitions.
 - **Module custom léger** (`ohape_partitions`) : au `presave` d'un média Partition, si Pupitres est vide,
   le déduire du nom de fichier via une table d'alias
   (« clar », « cl. », « clarinette » → Clarinettes ; « tuba » ; « euph », « saxhorn » → Euphoniums ;

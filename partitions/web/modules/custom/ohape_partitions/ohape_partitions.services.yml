@@ -2,6 +2,10 @@ services:
   Drupal\ohape_partitions\UploadedNames:
     tags:
       - { name: event_subscriber }
+  Drupal\ohape_partitions\PageCompte:
+    autowire: true
+    tags:
+      - { name: event_subscriber }
   Drupal\ohape_partitions\GestionThemeNegotiator:
     tags:
       - { name: theme_negotiator, priority: 100 }

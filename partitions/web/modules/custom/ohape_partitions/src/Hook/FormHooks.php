@@ -124,6 +124,26 @@ final class FormHooks {
     $form_state->setRedirect('view.musiciens.page');
   }
 
+  /**
+   * Après la connexion : les partitions, pas le compte.
+   */
+  #[Hook('form_user_login_form_alter')]
+  public function loginForm(array &$form): void {
+    $form['#submit'][] = [self::class, 'goToListe'];
+  }
+
+  public static function goToListe(array $form, FormStateInterface $form_state): void {
+    $form_state->setRedirect('view.partitions.page');
+  }
+
+  /**
+   * Pas d'onglet « Voir » : la page « Modifier » contient tout.
+   */
+  #[Hook('local_tasks_alter')]
+  public function localTasks(array &$tasks): void {
+    unset($tasks['entity.user.canonical']);
+  }
+
   #[Hook('form_user_form_alter')]
   public function userForm(array &$form, FormStateInterface $form_state): void {
     $this->hide($form, ['language']);
@@ -132,6 +152,21 @@ final class FormHooks {
       $form['account']['roles']['authenticated']['#access'] = FALSE;
     }
     $account = $form_state->getFormObject()->getEntity();
+    if ($account->id() == $this->currentUser->id()) {
+      if (empty($form['account']['name']['#access'])) {
+        $form['identifiant'] = [
+          '#type' => 'item',
+          '#title' => 'Identifiant',
+          '#plain_text' => $account->getAccountName(),
+          '#weight' => -30,
+        ];
+      }
+      $form['apparence'] = [
+        '#type' => 'inline_template',
+        '#template' => '<div class="form-item"><button type="button" class="theme-toggle" data-theme-toggle hidden></button></div>',
+        '#weight' => 50,
+      ];
+    }
     if ($this->currentUser->hasPermission('administer users') && $account->id() != $this->currentUser->id()) {
       $form['account']['pass']['#access'] = FALSE;
       $form['actions']['reset'] = [

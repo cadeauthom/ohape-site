@@ -129,8 +129,8 @@ Onglet **Informations générales** > Configuration > **Modifier la configuratio
 Prérequis : base créée (§1.2) et multisite sur `partitions/web` avec SSL (§1.3).
 
 1. **Nettoyer en local** : supprimer les comptes et partitions d'essai. Les vraies partitions déjà validées peuvent rester :
-   la base et le dossier `private/` partent alors ensemble. Mettre une vraie adresse email sur le compte `admin`
-   et un mot de passe solide (`ddev drush user:password admin 'MOT_DE_PASSE'`).
+   la base et le dossier `private/` partent alors ensemble. Vérifier l'email du compte `admin` (`ohape91@gmail.com`)
+   et lui donner un mot de passe solide (`ddev drush user:password admin 'MOT_DE_PASSE'`).
 2. **Préparer** (dans `partitions/`) :
    ```
    ddev composer install --no-dev

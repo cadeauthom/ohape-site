@@ -15,27 +15,24 @@ final class PupitreGuesser {
    * Motifs par pupitre, du plus précis au plus général.
    *
    * Le texte reconnu est retiré avant de tester les motifs suivants :
-   * « clarinette basse » ne donne donc pas aussi « Clarinettes ».
+   * « clarinette basse » ne donne donc pas aussi « Basses ».
    */
   private const ALIASES = [
     ['Conducteur', 'conducteur|cond|full score|score|direction'],
-    ['Clarinette basse', 'cl(?:ar(?:inettes?)?)? b(?:asses?)?|bass cl(?:arinets?)?'],
     ['Euphoniums/Saxhorns', 'sax ?horns?(?: (?:basses?|barytons?|altos?))?|euph(?:onium)?s?'],
-    ['Saxes alto', 'sax(?:o(?:phone)?)?s? altos?|altos? sax(?:o(?:phone)?)?s?'],
-    ['Sax ténor', 'sax(?:o(?:phone)?)?s? tenors?|tenors? sax(?:o(?:phone)?)?s?'],
-    ['Sax baryton', 'sax(?:o(?:phone)?)?s? bar(?:y(?:tons?)?|itones?)?|baritones? sax(?:o(?:phone)?)?s?'],
+    ['Clarinettes', 'cl(?:ar(?:inettes?)?)?s? (?:contre ?(?:basses?|altos?)|b(?:asses?)?|altos?)|(?:contra ?)?(?:bass|alto) cl(?:arinets?)?|cors? de basset|clarinettes?|clarinets?|clars?|cl'],
+    ['Saxophones', 'sax(?:o(?:phone)?)?s? (?:sopran(?:ino|o)s?|altos?|tenors?|bar(?:y(?:tons?)?|itones?)?|basses?)|(?:soprano|alto|tenor|baritone|bass)s? sax(?:o(?:phone)?)?s?|sax(?:o(?:phone)?)?s?'],
     ['Hautbois', 'hautbois|htb|oboes?|cors? anglais|english horns?'],
     ['Basson', '(?:contre ?)?bassons?|(?:contra ?)?bassoons?'],
-    ['Contrebasse', 'contre ?basses?(?: a cordes?)?|cb|(?:string|double) bass'],
     ['Trompettes', 'trompettes?|trumpets?|tpt?e?s?|cornets?|bugles?|flugel ?horns?'],
     ['Cors', 'cors?|(?:french )?horns?'],
-    ['Trombones', 'trombones?|tbn?s?'],
-    ['Tubas', 'tubas?'],
+    ['Trombones', '(?:trombones?|tbn?s?)(?: (?:basses?|altos?|tenors?))?|bass trombones?'],
+    ['Flûtes', '(?:flutes?|fl)(?: (?:altos?|basses?))?|piccolos?|picc'],
+    ['Percussions', 'perc(?:ussions?)?|batterie|drums?(?: ?set)?|bass drum|timbales|timpani|xylo(?:phone)?|glock(?:enspiel)?|vibraphone|marimba|mallets?|caisse claire|grosse caisse|cymbales?'],
+    ['Basses', 'tubas?|(?:contre ?)?basses?(?: (?:a cordes?|cordes?|electriques?))?|cb|(?:(?:string|double|electric) )?bass|sousaphones?'],
     ['Euphoniums/Saxhorns', 'barytons?|baritones?'],
-    ['Flûtes', 'flutes?|fl|piccolos?|picc'],
-    ['Clarinettes', 'clarinettes?|clarinets?|clar|cl'],
-    ['Percussions', 'perc(?:ussions?)?|batterie|drums?(?: ?set)?|timbales|timpani|xylo(?:phone)?|glock(?:enspiel)?|vibraphone|marimba|mallets?|caisse claire|grosse caisse|cymbales?'],
-    [self::AUTRE, 'pianos?|harpes?|harps?|celesta|violoncelles?|cellos?|guitares?|chours?|choirs?|voix|orgues?'],
+    ['Piano', 'pianos?|pno'],
+    [self::AUTRE, 'harpes?|harps?|celesta|violoncelles?|cellos?|guitares?|chours?|choirs?|voix|orgues?'],
   ];
 
   /**

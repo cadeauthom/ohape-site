@@ -72,8 +72,8 @@ Deux usages, **deux points d'entrée séparés** :
 
 ### Modèle
 - Vocabulaire de taxonomie **Pupitre** (liste fermée, pondérée pour l'ordre) :
-  Flûtes, Hautbois, Basson, Clarinettes, Clarinette basse, Saxes alto, Sax ténor, Sax baryton,
-  Trompettes, Cors, Trombones, Euphoniums/Saxhorns, Tubas, Contrebasse, Percussions, **Conducteur**, **Autre**.
+  Flûtes, Hautbois, Basson, Clarinettes (toutes), Saxophones (tous), Trompettes, Cors, Trombones,
+  Euphoniums/Saxhorns, Basses (tuba, basse, contrebasse), Percussions, Piano, **Conducteur**, **Autre**.
   (Conducteur séparé de Autre : c'est la partie la plus cherchée.)
 - Vocabulaire **Concert** : nom + champ date (termes créés par l'archiviste).
 - Type de contenu **Œuvre** : titre, compositeur, arrangeur, éditeur,
@@ -81,7 +81,7 @@ Deux usages, **deux points d'entrée séparés** :
   Une œuvre rejouée à un autre concert : on ajoute le concert à l'œuvre, toutes ses parties suivent.
 - Type de média **Partition** (Media core, source Document/fichier) :
   fichier PDF en **schéma privé**, **libellé libre** (« Clarinettes 1 & 2 », « Tuba + Euphonium »),
-  **Œuvre** (référence), **Pupitres** (référence multiple : « Tuba + Euphonium » → Tubas + Euphoniums).
+  **Œuvre** (référence), **Pupitres** (référence multiple : « Tuba + Euphonium » → Basses + Euphoniums).
 
 ### Fichiers privés (point critique)
 - `settings.php` : `$settings['file_private_path']` vers un dossier **hors de la racine web**
@@ -99,7 +99,9 @@ Deux usages, **deux points d'entrée séparés** :
 
 ### Saisie archiviste
 - Créer l'œuvre (et le terme Concert si nouveau), cocher les concerts.
-- **Upload en lot** des PDF : module contrib type Media Bulk Upload (dropzone) → crée un média Partition par fichier.
+- **Envoi des PDF** (`/gestion/envoyer`, module `ohape_partitions`, sans module contrib) : titre, partie et pupitre
+  sont lus dans le nom du fichier, proposés puis corrigeables ; le lien nom de fichier → œuvre est gardé dans l'œuvre
+  (`field_noms_fichiers`) et réutilisé aux envois suivants.
 - **Module custom léger** (`ohape_partitions`) : au `presave` d'un média Partition, si Pupitres est vide,
   le déduire du nom de fichier via une table d'alias
   (« clar », « cl. », « clarinette » → Clarinettes ; « tuba » ; « euph », « saxhorn » → Euphoniums ;
@@ -108,7 +110,7 @@ Deux usages, **deux points d'entrée séparés** :
 
 ### Modules (partothèque)
 - Core : Media, Views, Taxonomy, File (privé), Field.
-- Contrib : bulk upload média ; éventuellement « require login » si le verrouillage anonyme par permissions
+- Contrib : aucun pour l'instant ; éventuellement « require login » si le verrouillage anonyme par permissions
   ne suffit pas.
 - Désinstallés : dblog, statistics, history (suivi de lecture des contenus), search si inutile.
 

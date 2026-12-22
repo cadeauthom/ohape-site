@@ -43,8 +43,9 @@
       const name = select.dataset.lot;
       select.append(new Option('Ne pas changer', '-'));
       [...field(rows[0], name).children].forEach((child) => {
-        // Les pupitres doubles (« 9-10 ») sont propres à une ligne.
-        if (name !== 'pupitre' || !child.value.includes('-')) select.append(child.cloneNode(true));
+        // Le titre lu et les pupitres doubles (« 9-10 ») sont propres à une ligne.
+        const own = name === 'pupitre' ? child.value.includes('-') : (child.value || '').startsWith('t:');
+        if (!own) select.append(child.cloneNode(true));
       });
       select.value = '-';
       const extra = name === 'pupitre' ? null : rows[0].querySelector(`[data-nouveau="${name}"]`).cloneNode(true);

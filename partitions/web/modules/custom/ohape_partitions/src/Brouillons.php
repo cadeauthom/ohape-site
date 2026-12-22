@@ -34,7 +34,7 @@ final class Brouillons {
       'field_media_document' => $file,
       'field_pupitres' => array_values($ids),
       'field_oeuvre' => $oeuvre,
-      'field_titre_propose' => $oeuvre ? NULL : mb_substr($read['titre'], 0, 255),
+      'field_titre_propose' => $oeuvre ? NULL : mb_substr(PupitreGuesser::titrePropose($read['titre']), 0, 255),
       // Une œuvre connue a déjà ses concerts : on n'en ajoute pas d'office.
       'field_concert_propose' => $oeuvre ? NULL : $this->concerts->next(),
     ]);

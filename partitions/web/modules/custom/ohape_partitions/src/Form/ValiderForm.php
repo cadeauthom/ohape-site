@@ -55,7 +55,7 @@ final class ValiderForm extends FormBase {
     $total = count($drafts);
 
     // Titre proposé pour chaque ligne ; il a pu être créé entre-temps.
-    $rows = $proposed = [];
+    $rows = [];
     foreach ($drafts as $id => $media) {
       $title = trim((string) $media->get('field_titre_propose')->value);
       $oeuvre = $media->get('field_oeuvre')->entity ?? ($title !== '' ? $this->titres->find($title) : NULL);
@@ -64,9 +64,6 @@ final class ValiderForm extends FormBase {
         $title !== '' => 't:' . $title,
         default => 'nouveau',
       };
-      if (str_starts_with($value, 't:')) {
-        $proposed[$value] = $title . ' (nouveau)';
-      }
       $rows[$id] = [$value, $oeuvre ? (string) $oeuvre->label() : $title];
     }
     uksort($rows, static fn($a, $b) => strnatcasecmp($rows[$a][1], $rows[$b][1]) ?: $a <=> $b);
@@ -78,7 +75,7 @@ final class ValiderForm extends FormBase {
       $existing['o:' . $oeuvre->id()] = (string) $oeuvre->label();
       $programmes['o:' . $oeuvre->id()] = array_values(array_intersect_key($concerts, array_flip(array_column($oeuvre->get('field_concerts')->getValue(), 'target_id'))));
     }
-    $titles = array_filter(['Titres lus dans les fichiers' => $proposed, 'Œuvres existantes' => $existing]) + ['nouveau' => '+ Nouveau titre…'];
+    $titles = array_filter(['Œuvres existantes' => $existing]) + ['nouveau' => '+ Nouveau titre…'];
     $concertOptions = ['' => 'Aucun ajout'] + $concerts + ['nouveau' => '+ Nouveau concert…'];
     $pupitres = [];
     foreach ($this->entityTypeManager->getStorage('taxonomy_term')->loadTree('pupitre') as $term) {
@@ -143,6 +140,10 @@ final class ValiderForm extends FormBase {
     $current = implode('-', $ids);
     if (count($ids) > 1) {
       $pupitres = [$current => implode(' + ', array_intersect_key($pupitres, array_flip($ids)))] + $pupitres;
+    }
+    if (str_starts_with($title, 't:')) {
+      // Seulement le titre lu dans ce fichier, pas ceux des autres.
+      $titles = [$title => substr($title, 2) . ' (nouveau)'] + $titles;
     }
     $hidden = ['#title_display' => 'invisible'];
     return [

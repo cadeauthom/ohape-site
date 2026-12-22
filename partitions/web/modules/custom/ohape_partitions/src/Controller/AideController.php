@@ -19,7 +19,7 @@ final class AideController {
 <div class="aide">
   <h2>Ajouter des partitions</h2>
   <ol>
-    <li>Nommez les PDF avec le <strong>titre</strong>, un tiret entouré d’espaces, puis l’<strong>instrument</strong>.</li>
+    <li>Nommez les PDF avec le <strong>titre</strong>, un tiret, puis l’<strong>instrument</strong>.</li>
     <li>Allez dans <a href="{{ envoi }}">Envoyer des PDF</a> et choisissez les fichiers, {{ max }} au maximum. Un ou deux morceaux à la fois, c’est l’idéal.</li>
     <li>Dans <a href="{{ valider }}">À valider</a>, vérifiez le concert, le titre et le pupitre proposés, puis validez. Les musiciens ne voient rien avant.</li>
   </ol>
@@ -30,9 +30,11 @@ final class AideController {
     <tbody>
       <tr><td>Marche slave - Clarinette 1.pdf</td><td>Marche slave</td><td>Clarinette 1</td></tr>
       <tr><td>Marche slave - Tuba + Euphonium.pdf</td><td>Marche slave</td><td>Tuba + Euphonium, dans deux pupitres</td></tr>
+      <tr><td>Marche slave - Bariton BC clé Fa.pdf</td><td>Marche slave</td><td>Bariton BC clé Fa</td></tr>
       <tr><td>Marche slave - Conducteur.pdf</td><td>Marche slave</td><td>Conducteur</td></tr>
     </tbody>
   </table>
+  <p>Le titre est tout ce qui précède l’instrument. Ce qui suit l’instrument (Sib, Ut, BC, TC, clé de Fa, « au choix »…) est gardé dans le nom de la partition.</p>
   <p>Les abréviations courantes et les noms anglais sont reconnus (« cl. », « sax alto », « horn »…). Un instrument non reconnu va dans « Autre » : corrigez-le avant de valider. Si vous corrigez un titre, il est retenu pour les prochains envois du même morceau.</p>
 
   <h2>Valider plusieurs lignes d’un coup</h2>

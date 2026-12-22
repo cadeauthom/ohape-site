@@ -19,9 +19,9 @@ final class PupitreGuesser {
    */
   private const ALIASES = [
     ['Conducteur', 'conducteur|cond|full score|score|direction'],
-    ['Euphoniums/Saxhorns', 'sax ?horns?(?: (?:basses?|barytons?|altos?))?|euph(?:onium)?s?'],
+    ['Euphoniums/Saxhorns', 'sax ?horns?(?: (?:basses?|bar[iy]tons?|altos?))?|euph(?:onium)?s?'],
     ['Clarinettes', 'cl(?:ar(?:inettes?)?)?s? (?:contre ?(?:basses?|altos?)|b(?:asses?)?|altos?)|(?:contra ?)?(?:bass|alto) cl(?:arinets?)?|cors? de basset|clarinettes?|clarinets?|clars?|cl'],
-    ['Saxophones', 'sax(?:o(?:phone)?)?s? (?:sopran(?:ino|o)s?|altos?|tenors?|bar(?:y(?:tons?)?|itones?)?|basses?)|(?:soprano|alto|tenor|baritone|bass)s? sax(?:o(?:phone)?)?s?|sax(?:o(?:phone)?)?s?'],
+    ['Saxophones', 'sax(?:o(?:phone)?)?s? (?:sopran(?:ino|o)s?|altos?|tenors?|bar(?:y(?:tons?)?|itones?|itons?)?|basses?)|(?:soprano|alto|tenor|baritone|bass)s? sax(?:o(?:phone)?)?s?|sax(?:o(?:phone)?)?s?'],
     ['Hautbois', 'hautbois|htb|oboes?|cors? anglais|english horns?'],
     ['Basson', '(?:contre ?)?bassons?|(?:contra ?)?bassoons?'],
     ['Trompettes', 'trompettes?|trumpets?|tpt?e?s?|cornets?|bugles?|flugel ?horns?'],
@@ -30,15 +30,22 @@ final class PupitreGuesser {
     ['Flûtes', '(?:flutes?|fl)(?: (?:altos?|basses?))?|piccolos?|picc'],
     ['Percussions', 'perc(?:ussions?)?|batterie|drums?(?: ?set)?|bass drum|timbales|timpani|xylo(?:phone)?|glock(?:enspiel)?|vibraphone|marimba|mallets?|caisse claire|grosse caisse|cymbales?'],
     ['Basses', 'tubas?|(?:contre ?)?basses?(?: (?:a cordes?|cordes?|electriques?))?|cb|(?:(?:string|double|electric) )?bass|sousaphones?'],
-    ['Euphoniums/Saxhorns', 'barytons?|baritones?'],
+    ['Euphoniums/Saxhorns', 'bar[iy]tons?|baritones?'],
     ['Piano', 'pianos?|pno'],
     [self::AUTRE, 'harpes?|harps?|celesta|violoncelles?|cellos?|guitares?|chours?|choirs?|voix|orgues?'],
   ];
 
   /**
-   * Précisions qui suivent un instrument : « 1 & 2 », « en fa », « Sib ».
+   * Indications d'écriture : « 1 & 2 », « en fa », « Sib », « BC », « clé de sol ».
    */
-  private const AFTER = '/^(?:[ ]*(?:(?:en|in) +(?:si|mi|la|re|sol|fa|ut|do|[a-g])(?: *(?:b|bemol|flat))?|(?:si|mi) *(?:b|bemol)|bb|eb|fa|ut|[&+,\/] *\d+|et +\d+|\d+(?:ere?|e|eme|nde?|st|rd|th)?|solo|principale?|cle de (?:sol|fa))(?![a-z0-9]))+/';
+  private const INDICATIONS = '(?:(?:en|in) +)?(?:si|mi|la|re|sol|fa|ut|do) *(?:b|bemol|flat|diese)(?![a-z0-9])|(?:en|in) +(?:si|mi|la|re|sol|fa|ut|do|[a-g])|bb|eb|ut|fa|sol|bc|tc|cle(?: +(?:de|d))?(?: +(?:sol|fa|ut))?|(?:treble|bass) +clef|et +\d+|\d+(?:ere?|e|eme|nde?|st|rd|th)?|solo|principale?';
+
+  private const AFTER = '/^(?:[ +&,\/]*(?:' . self::INDICATIONS . ')(?![a-z0-9]))+/';
+
+  /**
+   * Ce qui peut séparer deux instruments d'une même partie.
+   */
+  private const BETWEEN = '/^(?:[ +&,\/]+|(?:et|and|ou|or)(?![a-z0-9])|(?:' . self::INDICATIONS . ')(?![a-z0-9]))*$/';
 
   /**
    * Précisions qui précèdent : « 1ère », « Petite », « Solo ».
@@ -46,43 +53,85 @@ final class PupitreGuesser {
   private const BEFORE = '/(?:(?:\d+(?:ere?|e|eme|nde?|st|rd|th)|petites?|solo) +)+$/';
 
   /**
-   * Sépare « Marche slave - Clarinette 1.pdf » en titre et partie.
+   * Sépare « Marche slave - Clarinette 1 en Sib.pdf » en titre et partie.
+   *
+   * Le titre est ce qui précède l'instrument ; tout ce qui suit décrit la
+   * partie. Si l'instrument vient en premier, le titre est ce qui le suit.
    *
    * @return array{titre: string, partie: string, pupitres: string[]}
    */
   public static function parse(string $filename): array {
     $segments = preg_split('/\s+-\s+/u', self::clean($filename), -1, PREG_SPLIT_NO_EMPTY);
-    $chosen = $cut = NULL;
+    $found = [];
     foreach ($segments as $i => $segment) {
-      $found = self::extract($segment);
-      // Le dernier morceau qui n'est qu'un instrument l'emporte : dans
-      // « Concerto pour clarinette - Tuba », c'est « Tuba ».
-      if ($found && ($chosen === NULL || $found['reste'] === '' || $cut['reste'] !== '')) {
-        $chosen = $i;
-        $cut = $found;
+      if ($instrument = self::extract($segment, $i > 0)) {
+        $found[$i] = $instrument;
       }
     }
-    if ($chosen === NULL) {
+    if (!$found) {
       return ['titre' => implode(' - ', $segments), 'partie' => '', 'pupitres' => [self::AUTRE]];
     }
-    $title = [];
-    $part = $cut['partie'];
-    foreach ($segments as $i => $segment) {
-      if ($i === $chosen) {
-        $title[] = $cut['reste'];
+
+    // Dans « Concerto pour clarinette - Tuba », le morceau qui commence par
+    // un instrument l'emporte ; le dernier s'il y en a plusieurs.
+    $leading = array_keys(array_filter($found, static fn($f) => $f['debut'] === 0));
+    $pure = array_keys(array_filter($found, static fn($f) => $f['seul']));
+    $chosen = $leading ? end($leading) : array_key_last($found);
+    if ($found[0]['seul'] ?? FALSE) {
+      // « Clarinette 1 - Trumpet Voluntary ».
+      $chosen = count($pure) > 1 ? end($pure) : 0;
+    }
+    elseif ($chosen === 0) {
+      // « Trumpet Voluntary - 2e voix de cor ».
+      $chosen = array_key_last($found);
+    }
+    ['debut' => $start, 'fin' => $end, 'pupitres' => $pupitres] = $found[$chosen];
+    $first = $chosen;
+    // « Marche - Tuba - Euphonium » : deux instruments.
+    while ($first > 1 && $start === 0 && ($found[$first - 1]['seul'] ?? FALSE)) {
+      $first--;
+      $pupitres = array_merge($found[$first]['pupitres'], $pupitres);
+    }
+
+    $segment = $segments[$chosen];
+    $title = array_slice($segments, 0, $first);
+    $title[] = $first === $chosen ? self::trim(mb_substr($segment, 0, $start)) : '';
+    $title = array_filter($title, static fn($text) => $text !== '');
+    if ($title) {
+      $part = array_merge(array_slice($segments, $first, $chosen - $first), [mb_substr($segment, $start)], array_slice($segments, $chosen + 1));
+    }
+    else {
+      $part = [mb_substr($segment, $start, $end - $start)];
+      $title = [self::trim(mb_substr($segment, $end))];
+      foreach (array_slice($segments, $chosen + 1) as $next) {
+        if (array_filter($title) === [] && preg_match(self::AFTER, self::fold($next), $match) && strlen($match[0]) === mb_strlen($next)) {
+          $part[] = $next;
+        }
+        else {
+          $title[] = $next;
+        }
       }
-      elseif ($i > $chosen && preg_match(self::AFTER, self::fold($segment), $match) && strlen($match[0]) === mb_strlen($segment)) {
-        $part .= ' ' . $segment;
-      }
-      else {
-        $title[] = $segment;
-      }
+      $title = array_filter($title, static fn($text) => $text !== '');
+    }
+    $part = trim(implode(' ', $part), " \t.,;:-+&/");
+    if (!str_contains($part, '(')) {
+      $part = rtrim($part, ')');
     }
     return [
-      'titre' => implode(' - ', array_filter($title, static fn($s) => $s !== '')),
+      'titre' => implode(' - ', $title),
       'partie' => mb_strtoupper(mb_substr($part, 0, 1)) . mb_substr($part, 1),
-      'pupitres' => $cut['pupitres'],
+      'pupitres' => array_values(array_unique($pupitres)),
     ];
+  }
+
+  /**
+   * Titre à proposer : « RABBI JACOB » et « rabbi jacob » → « Rabbi Jacob ».
+   */
+  public static function titrePropose(string $title): string {
+    if (mb_strtoupper($title) === $title) {
+      return mb_convert_case(mb_strtolower($title), MB_CASE_TITLE_SIMPLE);
+    }
+    return mb_strtoupper(mb_substr($title, 0, 1)) . mb_substr($title, 1);
   }
 
   /**
@@ -109,9 +158,14 @@ final class PupitreGuesser {
   }
 
   /**
-   * Isole l'instrument (le dernier cité) dans un morceau de nom.
+   * Situe le ou les instruments dans un morceau de nom.
+   *
+   * @param bool $numbered
+   *   Un numéro peut précéder l'instrument : « Titre - 01 Flûte ».
+   *
+   * @return array{debut: int, fin: int, seul: bool, pupitres: string[]}|null
    */
-  private static function extract(string $segment): ?array {
+  private static function extract(string $segment, bool $numbered): ?array {
     $fold = self::fold($segment);
     // Les chiffres deviennent des espaces : « clar1 » est reconnu.
     $text = preg_replace('/[^a-z]/', ' ', $fold);
@@ -119,7 +173,7 @@ final class PupitreGuesser {
     foreach (self::ALIASES as [$pupitre, $pattern]) {
       $pattern = strtr($pattern, [' ?' => ' *', ' ' => ' +']);
       $text = preg_replace_callback('/\b(?:' . $pattern . ')\b/', static function (array $match) use (&$matches, $pupitre): string {
-        $matches[$match[0][1]] = [$match[0][1] + strlen($match[0][0]), $pupitre];
+        $matches[$match[0][1]] = [$match[0][1], $match[0][1] + strlen($match[0][0]), $pupitre];
         return str_repeat('|', strlen($match[0][0]));
       }, $text, -1, $count, PREG_OFFSET_CAPTURE);
     }
@@ -127,33 +181,43 @@ final class PupitreGuesser {
       return NULL;
     }
     ksort($matches);
-    $starts = array_keys($matches);
-    $last = count($starts) - 1;
-    $start = $starts[$last];
-    $end = $matches[$start][0];
-    $pupitres = [$matches[$start][1]];
-    // « Tuba + Euphonium », « Flûte 1 & Hautbois » : tout fait partie du nom.
-    for ($i = $last - 1; $i >= 0; $i--) {
-      $gap = substr($fold, $matches[$starts[$i]][0], $start - $matches[$starts[$i]][0]);
-      if (!preg_match('/^[ \d]*(?:[+&,\/]|\bet\b|\band\b)[ \d]*$/', $gap)) {
-        break;
+    // « Tuba + Euphonium », « Basse Bariton » : instruments d'un même groupe.
+    $groups = [];
+    foreach ($matches as $match) {
+      $g = array_key_last($groups);
+      if ($g !== NULL && preg_match(self::BETWEEN, substr($fold, $groups[$g][1], $match[0] - $groups[$g][1]))) {
+        $groups[$g][1] = $match[1];
+        $groups[$g][2][] = $match[2];
       }
-      $start = $starts[$i];
-      $pupitres[] = $matches[$start][1];
+      else {
+        $groups[] = [$match[0], $match[1], [$match[2]]];
+      }
     }
-    if (preg_match(self::AFTER, substr($fold, $end), $match)) {
-      $end += strlen($match[0]);
+    $result = [];
+    foreach ($groups as [$start, $end, $pupitres]) {
+      if (preg_match(self::AFTER, substr($fold, $end), $match)) {
+        $end += strlen($match[0]);
+      }
+      if (preg_match(self::BEFORE, substr($fold, 0, $start), $match)) {
+        $start -= strlen($match[0]);
+      }
+      if (preg_match($numbered ? '/^[\d ]*$/' : '/^ *$/', substr($fold, 0, $start))) {
+        $start = 0;
+      }
+      $result[] = [
+        'debut' => $start,
+        'fin' => $end,
+        'seul' => $start === 0 && trim(substr($fold, $end)) === '',
+        'pupitres' => $pupitres,
+      ];
     }
-    if (preg_match(self::BEFORE, substr($fold, 0, $start), $match)) {
-      $start -= strlen($match[0]);
-    }
-    $rest = mb_substr($segment, 0, $start) . ' ' . mb_substr($segment, $end);
-    $rest = preg_replace(['/\(\s*\)|\[\s*\]/u', '/\s+/u'], ['', ' '], $rest);
-    return [
-      'partie' => trim(mb_substr($segment, $start, $end - $start)),
-      'reste' => trim($rest, " \t.,;:-+&/()"),
-      'pupitres' => array_values(array_unique(array_reverse($pupitres))),
-    ];
+    // En tête, le premier groupe : la suite n'est qu'un commentaire.
+    return $result[0]['debut'] === 0 ? $result[0] : end($result);
+  }
+
+  private static function trim(string $text): string {
+    $text = preg_replace(['/\(\s*\)|\[\s*\]/u', '/\s+/u'], ['', ' '], $text);
+    return trim($text, " \t.,;:-+&/()");
   }
 
   /**
@@ -163,13 +227,17 @@ final class PupitreGuesser {
     $name = preg_replace('/\.pdf$/i', '', $filename);
     // Forme composée : les noms venant de macOS sont décomposés.
     $name = \Normalizer::normalize($name, \Normalizer::FORM_C) ?: $name;
+    // Format du papier, et numéro de classement devant le titre (« 0486 »).
+    $name = preg_replace(['/[ _-]+A[345]$/i', '/^0\d+[ _-]+(?=\pL)/u'], '', $name);
+    // « SiB » est une note, pas deux mots.
+    $name = preg_replace('/(?<!\pL)(Si|Mi|La|R[ée])B(?!\pL)/u', '$1b', $name);
     // Drupal remplace « & » par « _ » à l'envoi : « 1 _ 2 » était « 1 & 2 ».
     $name = preg_replace('/(?<=\S) _ (?=\S)/u', ' & ', $name);
     if (str_contains($name, ' ')) {
       $name = str_replace('_', ' - ', $name);
     }
     elseif (str_contains($name, '_')) {
-      $name = strtr($name, ['_' => ' ', '-' => ' - ']);
+      $name = preg_replace(['/_/', '/(?<!\d)-|-(?!\d)/'], [' ', ' - '], $name);
     }
     else {
       $name = str_replace('-', ' ', $name);

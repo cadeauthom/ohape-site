@@ -16,6 +16,15 @@ use Drupal\user\NotificationHandler;
  */
 final class FormHooks {
 
+  /**
+   * Du plus élevé au plus simple : libellé, droits.
+   */
+  private const ROLES = [
+    'administrateur' => ['Administrateur', 'Gère tout, y compris les comptes.'],
+    'archiviste' => ['Archiviste', 'Consulte les partitions, les envoie et gère les œuvres et les concerts.'],
+    'musicien' => ['Musicien', 'Consulte et télécharge les partitions.'],
+  ];
+
   public function __construct(
     private readonly AccountInterface $currentUser,
     private readonly PasswordGeneratorInterface $passwordGenerator,
@@ -94,8 +103,7 @@ final class FormHooks {
     $form['account']['mail']['#required'] = TRUE;
     $form['account']['mail']['#weight'] = -9;
     $form['account']['status']['#access'] = FALSE;
-    $form['account']['roles']['#default_value'] = ['musicien'];
-    $form['account']['roles']['authenticated']['#access'] = FALSE;
+    $this->roleUnique($form, 'musicien');
     $form['account']['notify']['#title'] = 'Envoyer un email avec un lien pour choisir son mot de passe';
     $form['account']['notify']['#default_value'] = TRUE;
     $this->hide($form, ['language']);
@@ -148,10 +156,9 @@ final class FormHooks {
   public function userForm(array &$form, FormStateInterface $form_state): void {
     $this->hide($form, ['language']);
     $form['account']['mail']['#description'] = '';
-    if (isset($form['account']['roles']['authenticated'])) {
-      $form['account']['roles']['authenticated']['#access'] = FALSE;
-    }
     $account = $form_state->getFormObject()->getEntity();
+    // Un ancien compte à plusieurs rôles garde le plus élevé.
+    $this->roleUnique($form, array_values(array_intersect(array_keys(self::ROLES), $account->getRoles()))[0] ?? NULL);
     if ($account->id() == $this->currentUser->id()) {
       if (empty($form['account']['name']['#access'])) {
         $form['identifiant'] = [
@@ -188,6 +195,37 @@ final class FormHooks {
     }
     else {
       \Drupal::messenger()->addError('L’email n’a pas pu être envoyé.');
+    }
+  }
+
+  /**
+   * Un seul rôle par compte : chacun comprend les droits du précédent.
+   */
+  private function roleUnique(array &$form, ?string $default): void {
+    if (!isset($form['account']['roles'])) {
+      return;
+    }
+    $form['account']['roles'] = [
+      '#type' => 'radios',
+      '#title' => 'Rôle',
+      '#options' => array_map(static fn($role) => $role[0], array_reverse(self::ROLES)),
+      '#default_value' => $default,
+      '#required' => TRUE,
+      '#access' => $form['account']['roles']['#access'] ?? TRUE,
+      '#element_validate' => [[self::class, 'roleValue']],
+    ];
+    foreach (self::ROLES as $id => $role) {
+      $form['account']['roles'][$id]['#description'] = $role[1];
+    }
+  }
+
+  /**
+   * Drupal attend une liste de rôles.
+   */
+  public static function roleValue(array $element, FormStateInterface $form_state): void {
+    $role = $form_state->getValue('roles');
+    if (is_string($role) && $role !== '') {
+      $form_state->setValue('roles', [$role => $role]);
     }
   }
 

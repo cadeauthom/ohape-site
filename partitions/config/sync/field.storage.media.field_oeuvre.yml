@@ -1,0 +1,20 @@
+uuid: e2e68c44-254c-4a87-bcc5-45feb79f38e9
+langcode: fr
+status: true
+dependencies:
+  module:
+    - media
+    - node
+id: media.field_oeuvre
+field_name: field_oeuvre
+entity_type: media
+type: entity_reference
+settings:
+  target_type: node
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

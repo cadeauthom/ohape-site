@@ -1,0 +1,21 @@
+uuid: b7be189d-8021-496f-8c66-2c3ac90fd994
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_date
+    - taxonomy.vocabulary.concert
+  module:
+    - datetime
+id: taxonomy_term.concert.field_date
+field_name: field_date
+entity_type: taxonomy_term
+bundle: concert
+label: Date
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

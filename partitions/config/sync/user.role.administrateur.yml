@@ -1,0 +1,9 @@
+uuid: ed67ff52-03af-447e-8ba6-e5c44ffca64f
+langcode: fr
+status: true
+dependencies: {  }
+id: administrateur
+label: Administrateur
+weight: 4
+is_admin: true
+permissions: {  }

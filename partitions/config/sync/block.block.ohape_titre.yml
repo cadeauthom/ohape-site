@@ -1,0 +1,18 @@
+uuid: dbb0501e-d795-4796-a88f-8bd6a964a73d
+langcode: fr
+status: true
+dependencies:
+  theme:
+    - ohape
+id: ohape_titre
+theme: ohape
+region: header
+weight: 0
+provider: null
+plugin: page_title_block
+settings:
+  id: page_title_block
+  label: titre
+  label_display: '0'
+  provider: core
+visibility: {  }

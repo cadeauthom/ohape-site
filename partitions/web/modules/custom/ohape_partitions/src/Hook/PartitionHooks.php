@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\ohape_partitions\Hook;
+
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\media\MediaInterface;
+use Drupal\ohape_partitions\PupitreGuesser;
+
+/**
+ * Pré-remplit les partitions à l'enregistrement.
+ */
+final class PartitionHooks {
+
+  public function __construct(
+    private readonly EntityTypeManagerInterface $entityTypeManager,
+  ) {}
+
+  /**
+   * Complète le libellé et les pupitres, sans écraser une saisie.
+   */
+  #[Hook('media_presave')]
+  public function mediaPresave(MediaInterface $media): void {
+    if ($media->bundle() !== 'partition') {
+      return;
+    }
+    $file = $media->get('field_media_document')->entity;
+    if (!$file) {
+      return;
+    }
+    $filename = $file->getFilename();
+
+    if ($media->isNew() && in_array($media->label(), [NULL, '', $filename], TRUE)) {
+      $media->setName(PupitreGuesser::label($filename));
+    }
+
+    if ($media->get('field_pupitres')->isEmpty()) {
+      $ids = $this->entityTypeManager->getStorage('taxonomy_term')->getQuery()
+        ->accessCheck(FALSE)
+        ->condition('vid', 'pupitre')
+        ->condition('name', PupitreGuesser::guess($filename), 'IN')
+        ->sort('weight')
+        ->execute();
+      $media->set('field_pupitres', array_values($ids));
+    }
+  }
+
+}

@@ -1,0 +1,94 @@
+/* Orange du site OHAPE : #ff9632. Trop clair pour du texte sur fond blanc :
+   les liens du thème clair utilisent une version foncée. */
+:root {
+  color-scheme: light;
+  --orange: #ff9632;
+  --on-orange: #1a1206;
+  --bg: #faf8f5;
+  --surface: #fff;
+  --text: #221e1a;
+  --muted: #655d54;
+  --line: #ded7ce;
+  --control: #8b8176;
+  --link: #9c4600;
+  --hover: #fff1e2;
+  --ok: #1d6b35;
+  --error: #b3261e;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141210;
+  --surface: #1f1c19;
+  --text: #f1ece6;
+  --muted: #b5aca1;
+  --line: #3a352f;
+  --control: #8b8176;
+  --link: #ff9632;
+  --hover: #2c251d;
+  --ok: #7fd197;
+  --error: #ff9c92;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #141210;
+    --surface: #1f1c19;
+    --text: #f1ece6;
+    --muted: #b5aca1;
+    --line: #3a352f;
+    --control: #8b8176;
+    --link: #ff9632;
+    --hover: #2c251d;
+    --ok: #7fd197;
+    --error: #ff9c92;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--link); }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+main:focus { outline: 0; }
+.wrap { max-width: 60rem; margin: 0 auto; padding: 0 1rem; }
+main { padding-block: 1.5rem 3rem !important; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 1rem; }
+
+/* Bandeau toujours sombre : le logo a des lettres blanches. */
+.site-header { background: #111; color: #fff; border-bottom: 3px solid var(--orange); }
+.site-header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; padding-block: .6rem; }
+.brand { display: flex; align-items: center; gap: .75rem; color: #fff; text-decoration: none; }
+.brand strong { color: var(--orange); font-size: 1.35rem; letter-spacing: .06em; }
+.brand-sub { margin-left: .35rem; }
+.site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.1rem; }
+.site-nav ul { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; list-style: none; margin: 0; padding: 0; }
+.site-nav a { display: inline-block; padding: .4rem 0; color: #eee; text-decoration: none; }
+.site-nav a:hover, .site-nav a.is-active { color: var(--orange); text-decoration: underline; text-underline-offset: .3em; }
+.theme-toggle { padding: .35rem .7rem; border: 1px solid #777; border-radius: 4px; background: none; color: #eee; font: inherit; font-size: .9rem; cursor: pointer; }
+.theme-toggle:hover { border-color: var(--orange); color: var(--orange); }
+
+/* Formulaires. */
+label { display: block; font-weight: 600; margin-bottom: .25rem; }
+.form-item { margin: 0 0 1rem; }
+.description { color: var(--muted); font-size: .9rem; margin-top: .25rem; }
+input:not([type="submit"], [type="checkbox"], [type="radio"], [type="file"]), select, textarea {
+  width: 100%; min-height: 2.75rem; padding: .5rem .65rem; border: 1px solid var(--control); border-radius: 4px; background: var(--surface); color: var(--text); font: inherit; }
+.button, input[type="submit"] { min-height: 2.75rem; padding: .5rem 1.2rem; border: 0; border-radius: 4px; background: var(--orange); color: var(--on-orange); font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+.button:hover, input[type="submit"]:hover { background: #ffad5c; }
+.user-login-form, .user-pass { max-width: 26rem; }
+.views-exposed-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem 1rem; margin-bottom: 1.5rem; }
+.views-exposed-form .form-item { flex: 1 1 14rem; margin: 0; }
+.privacy { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+.privacy summary { cursor: pointer; font-weight: 600; }
+
+/* Liste des partitions. */
+table { width: 100%; margin: 0 0 1.75rem; border-collapse: collapse; background: var(--surface); }
+caption { padding: 0 0 .5rem; text-align: left; font-size: 1.15rem; font-weight: 700; }
+th, td { padding: .7rem .8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th { color: var(--muted); font-size: .85rem; }
+th:first-child, td:first-child { width: 55%; }
+tbody tr:hover { background: var(--hover); }
+td.views-field-name a { font-weight: 600; }
+
+/* Messages et onglets. */
+.messages, [data-drupal-messages] > div { margin-bottom: 1rem; padding: .75rem 1rem; border: 1px solid currentColor; border-radius: 4px; color: var(--ok); }
+[data-drupal-messages] [role="alert"], .messages--error { color: var(--error); }
+main nav ul { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; margin: 0 0 1rem; padding: 0; }

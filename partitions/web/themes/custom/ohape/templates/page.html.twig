@@ -1,0 +1,18 @@
+<a class="visually-hidden focusable skip" href="#contenu">{{ 'Skip to main content'|t }}</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="{{ path('<front>') }}">
+      <img src="/{{ directory }}/logo.png" alt="" width="41" height="52">
+      <span><strong>OHAPE</strong> <span class="brand-sub">Partothèque</span></span>
+    </a>
+    <div class="site-nav">
+      {{ page.nav }}
+      <button type="button" class="theme-toggle" data-theme-toggle hidden></button>
+    </div>
+  </div>
+</header>
+<main id="contenu" class="wrap" tabindex="-1">
+  {{ page.highlighted }}
+  {{ page.header }}
+  {{ page.content }}
+</main>

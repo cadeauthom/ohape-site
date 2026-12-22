@@ -1,0 +1,25 @@
+uuid: 273bead0-4467-4c37-909c-bce4c895c715
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.storage.media.field_oeuvre
+    - media.type.partition
+    - node.type.oeuvre
+id: media.partition.field_oeuvre
+field_name: field_oeuvre
+entity_type: media
+bundle: partition
+label: Œuvre
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      oeuvre: oeuvre
+    auto_create: false
+field_type: entity_reference

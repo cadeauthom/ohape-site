@@ -1,0 +1,7 @@
+global:
+  css:
+    theme:
+      css/ohape.css: {}
+  js:
+    js/theme.js: { }
+  header: true

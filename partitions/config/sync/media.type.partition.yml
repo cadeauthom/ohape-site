@@ -1,0 +1,13 @@
+uuid: a4c39649-ba60-4f5d-8db3-7fd3c7dd5aae
+langcode: fr
+status: true
+dependencies: {  }
+id: partition
+label: Partition
+description: null
+source: file
+queue_thumbnail_downloads: false
+new_revision: false
+source_configuration:
+  source_field: field_media_document
+field_map: {  }

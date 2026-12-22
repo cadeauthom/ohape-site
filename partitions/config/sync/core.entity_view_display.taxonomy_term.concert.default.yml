@@ -1,0 +1,26 @@
+uuid: ae0f90a0-d6d7-40c2-9f13-732826093e5b
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.field.taxonomy_term.concert.field_date
+    - taxonomy.vocabulary.concert
+  module:
+    - datetime
+id: taxonomy_term.concert.default
+targetEntityType: taxonomy_term
+bundle: concert
+mode: default
+content:
+  field_date:
+    type: datetime_default
+    label: inline
+    settings:
+      timezone_override: ''
+      format_type: medium
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  description: true
+  langcode: true

@@ -1,0 +1,9 @@
+uuid: da7c6c17-e44e-44ca-97af-b01626f86d38
+langcode: fr
+status: true
+dependencies: {  }
+name: Pupitre
+vid: pupitre
+description: null
+weight: 0
+new_revision: false

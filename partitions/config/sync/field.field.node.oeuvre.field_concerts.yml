@@ -1,0 +1,25 @@
+uuid: bef2be0f-f1dd-490a-8046-957775819dd9
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_concerts
+    - node.type.oeuvre
+    - taxonomy.vocabulary.concert
+id: node.oeuvre.field_concerts
+field_name: field_concerts
+entity_type: node
+bundle: oeuvre
+label: Concerts
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      concert: concert
+    auto_create: false
+field_type: entity_reference

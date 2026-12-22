@@ -1,0 +1,19 @@
+uuid: f97df2db-4f79-4b29-919d-ec0f2e9bd9af
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_arrangeur
+    - node.type.oeuvre
+id: node.oeuvre.field_arrangeur
+field_name: field_arrangeur
+entity_type: node
+bundle: oeuvre
+label: Arrangeur
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

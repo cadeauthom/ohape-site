@@ -1,0 +1,19 @@
+uuid: 16eb3bd5-cf4f-4670-832f-b5c784b069e1
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_editeur
+    - node.type.oeuvre
+id: node.oeuvre.field_editeur
+field_name: field_editeur
+entity_type: node
+bundle: oeuvre
+label: Éditeur
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

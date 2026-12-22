@@ -1,0 +1,14 @@
+uuid: 1d0c59a8-4bb5-4a6c-bd32-301411d487f5
+langcode: fr
+status: true
+dependencies:
+  module:
+    - media
+    - system
+id: musicien
+label: Musicien
+weight: 2
+is_admin: false
+permissions:
+  - 'access content'
+  - 'view media'

@@ -1,0 +1,20 @@
+uuid: 08e42e35-2f9b-40ef-a5e7-f66644b8afa3
+langcode: fr
+status: true
+dependencies:
+  module:
+    - media
+    - taxonomy
+id: media.field_pupitres
+field_name: field_pupitres
+entity_type: media
+type: entity_reference
+settings:
+  target_type: taxonomy_term
+module: core
+locked: false
+cardinality: -1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

@@ -1,0 +1,38 @@
+uuid: 1dc7c43f-9b1c-4b04-8827-ee8bd237e5c6
+langcode: fr
+status: true
+dependencies:
+  config:
+    - media.type.partition
+    - node.type.oeuvre
+    - taxonomy.vocabulary.concert
+  module:
+    - media
+    - media_bulk_upload
+    - node
+    - system
+    - taxonomy
+    - toolbar
+id: archiviste
+label: Archiviste
+weight: 3
+is_admin: false
+permissions:
+  - 'access administration pages'
+  - 'access content'
+  - 'access content overview'
+  - 'access media overview'
+  - 'access taxonomy overview'
+  - 'access toolbar'
+  - 'create oeuvre content'
+  - 'create partition media'
+  - 'create terms in concert'
+  - 'delete any oeuvre content'
+  - 'delete any partition media'
+  - 'delete terms in concert'
+  - 'edit any oeuvre content'
+  - 'edit any partition media'
+  - 'edit terms in concert'
+  - 'use partitions bulk upload form'
+  - 'view media'
+  - 'view the administration theme'

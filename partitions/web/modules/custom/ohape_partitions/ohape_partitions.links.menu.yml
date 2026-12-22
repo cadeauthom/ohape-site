@@ -1,0 +1,24 @@
+# Visibles seulement par ceux qui ont le droit d'ouvrir ces pages.
+ohape_partitions.envoyer:
+  title: 'Envoyer des PDF'
+  menu_name: main
+  route_name: media_bulk_upload.upload_form
+  route_parameters: { media_bulk_config: partitions }
+  weight: 1
+ohape_partitions.oeuvre:
+  title: 'Nouvelle œuvre'
+  menu_name: main
+  route_name: node.add
+  route_parameters: { node_type: oeuvre }
+  weight: 0
+ohape_partitions.concert:
+  title: 'Nouveau concert'
+  menu_name: main
+  route_name: entity.taxonomy_term.add_form
+  route_parameters: { taxonomy_vocabulary: concert }
+  weight: -1
+ohape_partitions.verifier:
+  title: 'Vérifier les pupitres'
+  menu_name: main
+  route_name: view.partitions_gestion.page
+  weight: 2

@@ -1,0 +1,51 @@
+uuid: 7ad2a6a9-f3ba-4dfe-addb-97f3d21288da
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.field.taxonomy_term.concert.field_date
+    - taxonomy.vocabulary.concert
+  module:
+    - datetime
+    - path
+id: taxonomy_term.concert.default
+targetEntityType: taxonomy_term
+bundle: concert
+mode: default
+content:
+  field_date:
+    type: datetime_default
+    weight: 1
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  langcode:
+    type: language_select
+    weight: 2
+    region: content
+    settings:
+      include_locked: true
+    third_party_settings: {  }
+  name:
+    type: string_textfield
+    weight: 0
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  path:
+    type: path
+    weight: 30
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  status:
+    type: boolean_checkbox
+    weight: 100
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+hidden:
+  description: true

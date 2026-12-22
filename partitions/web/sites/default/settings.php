@@ -1,0 +1,32 @@
+<?php
+
+// phpcs:ignoreFile
+
+/**
+ * @file
+ * Réglages de la partothèque, versionnés : AUCUN secret ici.
+ *
+ * Base de données, hash_salt et trusted_host_patterns :
+ * - en local : settings.ddev.php (généré par DDEV) ;
+ * - en production : settings.local.php (jamais versionné).
+ * Toutes les options sont décrites dans default.settings.php.
+ */
+
+$databases = [];
+$settings['update_free_access'] = FALSE;
+$settings['container_yamls'][] = $app_root . '/' . $site_path . '/services.yml';
+$settings['file_scan_ignore_directories'] = ['node_modules', 'bower_components'];
+$settings['entity_update_batch_size'] = 50;
+$settings['entity_update_backup'] = TRUE;
+
+// Hors de la racine web : la configuration et les PDF ne sont pas
+// accessibles par une URL directe.
+$settings['config_sync_directory'] = dirname($app_root) . '/config/sync';
+$settings['file_private_path'] = dirname($app_root) . '/private';
+
+if (getenv('IS_DDEV_PROJECT') == 'true' && file_exists(__DIR__ . '/settings.ddev.php')) {
+  include __DIR__ . '/settings.ddev.php';
+}
+if (file_exists(__DIR__ . '/settings.local.php')) {
+  include __DIR__ . '/settings.local.php';
+}

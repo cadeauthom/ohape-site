@@ -1,0 +1,20 @@
+uuid: 922e5ac7-21d4-4590-bd40-f2d765e074c2
+langcode: fr
+status: true
+dependencies:
+  module:
+    - system
+  theme:
+    - ohape
+id: ohape_contenu
+theme: ohape
+region: content
+weight: 0
+provider: null
+plugin: system_main_block
+settings:
+  id: system_main_block
+  label: contenu
+  label_display: '0'
+  provider: system
+visibility: {  }

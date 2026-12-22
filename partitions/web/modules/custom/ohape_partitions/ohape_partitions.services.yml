@@ -1,0 +1,4 @@
+services:
+  Drupal\ohape_partitions\UploadedNames:
+    tags:
+      - { name: event_subscriber }

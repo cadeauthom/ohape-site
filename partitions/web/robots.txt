@@ -1,0 +1,3 @@
+# Partothèque privée : aucune indexation.
+User-agent: *
+Disallow: /

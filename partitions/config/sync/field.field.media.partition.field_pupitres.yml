@@ -1,0 +1,25 @@
+uuid: 8e2e9ee7-dd05-4af5-a8a2-2d9084ce8cc3
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.storage.media.field_pupitres
+    - media.type.partition
+    - taxonomy.vocabulary.pupitre
+id: media.partition.field_pupitres
+field_name: field_pupitres
+entity_type: media
+bundle: partition
+label: Pupitres
+description: 'Laisser vide pour les déduire du nom de fichier.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      pupitre: pupitre
+    auto_create: false
+field_type: entity_reference

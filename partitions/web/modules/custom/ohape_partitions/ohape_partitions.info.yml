@@ -1,0 +1,10 @@
+name: 'OHAPE Partitions'
+type: module
+description: 'Déduit les pupitres et le libellé des partitions à partir du nom de fichier.'
+package: OHAPE
+core_version_requirement: ^11.3 || ^12
+dependencies:
+  - drupal:views
+  - drupal:media
+  - drupal:taxonomy
+  - media_bulk_upload:media_bulk_upload

@@ -1,0 +1,46 @@
+uuid: cddc150e-0902-499e-aada-af5f93857d56
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.field.media.partition.field_media_document
+    - field.field.media.partition.field_oeuvre
+    - field.field.media.partition.field_pupitres
+    - media.type.partition
+  module:
+    - file
+id: media.partition.default
+targetEntityType: media
+bundle: partition
+mode: default
+content:
+  field_media_document:
+    type: file_default
+    label: inline
+    settings:
+      use_description_as_link_text: true
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  field_oeuvre:
+    type: entity_reference_label
+    label: inline
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  field_pupitres:
+    type: entity_reference_label
+    label: inline
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 2
+    region: content
+hidden:
+  created: true
+  langcode: true
+  name: true
+  thumbnail: true
+  uid: true

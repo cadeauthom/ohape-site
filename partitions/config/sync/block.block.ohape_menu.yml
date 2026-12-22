@@ -1,0 +1,25 @@
+uuid: 5a097bd7-d2ba-438d-946c-79718a5cccea
+langcode: fr
+status: true
+dependencies:
+  config:
+    - system.menu.main
+  module:
+    - system
+  theme:
+    - ohape
+id: ohape_menu
+theme: ohape
+region: nav
+weight: 0
+provider: null
+plugin: 'system_menu_block:main'
+settings:
+  id: 'system_menu_block:main'
+  label: Gestion
+  label_display: '0'
+  provider: system
+  level: 1
+  depth: 1
+  expand_all_items: false
+visibility: {  }

@@ -1,0 +1,55 @@
+uuid: dd9e3fa2-ed2a-45d2-8143-5da7578bf311
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.field.node.oeuvre.field_arrangeur
+    - field.field.node.oeuvre.field_compositeur
+    - field.field.node.oeuvre.field_concerts
+    - field.field.node.oeuvre.field_editeur
+    - node.type.oeuvre
+  module:
+    - user
+id: node.oeuvre.default
+targetEntityType: node
+bundle: oeuvre
+mode: default
+content:
+  field_arrangeur:
+    type: string
+    label: inline
+    settings:
+      link_to_entity: false
+      link_rel: canonical
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  field_compositeur:
+    type: string
+    label: inline
+    settings:
+      link_to_entity: false
+      link_rel: canonical
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  field_concerts:
+    type: entity_reference_label
+    label: inline
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 3
+    region: content
+  field_editeur:
+    type: string
+    label: inline
+    settings:
+      link_to_entity: false
+      link_rel: canonical
+    third_party_settings: {  }
+    weight: 2
+    region: content
+hidden:
+  langcode: true
+  links: true

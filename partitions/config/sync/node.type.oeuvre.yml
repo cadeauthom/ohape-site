@@ -1,0 +1,11 @@
+uuid: 8dd109ce-e8a7-4f60-8d0d-a08de87e193a
+langcode: fr
+status: true
+dependencies: {  }
+name: Œuvre
+type: oeuvre
+description: null
+help: null
+new_revision: false
+preview_mode: 1
+display_submitted: false

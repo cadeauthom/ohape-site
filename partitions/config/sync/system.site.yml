@@ -1,0 +1,14 @@
+_core:
+  default_config_hash: z5BsBzb3kCImKtg0mI-4meZ3rMj0gKf28dYRgN0Adug
+langcode: fr
+uuid: e34ed028-a467-4beb-98f7-6b30c0cc8579
+name: 'Partothèque OHAPE'
+mail: noreply@example.com
+slogan: ''
+page:
+  403: /user/login
+  404: ''
+  front: /partitions
+weight_select_max: 100
+default_langcode: fr
+mail_notification: null

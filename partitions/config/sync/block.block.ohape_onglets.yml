@@ -1,0 +1,29 @@
+uuid: 5fe11a9d-63aa-4ba9-b495-644ac07eb1aa
+langcode: fr
+status: true
+dependencies:
+  module:
+    - user
+  theme:
+    - ohape
+id: ohape_onglets
+theme: ohape
+region: header
+weight: 1
+provider: null
+plugin: local_tasks_block
+settings:
+  id: local_tasks_block
+  label: onglets
+  label_display: '0'
+  provider: core
+  primary: true
+  secondary: true
+visibility:
+  user_role:
+    id: user_role
+    negate: false
+    context_mapping:
+      user: '@user.current_user_context:current_user'
+    roles:
+      authenticated: authenticated

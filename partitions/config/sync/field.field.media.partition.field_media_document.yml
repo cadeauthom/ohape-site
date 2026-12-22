@@ -1,0 +1,27 @@
+uuid: 100029b2-1bf2-40f8-82be-f31734564478
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.storage.media.field_media_document
+    - media.type.partition
+  module:
+    - file
+id: media.partition.field_media_document
+field_name: field_media_document
+entity_type: media
+bundle: partition
+label: 'Fichier PDF'
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:file'
+  handler_settings: {  }
+  file_directory: partitions
+  file_extensions: pdf
+  max_filesize: ''
+  description_field: false
+field_type: file

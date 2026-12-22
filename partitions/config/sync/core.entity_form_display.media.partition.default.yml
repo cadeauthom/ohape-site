@@ -1,0 +1,65 @@
+uuid: 80cdbd43-067e-4277-9430-e49e4d1dc7dd
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.field.media.partition.field_media_document
+    - field.field.media.partition.field_oeuvre
+    - field.field.media.partition.field_pupitres
+    - media.type.partition
+  module:
+    - file
+id: media.partition.default
+targetEntityType: media
+bundle: partition
+mode: default
+content:
+  field_media_document:
+    type: file_generic
+    weight: 0
+    region: content
+    settings:
+      progress_indicator: throbber
+    third_party_settings: {  }
+  field_oeuvre:
+    type: entity_reference_autocomplete
+    weight: 2
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_pupitres:
+    type: options_buttons
+    weight: 3
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  langcode:
+    type: language_select
+    weight: 2
+    region: content
+    settings:
+      include_locked: true
+    third_party_settings: {  }
+  name:
+    type: string_textfield
+    weight: 1
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  status:
+    type: boolean_checkbox
+    weight: 100
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+hidden:
+  created: true
+  path: true
+  uid: true

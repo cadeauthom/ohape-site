@@ -1,0 +1,14 @@
+name: OHAPE
+type: theme
+description: 'Thème sobre de la partothèque, clair et sombre.'
+package: OHAPE
+base theme: false
+core_version_requirement: ^11.3 || ^12
+logo: logo.png
+libraries:
+  - ohape/global
+regions:
+  header: En-tête
+  nav: Menu
+  highlighted: Messages
+  content: Contenu

@@ -1,0 +1,161 @@
+uuid: a0a3a95d-5ef6-4a99-b51e-1602b5399bf3
+langcode: fr
+status: true
+dependencies:
+  module:
+    - user
+id: musiciens
+label: Musiciens
+module: views
+description: ''
+tag: ''
+base_table: users_field_data
+base_field: uid
+display:
+  default:
+    id: default
+    display_title: Default
+    display_plugin: default
+    position: 0
+    display_options:
+      title: Musiciens
+      fields:
+        name:
+          id: name
+          table: users_field_data
+          field: name
+          relationship: none
+          entity_type: user
+          entity_field: name
+          plugin_id: field
+          label: Identifiant
+          type: string
+          settings:
+            link_to_entity: false
+        mail:
+          id: mail
+          table: users_field_data
+          field: mail
+          relationship: none
+          entity_type: user
+          entity_field: mail
+          plugin_id: field
+          label: Email
+          type: basic_string
+        roles_target_id:
+          id: roles_target_id
+          table: user__roles
+          field: roles_target_id
+          relationship: none
+          plugin_id: user_roles
+          label: Rôle
+          type: separator
+          separator: ', '
+        status:
+          id: status
+          table: users_field_data
+          field: status
+          relationship: none
+          entity_type: user
+          entity_field: status
+          plugin_id: field
+          label: Accès
+          type: boolean
+          settings:
+            format: custom
+            format_custom_false: Bloqué
+            format_custom_true: Actif
+        login:
+          id: login
+          table: users_field_data
+          field: login
+          relationship: none
+          entity_type: user
+          entity_field: login
+          plugin_id: field
+          label: 'Dernière connexion'
+          type: timestamp
+          settings:
+            date_format: custom
+            custom_date_format: d/m/Y
+            timezone: ''
+            tooltip:
+              date_format: ''
+              custom_date_format: ''
+            time_diff:
+              enabled: false
+        edit_user:
+          id: edit_user
+          table: users
+          field: edit_user
+          relationship: none
+          entity_type: user
+          plugin_id: entity_link_edit
+          label: Action
+          text: Modifier
+      pager:
+        type: none
+        options:
+          offset: 0
+      access:
+        type: perm
+        options:
+          perm: 'administer users'
+      cache:
+        type: tag
+        options: {  }
+      empty:
+        area_text_custom:
+          id: area_text_custom
+          table: views
+          field: area_text_custom
+          plugin_id: text_custom
+          empty: true
+          content: 'Aucun compte.'
+      sorts:
+        name:
+          id: name
+          table: users_field_data
+          field: name
+          plugin_id: standard
+          order: ASC
+      filters:
+        uid_raw:
+          id: uid_raw
+          table: users_field_data
+          field: uid_raw
+          entity_type: user
+          plugin_id: numeric
+          operator: '!='
+          value:
+            value: '0'
+      style:
+        type: table
+      row:
+        type: fields
+      query:
+        type: views_query
+        options: {  }
+      display_extenders: {  }
+    cache_metadata:
+      max-age: -1
+      contexts:
+        - 'languages:language_content'
+        - 'languages:language_interface'
+        - user.permissions
+      tags: {  }
+  page:
+    id: page
+    display_title: Page
+    display_plugin: page
+    position: 1
+    display_options:
+      display_extenders: {  }
+      path: gestion/musiciens
+    cache_metadata:
+      max-age: -1
+      contexts:
+        - 'languages:language_content'
+        - 'languages:language_interface'
+        - user.permissions
+      tags: {  }

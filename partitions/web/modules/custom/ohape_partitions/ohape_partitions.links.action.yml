@@ -1,0 +1,14 @@
+ohape_partitions.ajouter_oeuvre:
+  title: 'Ajouter une œuvre'
+  route_name: node.add
+  route_parameters: { node_type: oeuvre }
+  appears_on: [view.oeuvres.page]
+ohape_partitions.ajouter_concert:
+  title: 'Ajouter un concert'
+  route_name: entity.taxonomy_term.add_form
+  route_parameters: { taxonomy_vocabulary: concert }
+  appears_on: [view.concerts.page]
+ohape_partitions.ajouter_musicien:
+  title: 'Ajouter un musicien'
+  route_name: user.admin_create
+  appears_on: [view.musiciens.page]

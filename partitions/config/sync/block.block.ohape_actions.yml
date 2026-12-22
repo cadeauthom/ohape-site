@@ -1,0 +1,18 @@
+uuid: a513795e-0afa-4851-a736-8cf48bf1bb6a
+langcode: fr
+status: true
+dependencies:
+  theme:
+    - ohape
+id: ohape_actions
+theme: ohape
+region: header
+weight: 2
+provider: null
+plugin: local_actions_block
+settings:
+  id: local_actions_block
+  label: Actions
+  label_display: '0'
+  provider: core
+visibility: {  }

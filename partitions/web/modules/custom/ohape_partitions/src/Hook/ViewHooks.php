@@ -85,6 +85,10 @@ final class ViewHooks {
    */
   #[Hook('preprocess_views_view_field')]
   public function preprocessField(array &$variables): void {
+    if ($variables['view']->id() === 'musiciens' && $variables['field']->field === 'login' && !$variables['row']->_entity->getLastLoginTime()) {
+      $variables['output'] = 'Jamais';
+      return;
+    }
     if (!in_array($variables['view']->id(), self::VIEWS, TRUE) || $variables['field']->field !== 'name') {
       return;
     }

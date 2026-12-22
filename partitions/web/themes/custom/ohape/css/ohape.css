@@ -54,7 +54,7 @@ h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 1rem; }
 
 /* Bandeau toujours sombre : le logo a des lettres blanches. */
 .site-header { background: #111; color: #fff; border-bottom: 3px solid var(--orange); }
-.site-header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; padding-block: .6rem; }
+.site-header .wrap { max-width: 76rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; padding-block: .6rem; }
 .brand { display: flex; align-items: center; gap: .75rem; color: #fff; text-decoration: none; }
 .brand strong { color: var(--orange); font-size: 1.35rem; letter-spacing: .06em; }
 .brand-sub { margin-left: .35rem; }
@@ -84,7 +84,7 @@ table { width: 100%; margin: 0 0 1.75rem; border-collapse: collapse; background:
 caption { padding: 0 0 .5rem; text-align: left; font-size: 1.15rem; font-weight: 700; }
 th, td { padding: .7rem .8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 th { color: var(--muted); font-size: .85rem; }
-th:first-child, td:first-child { width: 55%; }
+.view-partitions :is(th, td):first-child { width: 55%; }
 tbody tr:hover { background: var(--hover); }
 td.views-field-name a { font-weight: 600; }
 
@@ -92,3 +92,23 @@ td.views-field-name a { font-weight: 600; }
 .messages, [data-drupal-messages] > div { margin-bottom: 1rem; padding: .75rem 1rem; border: 1px solid currentColor; border-radius: 4px; color: var(--ok); }
 [data-drupal-messages] [role="alert"], .messages--error { color: var(--error); }
 main nav ul { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; margin: 0 0 1rem; padding: 0; }
+
+/* Gestion. */
+input[type="file"] { width: 100%; padding: .75rem; border: 1px dashed var(--control); border-radius: 4px; background: var(--surface); color: var(--text); font: inherit; }
+fieldset { margin: 0 0 1rem; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 4px; }
+fieldset legend { font-weight: 600; }
+.form-type-checkbox, .form-type-radio, .js-form-type-checkbox, .js-form-type-radio { margin-bottom: .4rem; }
+input[type="checkbox"], input[type="radio"] { width: 1.1rem; height: 1.1rem; margin-right: .4rem; accent-color: var(--orange); vertical-align: -.15rem; }
+label.option { display: inline; font-weight: 400; }
+.form-required::after { content: " *"; color: var(--error); }
+main form:not(.views-exposed-form) > .form-item, main form:not(.views-exposed-form) .form-wrapper { max-width: 36rem; }
+main li:has(> .button--action) { list-style: none; margin: 0 0 1rem; }
+a.button { display: inline-flex; align-items: center; }
+.button--danger { background: none; color: var(--error); text-decoration: underline; }
+.button--danger:hover { background: var(--hover); }
+.ui-autocomplete { z-index: 10; max-width: 36rem; margin: 0; padding: 0; list-style: none; border: 1px solid var(--control); background: var(--surface); color: var(--text); }
+.ui-autocomplete .ui-menu-item-wrapper { display: block; padding: .6rem .8rem; cursor: pointer; color: var(--text); }
+.ui-autocomplete .ui-state-active { margin: 0; border: 0; background: var(--orange); color: var(--on-orange); }
+@media (max-width: 40rem) {
+  .view-oeuvres, .view-concerts, .view-musiciens, .view-partitions-gestion { overflow-x: auto; }
+}

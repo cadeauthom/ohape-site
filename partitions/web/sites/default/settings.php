@@ -24,6 +24,13 @@ $settings['entity_update_backup'] = TRUE;
 $settings['config_sync_directory'] = dirname($app_root) . '/config/sync';
 $settings['file_private_path'] = dirname($app_root) . '/private';
 
+// Textes que les modules ne traduisent pas.
+$settings['locale_custom_strings_fr'][''] = [
+  '@count media item(s) have been created.' => '@count partition(s) ajoutée(s).',
+  'You have used a one-time login link.' => 'Vous êtes connecté.',
+  'You have used a one-time login link. You can set your new password now.' => 'Vous êtes connecté. Choisissez maintenant votre mot de passe.',
+];
+
 if (getenv('IS_DDEV_PROJECT') == 'true' && file_exists(__DIR__ . '/settings.ddev.php')) {
   include __DIR__ . '/settings.ddev.php';
 }

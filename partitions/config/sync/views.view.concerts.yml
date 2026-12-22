@@ -1,0 +1,127 @@
+uuid: d7f19052-274a-418e-873d-ffd8c50c0524
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_date
+    - taxonomy.vocabulary.concert
+  module:
+    - datetime
+    - taxonomy
+    - user
+id: concerts
+label: Concerts
+module: views
+description: ''
+tag: ''
+base_table: taxonomy_term_field_data
+base_field: tid
+display:
+  default:
+    id: default
+    display_title: Default
+    display_plugin: default
+    position: 0
+    display_options:
+      title: Concerts
+      fields:
+        name:
+          id: name
+          table: taxonomy_term_field_data
+          field: name
+          relationship: none
+          entity_type: taxonomy_term
+          entity_field: name
+          plugin_id: field
+          label: Nom
+          type: string
+          settings:
+            link_to_entity: false
+        field_date:
+          id: field_date
+          table: taxonomy_term__field_date
+          field: field_date
+          relationship: none
+          plugin_id: field
+          label: Date
+          type: datetime_custom
+          settings:
+            timezone_override: ''
+            date_format: d/m/Y
+        edit_taxonomy_term:
+          id: edit_taxonomy_term
+          table: taxonomy_term_data
+          field: edit_taxonomy_term
+          relationship: none
+          entity_type: taxonomy_term
+          plugin_id: entity_link_edit
+          label: Action
+          text: Modifier
+      pager:
+        type: none
+        options:
+          offset: 0
+      access:
+        type: perm
+        options:
+          perm: 'edit terms in concert'
+      cache:
+        type: tag
+        options: {  }
+      empty:
+        area_text_custom:
+          id: area_text_custom
+          table: views
+          field: area_text_custom
+          plugin_id: text_custom
+          empty: true
+          content: 'Aucun concert pour le moment.'
+      sorts:
+        field_date_value:
+          id: field_date_value
+          table: taxonomy_term__field_date
+          field: field_date_value
+          plugin_id: datetime
+          order: DESC
+      filters:
+        bundle:
+          id: bundle
+          table: taxonomy_term_field_data
+          field: vid
+          entity_type: taxonomy_term
+          entity_field: vid
+          plugin_id: bundle
+          value:
+            concert: concert
+      style:
+        type: table
+      row:
+        type: fields
+      query:
+        type: views_query
+        options: {  }
+      display_extenders: {  }
+    cache_metadata:
+      max-age: -1
+      contexts:
+        - 'languages:language_content'
+        - 'languages:language_interface'
+        - user.permissions
+      tags:
+        - 'config:field.storage.taxonomy_term.field_date'
+  page:
+    id: page
+    display_title: Page
+    display_plugin: page
+    position: 1
+    display_options:
+      display_extenders: {  }
+      path: gestion/concerts
+    cache_metadata:
+      max-age: -1
+      contexts:
+        - 'languages:language_content'
+        - 'languages:language_interface'
+        - user.permissions
+      tags:
+        - 'config:field.storage.taxonomy_term.field_date'

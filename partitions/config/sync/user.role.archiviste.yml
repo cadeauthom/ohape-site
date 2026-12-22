@@ -12,18 +12,15 @@ dependencies:
     - node
     - system
     - taxonomy
-    - toolbar
 id: archiviste
 label: Archiviste
 weight: 3
 is_admin: false
 permissions:
-  - 'access administration pages'
   - 'access content'
   - 'access content overview'
   - 'access media overview'
   - 'access taxonomy overview'
-  - 'access toolbar'
   - 'create oeuvre content'
   - 'create partition media'
   - 'create terms in concert'
@@ -35,4 +32,3 @@ permissions:
   - 'edit terms in concert'
   - 'use partitions bulk upload form'
   - 'view media'
-  - 'view the administration theme'

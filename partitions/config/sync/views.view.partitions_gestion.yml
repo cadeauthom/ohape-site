@@ -15,7 +15,7 @@ dependencies:
     - taxonomy
     - user
 id: partitions_gestion
-label: 'Vérifier les pupitres'
+label: 'Partitions à vérifier'
 module: views
 description: ''
 tag: ''
@@ -28,7 +28,7 @@ display:
     display_plugin: default
     position: 0
     display_options:
-      title: 'Vérifier les pupitres'
+      title: 'Partitions à vérifier'
       fields:
         title:
           id: title
@@ -77,14 +77,15 @@ display:
           group_rows: true
           multi_type: separator
           separator: ', '
-        operations:
-          id: operations
+        edit_media:
+          id: edit_media
           table: media
-          field: operations
+          field: edit_media
           relationship: none
           entity_type: media
-          plugin_id: entity_operations
-          label: Actions
+          plugin_id: entity_link_edit
+          label: Action
+          text: Modifier
       pager:
         type: none
         options:

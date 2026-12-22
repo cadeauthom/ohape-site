@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\ohape_partitions;
+
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Theme\ThemeNegotiatorInterface;
+
+/**
+ * Garde le thème OHAPE sur les pages de gestion courantes.
+ */
+final class GestionThemeNegotiator implements ThemeNegotiatorInterface {
+
+  private const ROUTES = [
+    'media_bulk_upload.upload_form',
+    'view.partitions_gestion.page',
+    'entity.media.edit_form',
+    'entity.media.delete_form',
+    'user.admin_create',
+    'entity.user.edit_form',
+  ];
+
+  public function applies(RouteMatchInterface $route_match): bool {
+    $route = (string) $route_match->getRouteName();
+    if (in_array($route, self::ROUTES, TRUE)) {
+      return TRUE;
+    }
+    return match ($route) {
+      'node.add' => $route_match->getRawParameter('node_type') === 'oeuvre',
+      'entity.node.edit_form', 'entity.node.delete_form' => $route_match->getParameter('node')?->bundle() === 'oeuvre',
+      'entity.taxonomy_term.add_form' => $route_match->getRawParameter('taxonomy_vocabulary') === 'concert',
+      'entity.taxonomy_term.edit_form', 'entity.taxonomy_term.delete_form' => $route_match->getParameter('taxonomy_term')?->bundle() === 'concert',
+      default => FALSE,
+    };
+  }
+
+  public function determineActiveTheme(RouteMatchInterface $route_match): string {
+    return 'ohape';
+  }
+
+}

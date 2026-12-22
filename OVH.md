@@ -125,6 +125,39 @@ Onglet **Informations générales** > Configuration > **Modifier la configuratio
 5. Vérifier : `/admin/reports/status` (rapport d'état), page d'accueil, connexion.
 6. Partitions : vérifier qu'un PDF n'est **pas** téléchargeable en navigation privée.
 
+### 1.9 Mise en ligne de la partothèque, pas à pas
+Prérequis : base créée (§1.2) et multisite sur `partitions/web` avec SSL (§1.3).
+
+1. **Nettoyer en local** : supprimer les comptes et partitions d'essai. Les vraies partitions déjà validées peuvent rester :
+   la base et le dossier `private/` partent alors ensemble. Mettre une vraie adresse email sur le compte `admin`
+   et un mot de passe solide (`ddev drush user:password admin 'MOT_DE_PASSE'`).
+2. **Préparer** (dans `partitions/`) :
+   ```
+   ddev composer install --no-dev
+   ddev drush config:status        # doit répondre « No differences »
+   ddev drush cache:rebuild
+   ddev export-db --file=../partitions-prod.sql.gz
+   ```
+   Ce fichier contient les comptes : ne pas le partager, le supprimer après l'import (`*.sql.gz` est ignoré par git).
+3. **Réglages de production** : copier `scaffold/settings.local.exemple.php` hors du dépôt, remplir les `A_REMPLIR`.
+4. **FileZilla** : envoyer dans `partitions/` les dossiers `config/`, `private/`, `vendor/`, `web/` et les fichiers
+   `composer.json`, `composer.lock`. **Ne pas envoyer** `.ddev/` ni `web/sites/default/settings.ddev.php`.
+   Attention : `web/.htaccess` est un fichier caché, vérifier qu'il est bien arrivé.
+5. Envoyer le fichier de réglages complété sous le nom `web/sites/default/settings.local.php`.
+6. **Base** : phpMyAdmin (Bases de données > « … ») > choisir la base **partitions** (jamais `ohapebdd`) > Importer
+   `partitions-prod.sql.gz`.
+7. **Vérifier** :
+   - `https://partitions.ohape.fr` affiche la page de connexion ;
+   - en `admin` : `/admin/reports/status` sans erreur (dossier privé, fichiers temporaires, hôtes de confiance) ;
+   - en navigation privée : le lien d'un PDF est refusé ;
+   - envoi d'un PDF lourd, puis téléchargement d'un zip ;
+   - création d'un compte avec sa propre adresse : l'email arrive (regarder les indésirables), vient de
+     `contact@ohape.fr` et son lien commence par `https://partitions.ohape.fr`.
+8. **Seulement ensuite** : Musiciens > Ajouter plusieurs musiciens. Commencer par 2 ou 3 personnes, puis le reste.
+9. Première **sauvegarde** : base + `private/` (§3).
+
+Après cette mise en ligne, ne plus réimporter la base locale : les données vivent en ligne.
+
 ---
 
 ## 2. Déploiement des tests (à chaque itération)

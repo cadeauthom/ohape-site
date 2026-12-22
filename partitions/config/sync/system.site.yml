@@ -3,7 +3,7 @@ _core:
 langcode: fr
 uuid: e34ed028-a467-4beb-98f7-6b30c0cc8579
 name: 'Partothèque OHAPE'
-mail: noreply@example.com
+mail: contact@ohape.fr
 slogan: ''
 page:
   403: /user/login

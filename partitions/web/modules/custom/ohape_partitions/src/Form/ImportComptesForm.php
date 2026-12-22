@@ -33,14 +33,19 @@ final class ImportComptesForm extends FormBase {
     $form['#attributes']['class'][] = 'import-comptes';
     $people = $form_state->get('people');
     if ($people === NULL) {
+      $form['format'] = $this->format();
+      $form['fichier'] = [
+        '#type' => 'file',
+        '#title' => 'Fichier CSV',
+        '#attributes' => ['accept' => '.csv,.txt,text/csv,text/plain'],
+      ];
       $form['liste'] = [
         '#type' => 'textarea',
-        '#title' => 'Liste des musiciens',
-        '#rows' => 14,
-        '#required' => TRUE,
+        '#title' => 'Ou coller la liste ici',
+        '#rows' => 10,
         '#default_value' => $form_state->get('liste') ?? '',
         '#attributes' => ['placeholder' => "Marie Martin marie.martin@exemple.fr\nJean Dupont jean.dupont@exemple.fr", 'spellcheck' => 'false'],
-        '#description' => 'Une personne par ligne : prénom, nom, email. Vous pouvez coller directement trois colonnes d’un tableur. Rien n’est créé avant l’étape suivante.',
+        '#description' => 'Si un fichier est choisi, c’est lui qui est lu.',
       ];
       $form['actions'] = [
         '#type' => 'actions',
@@ -95,8 +100,67 @@ final class ImportComptesForm extends FormBase {
     return $form;
   }
 
+  /**
+   * Mode d'emploi du format, affiché au-dessus du formulaire.
+   */
+  private function format(): array {
+    return [
+      '#type' => 'inline_template',
+      '#template' => <<<'TWIG'
+<section class="aide">
+  <h2>Format de la liste</h2>
+  <p>Une personne par ligne, avec trois colonnes : <strong>prénom</strong>, <strong>nom</strong>, <strong>email</strong>.</p>
+  <pre>Prénom;Nom;Email
+Marie;Martin;marie.martin@exemple.fr
+Jean-Pierre;Le Gall;jp.legall@exemple.fr
+Zoé;de la Tour;zoe@exemple.fr</pre>
+  <ul>
+    <li><strong>Fichier :</strong> CSV ou texte (.csv, .txt), {{ max }} personnes au maximum. Un classeur .xlsx ou .ods n’est pas lu : dans le tableur, faites « Enregistrer sous », puis CSV.</li>
+    <li><strong>Copier-coller :</strong> sélectionnez les trois colonnes dans le tableur et collez-les. Le format « Marie Martin marie.martin@exemple.fr » marche aussi.</li>
+    <li><strong>Séparateur :</strong> point-virgule, virgule ou tabulation.</li>
+    <li><strong>Ligne de titres :</strong> facultative. Avec les titres « Prénom » et « Nom », les colonnes peuvent être dans n’importe quel ordre et les autres colonnes sont ignorées.</li>
+    <li><strong>Email :</strong> obligatoire et différent pour chaque personne.</li>
+  </ul>
+  <details>
+    <summary>Comment l’identifiant est choisi</summary>
+    <p>C’est le prénom, en minuscules et sans accents. S’il est déjà pris, on ajoute une lettre du nom, puis deux, et ainsi de suite.</p>
+    <table>
+      <thead><tr><th>Dans l’ordre de la liste</th><th>Identifiant</th></tr></thead>
+      <tbody>
+        <tr><td>Jean Dupont</td><td>jean</td></tr>
+        <tr><td>Jean Martin</td><td>jeanm</td></tr>
+        <tr><td>Jean Marchand</td><td>jeanma</td></tr>
+        <tr><td>Jean-Pierre Le Gall</td><td>jean-pierre</td></tr>
+      </tbody>
+    </table>
+  </details>
+  <p>À l’étape suivante, vous pourrez tout vérifier et corriger. Aucun compte n’est créé avant.</p>
+</section>
+TWIG,
+      '#context' => ['max' => self::MAX],
+    ];
+  }
+
   public function validateListe(array &$form, FormStateInterface $form_state): void {
-    $count = count(Comptes::lire((string) $form_state->getValue('liste')));
+    $file = $this->getRequest()->files->all('files')['fichier'] ?? NULL;
+    if ($file) {
+      $content = $file->isValid() && $file->getSize() <= 1048576 ? (string) file_get_contents($file->getPathname()) : '';
+      if ($content === '') {
+        $form_state->setErrorByName('fichier', 'Ce fichier est vide, trop lourd (1 Mo au maximum) ou n’a pas été reçu.');
+        return;
+      }
+      // Classeurs Excel et LibreOffice : ce ne sont pas des fichiers texte.
+      if (str_starts_with($content, 'PK') || str_starts_with($content, "\xD0\xCF\x11\xE0")) {
+        $form_state->setErrorByName('fichier', 'C’est un classeur, pas un CSV. Dans le tableur, faites « Enregistrer sous » et choisissez CSV, ou copiez-collez les trois colonnes ci-dessous.');
+        return;
+      }
+      $form_state->setValue('liste', Comptes::texte($content));
+    }
+    if (trim((string) $form_state->getValue('liste')) === '') {
+      $form_state->setErrorByName('liste', 'Choisissez un fichier ou collez une liste.');
+      return;
+    }
+    $count = count(Comptes::lire($form_state->getValue('liste')));
     if ($count === 0) {
       $form_state->setErrorByName('liste', 'Aucune personne trouvée dans cette liste.');
     }

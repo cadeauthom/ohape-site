@@ -49,9 +49,10 @@ Deux usages, **deux points d'entrée séparés** :
 - Création en lot (`/gestion/musiciens/importer`) : coller « prénom nom email », identifiant automatique
   (prénom, sinon prénom + 1, 2, 3… lettres du nom). Liens de connexion renvoyables aux comptes jamais connectés.
 - Données par compte : prénom, nom, identifiant, email (reset mot de passe), mot de passe haché.
+- Drupal garde aussi la date de **dernière visite** (`access`) : mentionnée dans la note RGPD.
 - **Date de dernière connexion CONSERVÉE** (choix explicite, Drupal la stocke par défaut) :
   vérifier que les comptes sont utilisés, purger les inactifs. À mentionner dans la note RGPD.
-- Emails de reset : envoi via le SMTP OVH du domaine.
+- Emails envoyés par Drupal depuis `contact@ohape.fr` ; contact affiché aux musiciens : `ohape91@gmail.com`.
 
 ### RGPD — ne pas tracer l'usage
 - **Aucun suivi des téléchargements**, pas de module Statistics, pas d'analytics, pas de tracker.

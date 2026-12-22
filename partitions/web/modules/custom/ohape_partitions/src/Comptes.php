@@ -28,7 +28,9 @@ final class Comptes {
   public static function lire(string $text): array {
     $people = [];
     $swap = FALSE;
+    $columns = NULL;
     foreach (preg_split('/\R/u', $text) as $i => $line) {
+      $raw = str_replace('"', '', trim($line, " \u{FEFF}"));
       $line = trim($line, " \t\u{FEFF}");
       if ($line === '') {
         continue;
@@ -37,12 +39,18 @@ final class Comptes {
       if ($mail === '' && !$people && preg_match('/\b(e-?mail|courriel|pr[ée]nom)\b/iu', $line)) {
         // Ligne de titres d'un tableur : elle donne l'ordre des colonnes.
         $swap = (bool) preg_match('/(?<!\pL)nom(?!\pL).*pr[ée]nom/iu', $line);
+        $columns = self::colonnes($raw);
         continue;
       }
       $rest = $mail === '' ? $line : str_replace($match[0], '', $line);
       $rest = str_replace(['<', '>', '"'], '', $rest);
       $cells = array_values(array_filter(array_map(trim(...), preg_split('/[\t;,|]/u', $rest)), static fn($cell) => $cell !== ''));
-      if (count($cells) >= 2) {
+      $values = array_map(trim(...), preg_split('/[\t;,|]/u', $raw));
+      if ($columns && count($values) > max($columns)) {
+        $prenom = $values[$columns['prenom']];
+        $nom = $values[$columns['nom']];
+      }
+      elseif (count($cells) >= 2) {
         [$prenom, $nom] = $cells;
         if ($swap || (self::capitales($prenom) && !self::capitales($nom))) {
           [$prenom, $nom] = [$nom, $prenom];
@@ -67,6 +75,36 @@ final class Comptes {
       $people[] = ['prenom' => self::nomPropre($prenom), 'nom' => self::nomPropre($nom), 'mail' => $mail];
     }
     return $people;
+  }
+
+  /**
+   * Place des colonnes « prénom » et « nom » dans la ligne de titres.
+   */
+  private static function colonnes(string $header): ?array {
+    $columns = [];
+    foreach (preg_split('/[\t;,|]/u', $header) as $i => $title) {
+      $key = self::ascii($title);
+      if (preg_match('/^prenoms?$/', $key)) {
+        $columns['prenom'] ??= $i;
+      }
+      elseif (preg_match('/^noms?(-de-famille)?$/', $key)) {
+        $columns['nom'] ??= $i;
+      }
+    }
+    return count($columns) === 2 ? $columns : NULL;
+  }
+
+  /**
+   * Texte d'un fichier enregistré par un tableur, converti en UTF-8.
+   */
+  public static function texte(string $content): string {
+    return match (TRUE) {
+      str_starts_with($content, "\xFF\xFE") => mb_convert_encoding(substr($content, 2), 'UTF-8', 'UTF-16LE'),
+      str_starts_with($content, "\xFE\xFF") => mb_convert_encoding(substr($content, 2), 'UTF-8', 'UTF-16BE'),
+      // Excel en français enregistre ses CSV en Windows-1252.
+      !mb_check_encoding($content, 'UTF-8') => mb_convert_encoding($content, 'UTF-8', 'Windows-1252'),
+      default => $content,
+    };
   }
 
   /**

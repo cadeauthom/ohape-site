@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\ohape_partitions\Controller;
+
+use Drupal\Core\Url;
+
+/**
+ * Mode d'emploi pour l'archiviste.
+ */
+final class AideController {
+
+  public function page(): array {
+    $url = static fn(string $route): string => Url::fromRoute($route)->toString();
+    return [
+      '#type' => 'inline_template',
+      '#template' => <<<'TWIG'
+<div class="aide">
+  <h2>Ajouter des partitions</h2>
+  <ol>
+    <li>Nommez les PDF avec le <strong>titre</strong>, un tiret entouré d’espaces, puis l’<strong>instrument</strong>.</li>
+    <li>Allez dans <a href="{{ envoi }}">Envoyer des PDF</a> et choisissez les fichiers, {{ max }} au maximum. Un ou deux morceaux à la fois, c’est l’idéal.</li>
+    <li>Dans <a href="{{ valider }}">À valider</a>, vérifiez le concert, le titre et le pupitre proposés, puis validez. Les musiciens ne voient rien avant.</li>
+  </ol>
+
+  <h2>Bien nommer les fichiers</h2>
+  <table>
+    <thead><tr><th>Nom du fichier</th><th>Titre lu</th><th>Partition</th></tr></thead>
+    <tbody>
+      <tr><td>Marche slave - Clarinette 1.pdf</td><td>Marche slave</td><td>Clarinette 1</td></tr>
+      <tr><td>Marche slave - Tuba + Euphonium.pdf</td><td>Marche slave</td><td>Tuba + Euphonium, dans deux pupitres</td></tr>
+      <tr><td>Marche slave - Conducteur.pdf</td><td>Marche slave</td><td>Conducteur</td></tr>
+    </tbody>
+  </table>
+  <p>Les abréviations courantes et les noms anglais sont reconnus (« cl. », « sax alto », « horn »…). Un instrument non reconnu va dans « Autre » : corrigez-le avant de valider. Si vous corrigez un titre, il est retenu pour les prochains envois du même morceau.</p>
+
+  <h2>Valider plusieurs lignes d’un coup</h2>
+  <p>Cochez les lignes, ou le titre du groupe pour toutes les prendre. Une barre apparaît : le concert, le titre ou le pupitre choisi s’applique à toutes les lignes cochées. Utilisez ensuite le bouton de validation des lignes cochées. Ce que vous ne validez pas reste dans « À valider ».</p>
+
+  <h2>Rejouer une œuvre à un autre concert</h2>
+  <p>N’envoyez pas les PDF une deuxième fois. Dans <a href="{{ oeuvres }}">Œuvres</a>, modifiez l’œuvre et ajoutez le concert : toutes ses partitions suivent.</p>
+
+  <h2>Corriger ou supprimer</h2>
+  <ul>
+    <li><strong>Une partition :</strong> lien « Modifier » dans <a href="{{ partitions }}">Partitions</a>. La supprimer efface aussi son PDF, définitivement.</li>
+    <li><strong>Une œuvre :</strong> elle ne peut être supprimée que si elle n’a plus de partitions.</li>
+    <li><strong>Un concert :</strong> dans <a href="{{ concerts }}">Concerts</a>. Le supprimer n’efface ni les œuvres ni les partitions.</li>
+  </ul>
+
+  <p>Un problème ? Écrivez à <a href="mailto:{{ contact }}">{{ contact }}</a>.</p>
+</div>
+TWIG,
+      '#context' => [
+        'max' => EnvoiController::MAX,
+        'contact' => 'ohape91@gmail.com',
+        'envoi' => $url('ohape_partitions.envoi'),
+        'valider' => $url('ohape_partitions.valider'),
+        'partitions' => $url('view.partitions.page'),
+        'oeuvres' => $url('view.oeuvres.page'),
+        'concerts' => $url('view.concerts.page'),
+      ],
+    ];
+  }
+
+}

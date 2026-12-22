@@ -41,3 +41,10 @@ ohape_partitions.relance:
     _title: 'Envoyer les liens de connexion'
   requirements:
     _permission: 'administer users'
+ohape_partitions.aide:
+  path: '/gestion/aide'
+  defaults:
+    _controller: '\Drupal\ohape_partitions\Controller\AideController::page'
+    _title: 'Aide de l’archiviste'
+  requirements:
+    _permission: 'create partition media,create oeuvre content,edit any oeuvre content'

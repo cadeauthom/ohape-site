@@ -197,3 +197,10 @@ main :has(> li > a.button) > li { margin: 0; }
 .import-comptes th:first-child { width: 4rem; }
 .import-comptes th:nth-child(4) { width: 30%; }
 @media (max-width: 50rem) { .import-comptes table { display: block; overflow-x: auto; } .import-comptes td { min-width: 9rem; } }
+
+/* Modes d'emploi. */
+.aide { max-width: 48rem; margin-bottom: 1.5rem; }
+.aide h2 { margin: 1.5rem 0 .5rem; font-size: 1.2rem; }
+.aide pre { overflow-x: auto; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
+.aide summary { cursor: pointer; font-weight: 600; }
+.aide li { margin-bottom: .35rem; }

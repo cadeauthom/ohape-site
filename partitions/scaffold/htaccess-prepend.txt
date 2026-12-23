@@ -1,0 +1,17 @@
+# OHAPE : toujours en HTTPS. Seulement sur ohape.fr, pas en développement local.
+# En tête : après les règles de Drupal, l'adresse demandée serait perdue.
+<IfModule mod_rewrite.c>
+  RewriteEngine on
+  RewriteCond %{HTTP_HOST} (^|\.)ohape\.fr$ [NC]
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{SERVER_PORT} =80
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+# OHAPE : installeur de Drupal inaccessible, le site est déjà installé
+# (failles SA-CORE-2026-017 et 019).
+<Files "install.php">
+  Require all denied
+</Files>
+

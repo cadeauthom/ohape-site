@@ -120,8 +120,8 @@ Onglet **Informations générales** > Configuration > **Modifier la configuratio
 3. FileZilla : envoyer tout le projet (`composer.json`, `vendor/`, `web/`, `config/`) dans `new/` (ou `partitions/`).
 4. Base de données : exporter la base locale (`ddev export-db`) puis l'importer sur OVH
    (onglet Bases de données > « … » > **Importer un fichier**, ou phpMyAdmin via « Accéder à phpMyAdmin »).
-   Alternative : lancer l'installeur `https://new.ohape.fr/core/install.php` avec l'option
-   « utiliser la configuration existante ».
+   Ne **jamais** installer Drupal directement en ligne : `install.php` a eu des failles exploitées en 2026 (SA-CORE-2026-017 et 019).
+   Il est bloqué dans `web/.htaccess` (`scaffold/htaccess-prepend.txt`, à reprendre pour `new/`).
 5. Vérifier : `/admin/reports/status` (rapport d'état), page d'accueil, connexion.
 6. Partitions : vérifier qu'un PDF n'est **pas** téléchargeable en navigation privée.
 
@@ -148,6 +148,9 @@ Prérequis : base créée (§1.2) et multisite sur `partitions/web` avec SSL (§
    `partitions-prod.sql.gz`.
 7. **Vérifier** :
    - `https://partitions.ohape.fr` affiche la page de connexion ;
+   - `http://partitions.ohape.fr/concerts` renvoie vers la même adresse en `https://` (règle en tête de `web/.htaccess`). Si le
+     navigateur annonce « trop de redirections », retirer ce bloc et chercher la cause ;
+   - `https://partitions.ohape.fr/core/install.php` répond « Forbidden » ;
    - en `admin` : `/admin/reports/status` sans erreur (dossier privé, fichiers temporaires, hôtes de confiance) ;
    - en navigation privée : le lien d'un PDF est refusé ;
    - envoi d'un PDF lourd, puis téléchargement d'un zip ;

@@ -15,7 +15,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
 /**
  * Remplace les pages « Voir » de Drupal par les pages utiles.
  *
- * Œuvre, concert ou pupitre : la liste des partitions, filtrée.
+ * Œuvre ou pupitre : la liste des partitions, filtrée.
+ * Concert : sa date et son programme.
  * Compte : sa page de modification.
  */
 final class Redirections implements EventSubscriberInterface {
@@ -57,7 +58,7 @@ final class Redirections implements EventSubscriberInterface {
     }
     // Un concert désactivé n'est pas dans la liste des musiciens.
     return Concerts::actif($term) || $this->currentUser->hasPermission('edit any partition media')
-      ? $this->partitions('concert', $term->id())
+      ? Url::fromRoute('ohape_partitions.concert', ['taxonomy_term' => $term->id()])
       : Url::fromRoute('view.partitions.page');
   }
 

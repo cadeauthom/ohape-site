@@ -206,3 +206,9 @@ main :has(> li > a.button) > li { margin: 0; }
 /* Programme d'un concert. */
 .programme { max-height: 24rem; overflow-y: auto; margin-top: .5rem; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
 .programme .form-item { margin-bottom: .4rem; }
+
+/* Page d'un concert. */
+.liste-programme { padding: 0; list-style: none; background: var(--surface); }
+.liste-programme li { border-bottom: 1px solid var(--line); }
+.liste-programme a { display: block; padding: .7rem .8rem; font-weight: 600; }
+.liste-programme a:hover { background: var(--hover); }

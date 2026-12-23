@@ -102,7 +102,7 @@ Deux usages, **deux points d'entrée séparés** :
 ### Vue musicien (Views)
 - Une page (page d'accueil de la partothèque) listant les médias Partition.
 - **Page Concerts et œuvres** (`/concerts`, pour tous) : nom, date et programme de chaque concert, à venir puis passés ; les musiciens ne voient
-  que les concerts activés ; l'archiviste a en plus l'état, « Modifier », les **œuvres sans concert** et le tableau de toutes les œuvres, triable (il n'y a plus de page Œuvres séparée).
+  que les concerts activés ; l'archiviste a en plus l'état, « Modifier », les **œuvres sans concert** et le tableau de toutes les œuvres, triable par titre (il n'y a plus de page Œuvres séparée).
 - Filtres exposés : **Concert** (via la relation Partition → Œuvre → Concerts ; défaut : prochain concert,
   option « tous ») et **Pupitre** (défaut : tous, inclut Autre et Conducteur).
 - Un seul tableau (une colonne déjà choisie dans un filtre n'est pas répétée) : titre, pupitre, **nom du fichier tel quel** (aucun libellé interprété) ; tri par titre puis pupitre.

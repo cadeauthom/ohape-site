@@ -36,6 +36,21 @@ final class Instruments {
   }
 
   /**
+   * Tous les noms reconnus : pupitre => ['base' => …, 'ajouts' => …].
+   */
+  public function reconnus(): array {
+    $noms = [];
+    foreach ($this->pupitres() as $id => $pupitre) {
+      $noms[$id] = [
+        'nom' => (string) $pupitre->label(),
+        'base' => PupitreGuesser::BASE[(string) $pupitre->label()] ?? '',
+        'ajouts' => implode(', ', self::liste((string) $pupitre->get('field_instruments')->value)),
+      ];
+    }
+    return $noms;
+  }
+
+  /**
    * « Accordéon, bandonéon » → [Accordéon, bandonéon].
    */
   public static function liste(string $texte): array {

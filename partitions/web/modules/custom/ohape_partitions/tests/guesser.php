@@ -61,6 +61,13 @@ foreach ($cases as $f => [$title, $part, $want]) {
   $got = G::parse($f); $p = $got['pupitres']; sort($p); sort($want);
   if ($p !== $want || ($title !== NULL && [$got['titre'], $got['partie']] !== [$title, $part])) { $ko++; echo "KO $f : ", json_encode($got, JSON_UNESCAPED_UNICODE), "\n"; }
 }
+// Tout ce qui est affiché comme reconnu doit l'être.
+foreach (G::BASE as $pupitre => $noms) {
+  foreach (explode(', ', $noms) as $nom) {
+    $cases["=$nom"] = 1;
+    if (G::parse("Marche slave - $nom.pdf")['pupitres'] !== [$pupitre]) { $ko++; echo "KO affiché $nom ($pupitre)\n"; }
+  }
+}
 // Instruments ajoutés par l'administrateur.
 $ajouts = ['Accordéons' => ['Accordéon', 'accordion'], 'Harpes' => ['harpe'], 'Flûtes' => ['flûte à bec', 'whistles']];
 foreach (['Carmen - Accordéons 1.pdf' => ['Carmen', ['Accordéons']], 'Carmen_ACCORDION_2.pdf' => ['Carmen', ['Accordéons']], 'Carmen - Accordéon basse.pdf' => ['Carmen', ['Accordéons']],

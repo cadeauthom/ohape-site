@@ -1,13 +1,11 @@
 /**
  * Tri d'un tableau par ses en-têtes th[data-tri], sans recharger la page.
- *
- * Une cellule peut donner sa valeur de tri dans data-cle (une date, par exemple).
  */
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('table th[data-tri]').forEach((th) => {
     const table = th.closest('table');
     const body = table.tBodies[0];
-    const key = (row) => { const cell = row.cells[th.cellIndex]; return cell.dataset.cle ?? cell.textContent.trim(); };
+    const key = (row) => row.cells[th.cellIndex].textContent.trim();
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = th.textContent;

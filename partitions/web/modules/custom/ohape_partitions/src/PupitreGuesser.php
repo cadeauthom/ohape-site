@@ -12,22 +12,22 @@ final class PupitreGuesser {
   public const AUTRE = 'Autre';
 
   /**
-   * Pupitres d'origine, et résumé lisible de ce que ALIASES reconnaît.
+   * Pupitres d'origine, et noms que ALIASES reconnaît, pour l'affichage.
    */
   public const BASE = [
-    'Flûtes' => 'flûte (alto, basse), piccolo, flute',
-    'Hautbois' => 'hautbois, cor anglais, oboe',
-    'Basson' => 'basson, contrebasson, bassoon',
-    'Clarinettes' => 'clarinette (alto, basse, contrebasse), cl, cor de basset, clarinet',
-    'Saxophones' => 'saxophone (soprano, alto, ténor, baryton, basse), sax',
-    'Trompettes' => 'trompette, cornet, bugle, trumpet, flugelhorn',
-    'Cors' => 'cor, horn',
-    'Trombones' => 'trombone (alto, ténor, basse), tbn',
-    'Basses/Euphoniums' => 'tuba, basse, contrebasse, euphonium, saxhorn, baryton, sousaphone, bass',
-    'Percussions' => 'percussions, batterie, timbales, xylophone, glockenspiel, vibraphone, marimba, caisse claire, grosse caisse, cymbales, drums',
+    'Flûtes' => 'flûte, flûte alto, flûte basse, flute, fl, piccolo, picc',
+    'Hautbois' => 'hautbois, htb, oboe, cor anglais, english horn',
+    'Basson' => 'basson, contrebasson, bassoon, contrabassoon',
+    'Clarinettes' => 'clarinette, clarinette alto, clarinette basse, clarinette contrebasse, clarinet, bass clarinet, alto clarinet, clar, cl, cor de basset',
+    'Saxophones' => 'saxophone, sax, sax soprano, sax alto, sax ténor, sax baryton, sax basse, alto sax, tenor sax, baritone sax',
+    'Trompettes' => 'trompette, trumpet, tpt, cornet, bugle, flugelhorn',
+    'Cors' => 'cor, horn, french horn',
+    'Trombones' => 'trombone, trombone alto, trombone ténor, trombone basse, bass trombone, tb, tbn',
+    'Basses/Euphoniums' => 'tuba, basse, contrebasse, basse électrique, cb, bass, string bass, euphonium, euph, saxhorn, saxhorn basse, baryton, bariton, baritone, sousaphone',
+    'Percussions' => 'percussions, perc, batterie, drums, drum set, bass drum, timbales, timpani, xylophone, xylo, glockenspiel, glock, vibraphone, marimba, mallets, caisse claire, grosse caisse, cymbales',
     'Piano' => 'piano, pno',
-    'Conducteur' => 'conducteur, direction, score',
-    self::AUTRE => 'harpe, célesta, violoncelle, guitare, chœur, voix, orgue',
+    'Conducteur' => 'conducteur, cond, direction, score, full score',
+    self::AUTRE => 'harpe, harp, célesta, violoncelle, cello, guitare, chœur, choir, voix, orgue',
   ];
 
   /**

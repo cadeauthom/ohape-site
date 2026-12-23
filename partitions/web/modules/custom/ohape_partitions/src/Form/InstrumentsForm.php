@@ -32,15 +32,16 @@ final class InstrumentsForm extends FormBase {
   public function buildForm(array $form, FormStateInterface $form_state): array {
     $form['#attributes']['class'][] = 'instruments';
     $form['aide'] = [
-      '#markup' => '<p>Ces mots, trouvés dans le nom d’un fichier, donnent son pupitre. Séparez les instruments par une virgule. Accents, majuscules et pluriels en « s » sont reconnus tout seuls. Pensez aux abréviations et aux noms anglais : « accordéon, accordion, acc ».</p>'
+      '#markup' => '<p>Ces mots, trouvés dans le nom d’un fichier, donnent son pupitre. Ajoutez les vôtres dans « Vos ajouts », séparés par une virgule : ils apparaissent ensuite en gras dans « Noms reconnus ». Accents, majuscules et pluriels en « s » sont reconnus tout seuls. Pensez aux abréviations et aux noms anglais : « accordéon, accordion, acc ».</p>'
         . '<p>Les fichiers « À valider » sans pupitre sont relus après l’enregistrement. Les partitions déjà classées ne changent pas.</p>',
     ];
     $form['pupitres'] = [
       '#type' => 'table',
       '#tree' => TRUE,
-      '#header' => ['Pupitre', 'Déjà reconnus', 'Instruments ajoutés', 'Ordre', 'Partitions'],
+      '#header' => ['Pupitre', 'Noms reconnus', 'Vos ajouts', 'Ordre', 'Partitions'],
     ];
     $dernier = 0;
+    $reconnus = $this->instruments->reconnus();
     foreach ($this->instruments->pupitres() as $id => $pupitre) {
       $nom = (string) $pupitre->label();
       $base = PupitreGuesser::BASE[$nom] ?? NULL;
@@ -51,7 +52,11 @@ final class InstrumentsForm extends FormBase {
         'nom' => $base === NULL
           ? ['#type' => 'textfield', '#title' => 'Nom du pupitre', '#default_value' => $nom, '#required' => TRUE, '#maxlength' => 100, '#size' => 18] + $cache
           : ['#plain_text' => $nom],
-        'base' => ['#plain_text' => $base ?? '–'],
+        'base' => [
+          '#type' => 'inline_template',
+          '#template' => '{% if ajouts %}<strong>{{ ajouts }}</strong>{{ base ? ", " }}{% endif %}{{ base }}{{ not base and not ajouts ? "–" }}',
+          '#context' => $reconnus[$id],
+        ],
         'ajouts' => ['#type' => 'textfield', '#title' => "Instruments ajoutés : $nom", '#default_value' => $pupitre->get('field_instruments')->value, '#maxlength' => 1000, '#size' => 30] + $cache,
         'ordre' => ['#type' => 'number', '#title' => "Ordre : $nom", '#default_value' => $pupitre->getWeight(), '#min' => -100, '#max' => 100, '#required' => TRUE] + $cache,
         'fin' => $base === NULL && !$n && !$this->compte('user', 'field_pupitre', $id)

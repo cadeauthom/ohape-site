@@ -73,8 +73,7 @@ final class ConcertsController implements ContainerInjectionInterface {
         }
         arsort($dates);
         $toutes[] = $lien + [
-          // Triées par date du concert le plus récent.
-          'date' => reset($dates) ?: '',
+          // Du plus récent au plus ancien.
           'concerts' => array_values(array_replace($dates, $noms)),
           'modifier' => $oeuvres[$id]->toUrl('edit-form')->toString(),
         ];
@@ -111,10 +110,10 @@ final class ConcertsController implements ContainerInjectionInterface {
 {% if toutes %}
   <h2 id="oeuvres">Toutes les œuvres</h2>
   <table>
-    <thead><tr><th data-tri aria-sort="ascending">Titre</th><th data-tri>Concerts</th><th>Action</th></tr></thead>
+    <thead><tr><th data-tri aria-sort="ascending">Titre</th><th>Concerts</th><th>Action</th></tr></thead>
     <tbody>
       {% for o in toutes %}
-        <tr><td><a href="{{ o.url }}">{{ o.titre }}</a></td><td data-cle="{{ o.date }}">{{ o.concerts ? o.concerts|join(', ') : '–' }}</td><td><a href="{{ o.modifier }}" aria-label="Modifier {{ o.titre }}">Modifier</a></td></tr>
+        <tr><td><a href="{{ o.url }}">{{ o.titre }}</a></td><td>{{ o.concerts ? o.concerts|join(', ') : '–' }}</td><td><a href="{{ o.modifier }}" aria-label="Modifier {{ o.titre }}">Modifier</a></td></tr>
       {% endfor %}
     </tbody>
   </table>

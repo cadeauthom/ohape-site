@@ -190,8 +190,10 @@ Notes :
 ## 3. Mises à jour (régulières)
 
 ### Rythme
-- S'abonner aux alertes de sécurité Drupal (drupal.org/security, flux ou newsletter).
-- Mises à jour de sécurité : dès publication. Mises à jour courantes : une fois par mois.
+- La partothèque prévient `ohape91@gmail.com` quand une mise à jour de **sécurité** sort (module `update`, un contrôle par jour).
+  Le contrôle part quand quelqu'un visite le site : pendant les vacances, il peut attendre. S'abonner aussi à la liste
+  « security-news » de drupal.org, qui ne dépend pas du site.
+- Mises à jour de sécurité : le jour même ou le lendemain (en novembre 2026, une faille a été exploitée dès le lendemain). Mises à jour courantes : une fois par mois.
 
 ### Procédure
 1. **Sauvegarde** : onglet Bases de données > Sauvegarder (pour chaque base) + télécharger `private/`

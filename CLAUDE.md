@@ -135,6 +135,7 @@ Deux usages, **deux points d'entrée séparés** :
 - Core : Media, Views, Taxonomy, File (privé), Field.
 - Contrib : aucun pour l'instant ; éventuellement « require login » si le verrouillage anonyme par permissions
   ne suffit pas.
+- `update` (core) : alerte de sécurité par email à `ohape91@gmail.com` ; envoie à drupal.org la version et les modules, rien sur les personnes.
 - Désinstallés : dblog, statistics, history (suivi de lecture des contenus), search si inutile.
 
 ---

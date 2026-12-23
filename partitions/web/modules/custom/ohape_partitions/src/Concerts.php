@@ -84,7 +84,7 @@ final class Concerts {
    */
   public static function avertissement(array $titres): MarkupInterface {
     return Markup::create('Pas encore visible par les musiciens : ' . Html::escape(implode(', ', $titres))
-      . '. Pour cela, <a href="' . Url::fromRoute('view.concerts.page')->toString() . '">ajoutez-le au programme d’un concert activé</a>.');
+      . '. Pour cela, <a href="' . Url::fromRoute('ohape_partitions.concerts')->toString() . '">ajoutez-le au programme d’un concert activé</a>.');
   }
 
   /**
@@ -96,6 +96,17 @@ final class Concerts {
     $storage = $this->entityTypeManager->getStorage('node');
     return $storage->loadMultiple($storage->getQuery()->accessCheck(FALSE)
       ->condition('type', 'oeuvre')->condition('field_concerts', $concert)->sort('title')->execute());
+  }
+
+  /**
+   * Œuvres au programme d'aucun concert.
+   *
+   * @return \Drupal\node\NodeInterface[]
+   */
+  public function sansConcert(): array {
+    $storage = $this->entityTypeManager->getStorage('node');
+    return $storage->loadMultiple($storage->getQuery()->accessCheck(FALSE)
+      ->condition('type', 'oeuvre')->notExists('field_concerts')->execute());
   }
 
   /**

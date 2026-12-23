@@ -40,7 +40,7 @@
       select.append(new Option('Ne pas changer', '-'));
       [...field(rows[0], name).children].forEach((child) => {
         // Le titre lu et les pupitres doubles (« 9-10 ») sont propres à une ligne.
-        const own = name === 'pupitre' ? child.value.includes('-') : (child.value || '').startsWith('t:');
+        const own = name === 'pupitre' ? (!child.value || child.value.includes('-')) : (child.value || '').startsWith('t:');
         if (!own) select.append(child.cloneNode(true));
       });
       select.value = '-';

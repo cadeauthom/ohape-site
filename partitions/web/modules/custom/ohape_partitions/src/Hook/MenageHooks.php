@@ -122,7 +122,7 @@ final class MenageHooks {
       ],
     ];
     if (isset($form['actions']['cancel']['#url'])) {
-      $form['actions']['cancel']['#url'] = Url::fromRoute('view.oeuvres.page');
+      $form['actions']['cancel']['#url'] = Url::fromRoute('ohape_partitions.concerts', [], ['fragment' => 'oeuvres']);
     }
     $form['actions']['submit']['#submit'][] = [FormHooks::class, 'goToOeuvres'];
   }

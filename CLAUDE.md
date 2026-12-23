@@ -101,6 +101,8 @@ Deux usages, **deux points d'entrée séparés** :
 
 ### Vue musicien (Views)
 - Une page (page d'accueil de la partothèque) listant les médias Partition.
+- **Page Concerts et œuvres** (`/concerts`, pour tous) : nom, date et programme de chaque concert, à venir puis passés ; les musiciens ne voient
+  que les concerts activés ; l'archiviste a en plus l'état, « Modifier », les **œuvres sans concert** et le tableau de toutes les œuvres, triable (il n'y a plus de page Œuvres séparée).
 - Filtres exposés : **Concert** (via la relation Partition → Œuvre → Concerts ; défaut : prochain concert,
   option « tous ») et **Pupitre** (défaut : tous, inclut Autre et Conducteur).
 - Un seul tableau (une colonne déjà choisie dans un filtre n'est pas répétée) : titre, pupitre, **nom du fichier tel quel** (aucun libellé interprété) ; tri par titre puis pupitre.
@@ -122,8 +124,8 @@ Deux usages, **deux points d'entrée séparés** :
 - **Module custom léger** (`ohape_partitions`) : au `presave` d'un média Partition, si Pupitres est vide,
   le déduire du nom de fichier via une table d'alias
   (« clar », « cl. », « clarinette » → Clarinettes ; « tuba », « euph », « saxhorn » → Basses/Euphoniums ;
-  « cond », « conducteur », « score » → Conducteur…). Non reconnu → **Autre**.
-  Vue admin « Partitions en Autre » pour correction rapide.
+  « cond », « conducteur », « score » → Conducteur…). Harpe, violoncelle, guitare… → **Autre**.
+  Non reconnu → **vide** : la partition reste (ou revient) dans « À valider » tant qu'elle n'a pas de pupitre.
 
 ### Modules (partothèque)
 - Core : Media, Views, Taxonomy, File (privé), Field.

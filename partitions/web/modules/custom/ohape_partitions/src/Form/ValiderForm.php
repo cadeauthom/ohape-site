@@ -17,7 +17,7 @@ use Drupal\ohape_partitions\PupitreGuesser;
 use Drupal\ohape_partitions\Titres;
 
 /**
- * Tableau des partitions à valider (médias non publiés).
+ * Tableau des partitions à valider : non publiées, ou publiées sans pupitre.
  *
  * Valeurs des listes : « o:12 » œuvre existante, « t:Titre » titre proposé,
  * « nouveau » saisie libre. Le concert se choisit ensuite, dans son programme.
@@ -134,6 +134,9 @@ final class ValiderForm extends FormBase {
     $file = $media->get('field_media_document')->entity;
     $ids = array_column($media->get('field_pupitres')->getValue(), 'target_id');
     $current = implode('-', $ids);
+    if (!$ids) {
+      $pupitres = ['' => '– Choisir –'] + $pupitres;
+    }
     if (count($ids) > 1) {
       $pupitres = [$current => implode(' + ', array_intersect_key($pupitres, array_flip($ids)))] + $pupitres;
     }
@@ -151,6 +154,7 @@ final class ValiderForm extends FormBase {
           '#url' => $file ? $this->fileUrlGenerator->generate($file->getFileUri()) : Url::fromRoute('<nolink>'),
           '#attributes' => ['target' => '_blank'],
         ],
+        'publiee' => $media->isPublished() ? ['#markup' => '<div class="description">Déjà publiée, sans pupitre</div>'] : [],
       ],
       'titre' => [
         'choix' => ['#type' => 'select', '#title' => 'Titre', '#options' => $titles, '#default_value' => $title, '#attributes' => ['data-champ' => 'titre']] + $hidden,
@@ -181,6 +185,9 @@ final class ValiderForm extends FormBase {
       if ($row['titre']['choix'] === 'nouveau' && PupitreGuesser::key($row['titre']['nouveau']['nom']) === '') {
         $form_state->setErrorByName("lignes][$id][titre][nouveau][nom", 'Écrivez le nouveau titre.');
       }
+      if ($row['pupitre'] === '') {
+        $form_state->setErrorByName("lignes][$id][pupitre", 'Choisissez le pupitre.');
+      }
     }
   }
 
@@ -203,7 +210,12 @@ final class ValiderForm extends FormBase {
         continue;
       }
       // Les saisies des autres lignes sont gardées aussi.
+      $avant = $media->get('field_oeuvre')->target_id;
       $this->fill($media, $row);
+      if (!$chosen && $media->isPublished() && $media->get('field_oeuvre')->isEmpty()) {
+        // Déjà publiée : elle garde son œuvre tant que le nouveau titre n'est pas validé.
+        $media->set('field_oeuvre', $avant)->set('field_titre_propose', NULL);
+      }
       if ($chosen) {
         $oeuvre = $this->publish($media);
         if (!Concerts::visible($oeuvre)) {
@@ -229,7 +241,7 @@ final class ValiderForm extends FormBase {
    * Recopie les choix d'une ligne dans le brouillon.
    */
   private function fill(MediaInterface $media, array $row): void {
-    $media->set('field_pupitres', explode('-', (string) $row['pupitre']));
+    $media->set('field_pupitres', array_filter(explode('-', (string) $row['pupitre'])));
 
     $new = trim($row['titre']['nouveau']['nom']);
     [$oeuvre, $title] = match (TRUE) {
@@ -265,8 +277,9 @@ final class ValiderForm extends FormBase {
    */
   private function drafts(): array {
     $storage = $this->entityTypeManager->getStorage('media');
-    return $storage->loadMultiple($storage->getQuery()->accessCheck(FALSE)
-      ->condition('bundle', 'partition')->condition('status', 0)->sort('mid')->execute());
+    $query = $storage->getQuery()->accessCheck(FALSE)->condition('bundle', 'partition')->sort('mid');
+    $query->condition($query->orConditionGroup()->condition('status', 0)->notExists('field_pupitres'));
+    return $storage->loadMultiple($query->execute());
   }
 
 }

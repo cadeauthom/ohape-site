@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Drupal\ohape_partitions;
 
 use Drupal\Core\Routing\RouteMatchInterface;
-use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -16,14 +15,13 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * Remplace les pages « Voir » de Drupal par les pages utiles.
  *
  * Œuvre ou pupitre : la liste des partitions, filtrée.
- * Concert : sa date et son programme.
+ * Concert : la page des concerts.
  * Compte : sa page de modification.
  */
 final class Redirections implements EventSubscriberInterface {
 
   public function __construct(
     private readonly RouteMatchInterface $routeMatch,
-    private readonly AccountInterface $currentUser,
   ) {}
 
   public static function getSubscribedEvents(): array {
@@ -56,10 +54,7 @@ final class Redirections implements EventSubscriberInterface {
     if ($term->bundle() === 'pupitre') {
       return $this->partitions('pupitre', $term->id());
     }
-    // Un concert désactivé n'est pas dans la liste des musiciens.
-    return Concerts::actif($term) || $this->currentUser->hasPermission('edit any partition media')
-      ? Url::fromRoute('ohape_partitions.concert', ['taxonomy_term' => $term->id()])
-      : Url::fromRoute('view.partitions.page');
+    return Url::fromRoute('ohape_partitions.concerts', [], ['fragment' => 'concert-' . $term->id()]);
   }
 
   private function partitions(string $filter, int|string|null $id): Url {

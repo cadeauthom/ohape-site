@@ -4,15 +4,10 @@ ohape_partitions.partitions:
   menu_name: main
   route_name: view.partitions.page
   weight: 0
-ohape_partitions.oeuvres:
-  title: 'Œuvres'
-  menu_name: main
-  route_name: view.oeuvres.page
-  weight: 1
 ohape_partitions.concerts:
-  title: 'Concerts'
+  title: 'Concerts et œuvres'
   menu_name: main
-  route_name: view.concerts.page
+  route_name: ohape_partitions.concerts
   weight: 2
 ohape_partitions.envoyer:
   title: 'Envoyer des PDF'

@@ -22,7 +22,7 @@ final class AideController {
     <li>Nommez les PDF avec le <strong>titre</strong>, un tiret, puis l’<strong>instrument</strong>.</li>
     <li>Allez dans <a href="{{ envoi }}">Envoyer des PDF</a> et choisissez les fichiers, {{ max }} au maximum. Un ou deux morceaux à la fois, c’est l’idéal.</li>
     <li>Dans <a href="{{ valider }}">À valider</a>, vérifiez le titre et le pupitre proposés, puis validez.</li>
-    <li>Dans <a href="{{ concerts }}">Concerts</a>, créez ou modifiez le concert et cochez les œuvres de son programme. Les musiciens les voient à ce moment-là.</li>
+    <li>Dans <a href="{{ concerts }}">Concerts et œuvres</a>, créez ou modifiez le concert et cochez les œuvres de son programme. Les musiciens les voient à ce moment-là. Les œuvres sans concert sont affichées en haut de cette page.</li>
   </ol>
 
   <h2>Bien nommer les fichiers</h2>
@@ -36,13 +36,13 @@ final class AideController {
     </tbody>
   </table>
   <p>Le titre est tout ce qui précède l’instrument. Le nom du fichier est montré tel quel aux musiciens : gardez-y les précisions utiles (Sib, Ut, BC, TC, clé de Fa, « au choix »…).</p>
-  <p>Les abréviations courantes et les noms anglais sont reconnus (« cl. », « sax alto », « horn »…). Un instrument non reconnu va dans « Autre » : corrigez-le avant de valider. Si vous corrigez un titre, il est retenu pour les prochains envois du même morceau.</p>
+  <p>Les abréviations courantes et les noms anglais sont reconnus (« cl. », « sax alto », « horn »…). Si l’instrument n’est pas reconnu, le pupitre reste à choisir avant de valider. Une partition sans pupitre revient toujours dans « À valider ». Si vous corrigez un titre, il est retenu pour les prochains envois du même morceau.</p>
 
   <h2>Valider plusieurs lignes d’un coup</h2>
   <p>Cochez les lignes, ou le titre du groupe pour toutes les prendre. Une barre apparaît : le titre ou le pupitre choisi s’applique à toutes les lignes cochées. Utilisez ensuite le bouton de validation des lignes cochées. Ce que vous ne validez pas reste dans « À valider ».</p>
 
   <h2>Rejouer une œuvre à un autre concert</h2>
-  <p>N’envoyez pas les PDF une deuxième fois. Dans <a href="{{ concerts }}">Concerts</a>, cochez l’œuvre dans le programme du nouveau concert : toutes ses partitions suivent.</p>
+  <p>N’envoyez pas les PDF une deuxième fois. Dans <a href="{{ concerts }}">Concerts et œuvres</a>, cochez l’œuvre dans le programme du nouveau concert : toutes ses partitions suivent.</p>
 
   <h2>Activer ou désactiver un concert</h2>
   <p>Les musiciens voient seulement le programme des concerts activés. Après un concert, décochez « Activé » : il disparaît de leur liste, mais rien n’est supprimé. Vous le voyez toujours. Une œuvre jouée aussi à un autre concert activé reste visible.</p>
@@ -50,8 +50,8 @@ final class AideController {
   <h2>Corriger ou supprimer</h2>
   <ul>
     <li><strong>Une partition :</strong> liens « Modifier » et « Supprimer » dans <a href="{{ partitions }}">Partitions</a>. Pour en traiter plusieurs, cochez-les puis « Modifier la sélection » (titre, pupitres) ou « Supprimer la sélection ». Le PDF est effacé aussi, définitivement. Une œuvre qui perd sa dernière partition est supprimée, donc retirée des programmes.</li>
-    <li><strong>Une œuvre :</strong> dans <a href="{{ oeuvres }}">Œuvres</a>, la supprimer efface aussi toutes ses partitions et leurs PDF, définitivement.</li>
-    <li><strong>Un concert :</strong> dans <a href="{{ concerts }}">Concerts</a>. Au moment de le supprimer, vous choisissez de garder son programme ou de supprimer aussi les œuvres et leurs PDF. Une œuvre jouée à un autre concert est toujours gardée.</li>
+    <li><strong>Une œuvre :</strong> dans le tableau en bas de <a href="{{ concerts }}">Concerts et œuvres</a>, « Modifier ». La supprimer efface aussi toutes ses partitions et leurs PDF, définitivement.</li>
+    <li><strong>Un concert :</strong> dans <a href="{{ concerts }}">Concerts et œuvres</a>. Au moment de le supprimer, vous choisissez de garder son programme ou de supprimer aussi les œuvres et leurs PDF. Une œuvre jouée à un autre concert est toujours gardée.</li>
   </ul>
 
   <p>Un problème ? Écrivez à <a href="mailto:{{ contact }}">{{ contact }}</a>.</p>
@@ -63,8 +63,7 @@ TWIG,
         'envoi' => $url('ohape_partitions.envoi'),
         'valider' => $url('ohape_partitions.valider'),
         'partitions' => $url('view.partitions.page'),
-        'oeuvres' => $url('view.oeuvres.page'),
-        'concerts' => $url('view.concerts.page'),
+        'concerts' => $url('ohape_partitions.concerts'),
       ],
     ];
   }

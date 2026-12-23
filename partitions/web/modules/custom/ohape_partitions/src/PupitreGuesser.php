@@ -69,7 +69,7 @@ final class PupitreGuesser {
       }
     }
     if (!$found) {
-      return ['titre' => implode(' - ', $segments), 'partie' => '', 'pupitres' => [self::AUTRE]];
+      return ['titre' => implode(' - ', $segments), 'partie' => '', 'pupitres' => []];
     }
 
     // Dans « Concerto pour clarinette - Tuba », le morceau qui commence par
@@ -135,7 +135,7 @@ final class PupitreGuesser {
   }
 
   /**
-   * Noms des pupitres reconnus, ou « Autre ».
+   * Noms des pupitres reconnus ; vide si aucun instrument n'est trouvé.
    *
    * @return string[]
    */

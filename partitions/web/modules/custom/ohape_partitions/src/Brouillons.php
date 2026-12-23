@@ -23,15 +23,12 @@ final class Brouillons {
   public function creer(FileInterface $file): MediaInterface {
     $read = PupitreGuesser::parse($file->getFilename());
     $oeuvre = $this->titres->find($read['titre']);
-    $ids = $this->entityTypeManager->getStorage('taxonomy_term')->getQuery()->accessCheck(FALSE)
-      ->condition('vid', 'pupitre')->condition('name', $read['pupitres'], 'IN')->sort('weight')->execute();
     $media = $this->entityTypeManager->getStorage('media')->create([
       'bundle' => 'partition',
       'status' => 0,
       'name' => $file->getFilename(),
       'uid' => $this->currentUser->id(),
       'field_media_document' => $file,
-      'field_pupitres' => array_values($ids),
       'field_oeuvre' => $oeuvre,
       'field_titre_propose' => $oeuvre ? NULL : mb_substr(PupitreGuesser::titrePropose($read['titre']), 0, 255),
     ]);

@@ -89,8 +89,23 @@ th { color: var(--muted); font-size: .85rem; }
 @media (max-width: 40rem) { .view-partitions :is(th, td) { padding: .6rem .4rem; font-size: .9rem; } .view-partitions table { display: block; overflow-x: auto; } .view-partitions td.views-field-name { min-width: 9rem; } }
 .view-partitions th input[type="checkbox"], .view-partitions td input[type="checkbox"] { margin-right: .7rem; }
 tbody tr:hover { background: var(--hover); }
+th[data-tri] button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+th[data-tri] button:hover { color: var(--link); }
+th[data-tri] button::after { content: " ↕"; }
+th[aria-sort="ascending"] button::after { content: " ↑"; }
+th[aria-sort="descending"] button::after { content: " ↓"; }
 td.views-field-name a { font-weight: 600; }
 .supprimer { display: block; width: fit-content; color: var(--error); }
+
+/* Concerts. */
+.concert { margin: 0 0 1rem; padding: 1rem; border-left: 3px solid var(--orange); background: var(--surface); }
+.concert--seules { border-left-color: var(--error); }
+.concert :is(h2, h3) { margin: 0 0 .4rem; font-size: 1.15rem; }
+.concert h3 span { margin-left: .5rem; color: var(--muted); font-size: 1rem; font-weight: 400; }
+.concert :is(p, ul) { margin: 0 0 .5rem; }
+.concert ul { padding-left: 1.2rem; }
+.concert .action { margin-left: .75rem; font-size: .9rem; }
+.concert .etat { color: var(--muted); }
 
 /* Messages et onglets. */
 .messages, [data-drupal-messages] > div { margin-bottom: 1rem; padding: .75rem 1rem; border: 1px solid currentColor; border-radius: 4px; color: var(--ok); }
@@ -114,7 +129,7 @@ a.button { display: inline-flex; align-items: center; }
 .ui-autocomplete .ui-menu-item-wrapper { display: block; padding: .6rem .8rem; cursor: pointer; color: var(--text); }
 .ui-autocomplete .ui-state-active { margin: 0; border: 0; background: var(--orange); color: var(--on-orange); }
 @media (max-width: 40rem) {
-  .view-oeuvres, .view-concerts, .view-musiciens, .view-partitions-gestion { overflow-x: auto; }
+  .view-musiciens, .view-partitions-gestion { overflow-x: auto; }
 }
 .button--secondary, input.button--secondary[type="submit"] { background: transparent; border: 1px solid var(--control); color: var(--text); }
 .button--secondary:hover, input.button--secondary[type="submit"]:hover { background: var(--hover); }
@@ -207,9 +222,3 @@ main :has(> li > a.button) > li { margin: 0; }
 /* Programme d'un concert. */
 .programme { max-height: 24rem; overflow-y: auto; margin-top: .5rem; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
 .programme .form-item { margin-bottom: .4rem; }
-
-/* Page d'un concert. */
-.liste-programme { padding: 0; list-style: none; background: var(--surface); }
-.liste-programme li { border-bottom: 1px solid var(--line); }
-.liste-programme a { display: block; padding: .7rem .8rem; font-weight: 600; }
-.liste-programme a:hover { background: var(--hover); }

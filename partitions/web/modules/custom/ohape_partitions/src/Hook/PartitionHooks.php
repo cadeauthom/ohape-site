@@ -37,6 +37,8 @@ final class PartitionHooks {
 
   /**
    * Nom du fichier tel quel ; pupitres déduits s'ils ne sont pas choisis.
+   *
+   * Non reconnu : reste vide, à compléter dans « À valider ».
    */
   #[Hook('media_presave')]
   public function mediaPresave(MediaInterface $media): void {
@@ -51,11 +53,12 @@ final class PartitionHooks {
 
     $media->setName($filename);
 
-    if ($media->get('field_pupitres')->isEmpty()) {
+    $noms = PupitreGuesser::guess($filename);
+    if ($noms && $media->get('field_pupitres')->isEmpty()) {
       $ids = $this->entityTypeManager->getStorage('taxonomy_term')->getQuery()
         ->accessCheck(FALSE)
         ->condition('vid', 'pupitre')
-        ->condition('name', PupitreGuesser::guess($filename), 'IN')
+        ->condition('name', $noms, 'IN')
         ->sort('weight')
         ->execute();
       $media->set('field_pupitres', array_values($ids));

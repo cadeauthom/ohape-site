@@ -66,7 +66,7 @@ final class ConcertHooks {
     foreach (\Drupal::entityTypeManager()->getStorage('node')->loadMultiple(array_keys($values)) as $nid => $oeuvre) {
       $concerts->programmer($oeuvre, $id, (bool) $values[$nid]);
     }
-    $form_state->setRedirect('view.concerts.page');
+    $form_state->setRedirect('ohape_partitions.concerts');
   }
 
   /**
@@ -116,14 +116,14 @@ final class ConcertHooks {
     $form['actions']['#weight'] = 100;
     $form['actions']['submit']['#submit'] = [[self::class, 'delete']];
     if (isset($form['actions']['cancel']['#url'])) {
-      $form['actions']['cancel']['#url'] = Url::fromRoute('view.concerts.page');
+      $form['actions']['cancel']['#url'] = Url::fromRoute('ohape_partitions.concerts');
     }
   }
 
   public static function delete(array $form, FormStateInterface $form_state): void {
     $concert = $form_state->getFormObject()->getEntity();
     batch_set(ConcertsBatch::suppression((int) $concert->id(), $form_state->getValue('programme') === 'supprimer'));
-    $form_state->setRedirect('view.concerts.page');
+    $form_state->setRedirect('ohape_partitions.concerts');
   }
 
 }

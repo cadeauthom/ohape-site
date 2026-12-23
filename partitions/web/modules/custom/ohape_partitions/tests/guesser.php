@@ -26,7 +26,7 @@ $cases = [
   "L'Arlésienne - Tuba + Euphonium.pdf" => ["L'Arlésienne", 'Tuba + Euphonium', ['Basses/Euphoniums']],
   'Carmen - Full Score.pdf' => ['Carmen', 'Full Score', ['Conducteur']],
   'Carmen - Piano.pdf' => ['Carmen', 'Piano', ['Piano']],
-  'Carmen - Annexe.pdf' => ['Carmen - Annexe', '', ['Autre']],
+  'Carmen - Annexe.pdf' => ['Carmen - Annexe', '', []],
   'Carmen SaxAlto1.pdf' => ['Carmen', 'Sax Alto1', ['Saxophones']],
   // Noms réels de l'OHAPE.
   '0486_RABBI_JACOB_Euphonium_Tuba_A4.pdf' => ['RABBI JACOB', 'Euphonium Tuba', ['Basses/Euphoniums']],
@@ -55,7 +55,7 @@ foreach (['Clarinette basse' => 'Clarinettes', 'Cl. basse' => 'Clarinettes', 'Ba
   'Conducteur' => 'Conducteur', 'Clarinette alto' => 'Clarinettes', 'Clarinette contrebasse' => 'Clarinettes', 'Cor de basset' => 'Clarinettes', 'Petite clarinette Mib' => 'Clarinettes',
   'Sax' => 'Saxophones', 'Sax soprano' => 'Saxophones', 'Saxophone basse' => 'Saxophones', 'Tenor Sax 2' => 'Saxophones', 'Trombone basse' => 'Trombones', 'Bass Trombone' => 'Trombones',
   'Flûte alto' => 'Flûtes', 'Basse' => 'Basses/Euphoniums', 'Basse Sib' => 'Basses/Euphoniums', 'Basse électrique' => 'Basses/Euphoniums', 'String Bass' => 'Basses/Euphoniums', 'Tuba + Contrebasse' => 'Basses/Euphoniums', 'Bass Drum' => 'Percussions',
-  'Contrebasson' => 'Basson', 'Baryton' => 'Basses/Euphoniums', 'Bariton' => 'Basses/Euphoniums', 'Sax bariton' => 'Saxophones', 'Harpe' => 'Autre', 'Accord' => 'Autre'] as $f => $p) { $cases["$f.pdf"] = [NULL, NULL, [$p]]; }
+  'Contrebasson' => 'Basson', 'Baryton' => 'Basses/Euphoniums', 'Bariton' => 'Basses/Euphoniums', 'Sax bariton' => 'Saxophones', 'Harpe' => 'Autre', 'Accord' => ''] as $f => $p) { $cases["$f.pdf"] = [NULL, NULL, $p ? [$p] : []]; }
 $ko = 0;
 foreach ($cases as $f => [$title, $part, $want]) {
   $got = G::parse($f); $p = $got['pupitres']; sort($p); sort($want);

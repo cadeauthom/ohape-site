@@ -53,7 +53,7 @@ final class FormHooks {
   }
 
   public static function goToOeuvres(array $form, FormStateInterface $form_state): void {
-    $form_state->setRedirect('view.oeuvres.page');
+    $form_state->setRedirect('ohape_partitions.concerts', [], ['fragment' => 'oeuvres']);
   }
 
   /**
@@ -73,7 +73,7 @@ final class FormHooks {
       '#title' => 'Titre',
       '#options' => $this->titres->options(),
       '#default_value' => $media->get('field_oeuvre')->entity?->id() ?? 'nouveau',
-      '#description' => 'Change l’œuvre de cette partition seulement. Pour renommer l’œuvre, passez par la page Œuvres.',
+      '#description' => 'Change l’œuvre de cette partition seulement. Pour renommer l’œuvre, passez par la page Concerts et œuvres.',
       '#weight' => 2,
     ];
     $form['nouveau_titre'] = [

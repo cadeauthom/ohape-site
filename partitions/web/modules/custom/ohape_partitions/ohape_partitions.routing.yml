@@ -62,15 +62,10 @@ ohape_partitions.aide:
     _title: 'Aide de l’archiviste'
   requirements:
     _permission: 'create partition media,create oeuvre content,edit any oeuvre content'
-ohape_partitions.concert:
-  path: '/concert/{taxonomy_term}'
+ohape_partitions.concerts:
+  path: '/concerts'
   defaults:
-    _controller: '\Drupal\ohape_partitions\Controller\ConcertController::page'
-    _title_callback: '\Drupal\ohape_partitions\Controller\ConcertController::title'
+    _controller: '\Drupal\ohape_partitions\Controller\ConcertsController::page'
+    _title: 'Concerts et œuvres'
   requirements:
-    _custom_access: '\Drupal\ohape_partitions\Controller\ConcertController::access'
-    taxonomy_term: \d+
-  options:
-    parameters:
-      taxonomy_term:
-        type: entity:taxonomy_term
+    _permission: 'view media'

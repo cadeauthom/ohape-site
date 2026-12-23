@@ -17,3 +17,6 @@ valider:
 programme:
   js:
     js/programme.js: {}
+tri:
+  js:
+    js/tri.js: {}

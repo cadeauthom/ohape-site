@@ -153,7 +153,6 @@ final class ValiderForm extends FormBase {
           '#url' => $file ? $this->fileUrlGenerator->generate($file->getFileUri()) : Url::fromRoute('<nolink>'),
           '#attributes' => ['target' => '_blank'],
         ],
-        'partie' => ['#type' => 'textfield', '#title' => 'Nom affiché', '#default_value' => $media->label(), '#maxlength' => 255, '#size' => 20],
       ],
       'titre' => [
         'choix' => ['#type' => 'select', '#title' => 'Titre', '#options' => $titles, '#default_value' => $title, '#attributes' => ['data-champ' => 'titre']] + $hidden,
@@ -233,9 +232,6 @@ final class ValiderForm extends FormBase {
    * Recopie les choix d'une ligne dans le brouillon.
    */
   private function fill(MediaInterface $media, array $row): void {
-    if (trim($row['fichier']['partie']) !== '') {
-      $media->setName(trim($row['fichier']['partie']));
-    }
     $media->set('field_pupitres', explode('-', (string) $row['pupitre']));
 
     $new = trim($row['titre']['nouveau']['nom']);

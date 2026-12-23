@@ -50,6 +50,8 @@ Deux usages, **deux points d'entrée séparés** :
   (prénom, sinon prénom + 1 lettre du nom, puis 2 lettres, puis le nom entier). Liens de connexion renvoyables aux comptes jamais connectés.
 - **Pupitre par défaut** (`field_pupitre`, facultatif) : rempli par le musicien dans son compte (page ouverte par le premier lien),
   il présélectionne le filtre Pupitre de la liste des partitions.
+- **Mot de passe** (`MotDePasse.php`, imposé par le serveur) : 8 caractères minimum, ni prénom, nom, identifiant ou « ohape »,
+  ni mot trop courant. Drupal bloque déjà les essais (5 erreurs par compte en 6 h).
 - Données par compte : prénom, nom, pupitre, identifiant, email (reset mot de passe), mot de passe haché.
 - Drupal garde aussi la date de **dernière visite** (`access`) : mentionnée dans la note RGPD.
 - **Date de dernière connexion CONSERVÉE** (choix explicite, Drupal la stocke par défaut) :
@@ -57,7 +59,8 @@ Deux usages, **deux points d'entrée séparés** :
 - Emails envoyés par Drupal depuis `contact@ohape.fr` ; contact affiché aux musiciens : `ohape91@gmail.com`.
 
 ### RGPD — ne pas tracer l'usage
-- **Aucun suivi des téléchargements**, pas de module Statistics, pas d'analytics, pas de tracker.
+- **Aucun suivi des téléchargements par personne** : seulement un nombre total par partition (table `ohape_telechargements`,
+  ni compte ni date ; visible des archivistes et de l'admin). Pas de module Statistics, pas d'analytics, pas de tracker.
 - **Désinstaller `dblog`** (journal en base qui enregistre notamment les ouvertures de session)
   ou le limiter fortement ; pas de syslog applicatif.
 - Désactiver l'affichage des statistiques web OVH pour le sous-domaine partitions si possible.
@@ -86,7 +89,7 @@ Deux usages, **deux points d'entrée séparés** :
   **Concerts** (référence multiple vers termes Concert).
   Une œuvre rejouée à un autre concert : on ajoute le concert à l'œuvre, toutes ses parties suivent.
 - Type de média **Partition** (Media core, source Document/fichier) :
-  fichier PDF en **schéma privé**, **libellé libre** (« Clarinettes 1 & 2 », « Tuba + Euphonium »),
+  fichier PDF en **schéma privé**, nom = nom du fichier,
   **Œuvre** (référence), **Pupitres** (référence multiple : « Flûte + Hautbois » → Flûtes + Hautbois).
 
 ### Fichiers privés (point critique)
@@ -100,8 +103,8 @@ Deux usages, **deux points d'entrée séparés** :
 - Une page (page d'accueil de la partothèque) listant les médias Partition.
 - Filtres exposés : **Concert** (via la relation Partition → Œuvre → Concerts ; défaut : prochain concert,
   option « tous ») et **Pupitre** (défaut : tous, inclut Autre et Conducteur).
-- Regroupement par œuvre, tri par ordre de pupitre.
-- Téléchargement en zip de la sélection ou de toute la liste (200 partitions / 300 Mo max), sans aucun suivi.
+- Un seul tableau : titre, pupitre, **nom du fichier tel quel** (aucun libellé interprété) ; tri par titre puis pupitre.
+- Téléchargement en zip de la sélection ou de toute la liste (200 partitions / 300 Mo max) ; compte +1 pour chaque partition du zip.
 
 ### Saisie archiviste
 - Créer l'œuvre (et le terme Concert si nouveau), cocher les concerts.
@@ -117,7 +120,7 @@ Deux usages, **deux points d'entrée séparés** :
   le déduire du nom de fichier via une table d'alias
   (« clar », « cl. », « clarinette » → Clarinettes ; « tuba », « euph », « saxhorn » → Basses/Euphoniums ;
   « cond », « conducteur », « score » → Conducteur…). Non reconnu → **Autre**.
-  Libellé pré-rempli depuis le nom de fichier. Vue admin « Partitions en Autre » pour correction rapide.
+  Vue admin « Partitions en Autre » pour correction rapide.
 
 ### Modules (partothèque)
 - Core : Media, Views, Taxonomy, File (privé), Field.

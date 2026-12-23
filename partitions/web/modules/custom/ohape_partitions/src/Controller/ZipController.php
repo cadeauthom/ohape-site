@@ -10,13 +10,14 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Url;
+use Drupal\ohape_partitions\Telechargements;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Télécharge plusieurs partitions dans un fichier zip. Rien n'est enregistré.
+ * Télécharge plusieurs partitions dans un fichier zip.
  */
 final class ZipController implements ContainerInjectionInterface {
 
@@ -30,6 +31,7 @@ final class ZipController implements ContainerInjectionInterface {
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly FileSystemInterface $fileSystem,
     private readonly MessengerInterface $messenger,
+    private readonly Telechargements $telechargements,
   ) {}
 
   public function telecharger(Request $request): Response {
@@ -49,7 +51,7 @@ final class ZipController implements ContainerInjectionInterface {
       }
       $path = $this->fileSystem->realpath((string) $media->get('field_media_document')->entity?->getFileUri());
       $folder = $this->nom((string) $media->get('field_oeuvre')->entity?->label()) ?: 'Sans titre';
-      $base = $folder . '/' . ($this->nom((string) $media->label()) ?: 'Partition');
+      $base = $folder . '/' . ($this->nom(preg_replace('/\.pdf$/i', '', (string) $media->label())) ?: 'Partition');
       if (!$path || !is_file($path)) {
         return $this->refus('Le fichier de « ' . $base . ' » est introuvable. Prévenez l’archiviste.');
       }
@@ -57,7 +59,7 @@ final class ZipController implements ContainerInjectionInterface {
       for ($i = 2; isset($files[mb_strtolower($name)]); $i++) {
         $name = "$base ($i)";
       }
-      $files[mb_strtolower($name)] = [$path, "$name.pdf"];
+      $files[mb_strtolower($name)] = [$path, "$name.pdf", $media->id()];
       $size += filesize($path);
     }
     if (!$files) {
@@ -84,6 +86,7 @@ final class ZipController implements ContainerInjectionInterface {
     if (!$ok || !$zip->close()) {
       return $this->refus('Le zip n’a pas pu être créé. Réessayez avec moins de partitions.');
     }
+    $this->telechargements->ajouter(array_column($files, 2));
     $response = new BinaryFileResponse($temp, 200, ['Content-Type' => 'application/zip'], FALSE);
     $response->setContentDisposition('attachment', 'partitions-ohape.zip');
     $response->headers->set('Cache-Control', 'private, no-store');

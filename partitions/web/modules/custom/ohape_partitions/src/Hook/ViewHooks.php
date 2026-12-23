@@ -30,6 +30,26 @@ final class ViewHooks {
   ) {}
 
   /**
+   * Nombre de téléchargements, disponible comme colonne des listes.
+   */
+  #[Hook('views_data')]
+  public function viewsData(): array {
+    return [
+      'ohape_telechargements' => [
+        'table' => [
+          'group' => 'Partition',
+          'join' => ['media_field_data' => ['left_field' => 'mid', 'field' => 'mid']],
+        ],
+        'nombre' => [
+          'title' => 'Téléchargements',
+          'help' => 'Nombre de fois où le PDF a été téléchargé.',
+          'field' => ['id' => 'numeric'],
+        ],
+      ],
+    ];
+  }
+
+  /**
    * Sans choix : prochain concert, et pupitre de la personne.
    */
   #[Hook('views_pre_view')]
@@ -45,10 +65,14 @@ final class ViewHooks {
       'pupitre' => $this->pupitre() ?? 'All',
     ];
     $view->setExposedInput($input);
+    // Colonne utile à ceux qui gèrent les partitions, pas aux musiciens.
+    if (!$this->gere()) {
+      $view->removeHandler($view->current_display, 'field', 'telechargements');
+    }
   }
 
   /**
-   * Trie par œuvre, puis ordre du premier pupitre, puis libellé.
+   * Trie par œuvre, puis ordre du premier pupitre, puis nom de fichier.
    *
    * Fait ici et non en SQL : une partition à plusieurs pupitres
    * apparaîtrait sinon plusieurs fois.
@@ -85,7 +109,7 @@ final class ViewHooks {
   }
 
   /**
-   * Le libellé ouvre directement le PDF.
+   * Case à cocher devant le titre ; le nom du fichier ouvre le PDF.
    */
   #[Hook('preprocess_views_view_field')]
   public function preprocessField(array &$variables): void {
@@ -93,21 +117,23 @@ final class ViewHooks {
       $variables['output'] = 'Jamais';
       return;
     }
-    if (!in_array($variables['view']->id(), self::VIEWS, TRUE) || $variables['field']->field !== 'name') {
+    $field = $variables['field']->field;
+    if (!in_array($variables['view']->id(), self::VIEWS, TRUE) || !in_array($field, ['title', 'name'], TRUE)) {
       return;
     }
     $media = $variables['row']->_entity;
-    if ($media instanceof MediaInterface && $file = $media->get('field_media_document')->entity) {
-      $variables['output'] = [
-        '#type' => 'inline_template',
-        '#template' => '<input type="checkbox" form="zip" name="ids[]" value="{{ id }}" aria-label="Sélectionner {{ nom }}">{{ lien }}',
-        '#context' => [
-          'id' => $media->id(),
-          'nom' => $media->label(),
-          'lien' => Link::fromTextAndUrl($media->label(), \Drupal::service('file_url_generator')->generate($file->getFileUri()))->toRenderable(),
-        ],
-      ];
+    if (!$media instanceof MediaInterface || !$file = $media->get('field_media_document')->entity) {
+      return;
     }
+    if ($field === 'name') {
+      $variables['output'] = Link::fromTextAndUrl($file->getFilename(), \Drupal::service('file_url_generator')->generate($file->getFileUri()))->toRenderable();
+      return;
+    }
+    $variables['output'] = [
+      '#type' => 'inline_template',
+      '#template' => '<input type="checkbox" form="zip" name="ids[]" value="{{ id }}" aria-label="Sélectionner {{ nom }}">{{ titre }}',
+      '#context' => ['id' => $media->id(), 'nom' => $file->getFilename(), 'titre' => $variables['output']],
+    ];
   }
 
   /**

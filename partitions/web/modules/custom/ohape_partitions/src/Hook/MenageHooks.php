@@ -12,6 +12,7 @@ use Drupal\file\FileUsage\FileUsageInterface;
 use Drupal\media\MediaInterface;
 use Drupal\node\NodeInterface;
 use Drupal\ohape_partitions\Concerts;
+use Drupal\ohape_partitions\Telechargements;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
@@ -24,6 +25,7 @@ final class MenageHooks {
     private readonly Concerts $concerts,
     #[Autowire(service: 'file.usage')]
     private readonly FileUsageInterface $fileUsage,
+    private readonly Telechargements $telechargements,
   ) {}
 
   /**
@@ -34,6 +36,7 @@ final class MenageHooks {
     if ($media->bundle() !== 'partition') {
       return;
     }
+    $this->telechargements->oublier($media->id());
     $file = $media->get('field_media_document')->entity;
     if ($file && !$this->fileUsage->listUsage($file)) {
       $file->delete();

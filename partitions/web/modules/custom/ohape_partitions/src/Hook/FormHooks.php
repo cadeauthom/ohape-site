@@ -9,6 +9,7 @@ use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Password\PasswordGeneratorInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\ohape_partitions\Comptes;
+use Drupal\ohape_partitions\MotDePasse;
 use Drupal\user\NotificationHandler;
 
 /**
@@ -52,12 +53,13 @@ final class FormHooks {
   }
 
   /**
-   * Partition seule : fichier, libellé, œuvre, pupitres.
+   * Partition seule : fichier, œuvre, pupitres.
    */
   #[Hook('form_media_partition_edit_form_alter')]
   public function partitionForm(array &$form): void {
     $this->hide($form, ['advanced', 'revision', 'revision_information', 'revision_log_message', 'status']);
-    $form['name']['widget'][0]['value']['#title'] = 'Libellé';
+    // Le nom est celui du fichier.
+    $this->hide($form, ['name']);
     $form['actions']['submit']['#submit'][] = [self::class, 'goToPartitions'];
   }
 
@@ -148,6 +150,8 @@ final class FormHooks {
   public function userForm(array &$form, FormStateInterface $form_state): void {
     $this->hide($form, ['language']);
     $form['account']['mail']['#description'] = '';
+    $form['account']['pass']['#description'] = MotDePasse::REGLES;
+    $form['#validate'][] = [self::class, 'checkPassword'];
     $account = $form_state->getFormObject()->getEntity();
     // Un ancien compte à plusieurs rôles garde le plus élevé.
     $this->roleUnique($form, array_values(array_intersect(array_keys(self::ROLES), $account->getRoles()))[0] ?? NULL);
@@ -177,6 +181,25 @@ final class FormHooks {
         '#attributes' => ['class' => ['button--secondary']],
         '#weight' => 6,
       ];
+    }
+  }
+
+  /**
+   * Refuse un nouveau mot de passe trop faible ; vide = inchangé.
+   */
+  public static function checkPassword(array $form, FormStateInterface $form_state): void {
+    $pass = $form_state->getValue('pass');
+    if (!is_string($pass) || $pass === '') {
+      return;
+    }
+    $account = $form_state->getFormObject()->getEntity();
+    $erreur = MotDePasse::erreur($pass, [
+      (string) ($form_state->getValue(['field_prenom', 0, 'value']) ?? $account->get('field_prenom')->value),
+      (string) ($form_state->getValue(['field_nom', 0, 'value']) ?? $account->get('field_nom')->value),
+      (string) $account->getAccountName(),
+    ]);
+    if ($erreur) {
+      $form_state->setErrorByName('pass', $erreur);
     }
   }
 

@@ -26,7 +26,7 @@ final class LoginHooks {
   <details>
     <summary>Vos données personnelles</summary>
     <p>L’OHAPE enregistre votre prénom, votre nom, votre pupitre si vous l’indiquez, votre identifiant, votre adresse email, votre mot de passe (sous forme hachée, donc illisible) ainsi que les dates de votre dernière connexion et de votre dernière visite. Ces données servent uniquement à donner aux adhérents l’accès aux partitions et à repérer les comptes inutilisés.</p>
-    <p>Vos téléchargements ne sont pas suivis. L’hébergeur, OVHcloud, conserve ses propres journaux techniques, comme la loi l’y oblige. Le seul cookie utilisé sert à rester connecté.</p>
+    <p>Le site compte combien de fois chaque partition est téléchargée, sans enregistrer par qui. L’hébergeur, OVHcloud, conserve ses propres journaux techniques, comme la loi l’y oblige. Le seul cookie utilisé sert à rester connecté.</p>
     <p>Votre compte est conservé pendant votre adhésion, puis bloqué et supprimé. Pour consulter, corriger ou faire supprimer vos données, écrivez à <a href="mailto:{{ contact }}">{{ contact }}</a>. Vous pouvez aussi adresser une réclamation à la CNIL.</p>
   </details>
 </div>

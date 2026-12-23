@@ -27,15 +27,15 @@ final class AideController {
 
   <h2>Bien nommer les fichiers</h2>
   <table>
-    <thead><tr><th>Nom du fichier</th><th>Titre lu</th><th>Partition</th></tr></thead>
+    <thead><tr><th>Nom du fichier</th><th>Titre lu</th><th>Pupitre</th></tr></thead>
     <tbody>
-      <tr><td>Marche slave - Clarinette 1.pdf</td><td>Marche slave</td><td>Clarinette 1</td></tr>
-      <tr><td>Marche slave - Flûte + Hautbois.pdf</td><td>Marche slave</td><td>Flûte + Hautbois, dans deux pupitres</td></tr>
-      <tr><td>Marche slave - Bariton BC clé Fa.pdf</td><td>Marche slave</td><td>Bariton BC clé Fa</td></tr>
+      <tr><td>Marche slave - Clarinette 1.pdf</td><td>Marche slave</td><td>Clarinettes</td></tr>
+      <tr><td>Marche slave - Bariton BC clé Fa.pdf</td><td>Marche slave</td><td>Basses/Euphoniums</td></tr>
+      <tr><td>Marche slave - Flûte + Hautbois.pdf</td><td>Marche slave</td><td>Flûtes et Hautbois</td></tr>
       <tr><td>Marche slave - Conducteur.pdf</td><td>Marche slave</td><td>Conducteur</td></tr>
     </tbody>
   </table>
-  <p>Le titre est tout ce qui précède l’instrument. Ce qui suit l’instrument (Sib, Ut, BC, TC, clé de Fa, « au choix »…) est gardé dans le nom de la partition.</p>
+  <p>Le titre est tout ce qui précède l’instrument. Le nom du fichier est montré tel quel aux musiciens : gardez-y les précisions utiles (Sib, Ut, BC, TC, clé de Fa, « au choix »…).</p>
   <p>Les abréviations courantes et les noms anglais sont reconnus (« cl. », « sax alto », « horn »…). Un instrument non reconnu va dans « Autre » : corrigez-le avant de valider. Si vous corrigez un titre, il est retenu pour les prochains envois du même morceau.</p>
 
   <h2>Valider plusieurs lignes d’un coup</h2>

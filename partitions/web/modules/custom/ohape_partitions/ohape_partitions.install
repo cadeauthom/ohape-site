@@ -1,0 +1,41 @@
+<?php
+
+/**
+ * @file
+ * Installation et mises à jour de la base.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_schema().
+ */
+function ohape_partitions_schema(): array {
+  return [
+    'ohape_telechargements' => [
+      'description' => 'Nombre de téléchargements par partition, sans personne ni date.',
+      'fields' => [
+        'mid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'nombre' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+      ],
+      'primary key' => ['mid'],
+    ],
+  ];
+}
+
+/**
+ * Ajoute le nombre de téléchargements par partition.
+ */
+function ohape_partitions_update_11001(): void {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->tableExists('ohape_telechargements')) {
+    $schema->createTable('ohape_telechargements', [
+      'description' => 'Nombre de téléchargements par partition, sans personne ni date.',
+      'fields' => [
+        'mid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'nombre' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+      ],
+      'primary key' => ['mid'],
+    ]);
+  }
+}

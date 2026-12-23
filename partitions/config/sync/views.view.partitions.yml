@@ -3,15 +3,14 @@ langcode: fr
 status: true
 dependencies:
   config:
-    - field.storage.media.field_media_document
     - field.storage.media.field_pupitres
     - media.type.partition
     - taxonomy.vocabulary.concert
     - taxonomy.vocabulary.pupitre
   module:
-    - file
     - media
     - node
+    - ohape_partitions
     - taxonomy
     - user
 id: partitions
@@ -38,20 +37,24 @@ display:
           entity_type: node
           entity_field: title
           plugin_id: field
-          label: ''
-          exclude: true
+          label: Titre
+          exclude: false
           type: string
           settings:
-            link_to_entity: false
-        field_media_document:
-          id: field_media_document
-          table: media__field_media_document
-          field: field_media_document
+            link_to_entity: true
+        field_pupitres:
+          id: field_pupitres
+          table: media__field_pupitres
+          field: field_pupitres
           relationship: none
           plugin_id: field
-          label: ''
-          exclude: true
-          type: file_url_plain
+          label: Pupitre
+          type: entity_reference_label
+          settings:
+            link: false
+          group_rows: true
+          multi_type: separator
+          separator: ', '
         name:
           id: name
           table: media_field_data
@@ -60,23 +63,18 @@ display:
           entity_type: media
           entity_field: name
           plugin_id: field
-          label: Partition
+          label: Fichier
           type: string
           settings:
             link_to_entity: false
-        field_pupitres:
-          id: field_pupitres
-          table: media__field_pupitres
-          field: field_pupitres
+        telechargements:
+          id: telechargements
+          table: ohape_telechargements
+          field: nombre
           relationship: none
-          plugin_id: field
-          label: Pupitres
-          type: entity_reference_label
-          settings:
-            link: false
-          group_rows: true
-          multi_type: separator
-          separator: ', '
+          plugin_id: numeric
+          label: Téléchargements
+          empty: '0'
         edit_media:
           id: edit_media
           table: media
@@ -190,11 +188,7 @@ display:
       style:
         type: table
         options:
-          grouping:
-            -
-              field: title
-              rendered: true
-              rendered_strip: false
+          grouping: {  }
           info:
             edit_media:
               empty_column: true
@@ -221,7 +215,6 @@ display:
         - url
         - user.permissions
       tags:
-        - 'config:field.storage.media.field_media_document'
         - 'config:field.storage.media.field_pupitres'
   page:
     id: page
@@ -239,5 +232,4 @@ display:
         - url
         - user.permissions
       tags:
-        - 'config:field.storage.media.field_media_document'
         - 'config:field.storage.media.field_pupitres'

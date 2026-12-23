@@ -9,6 +9,10 @@ services:
   Drupal\ohape_partitions\GestionThemeNegotiator:
     tags:
       - { name: theme_negotiator, priority: 100 }
+  Drupal\ohape_partitions\Telechargements:
+    autowire: true
+    tags:
+      - { name: event_subscriber }
   Drupal\ohape_partitions\Titres:
     autowire: true
   Drupal\ohape_partitions\Concerts:

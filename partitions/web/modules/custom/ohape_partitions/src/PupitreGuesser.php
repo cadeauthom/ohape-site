@@ -144,13 +144,6 @@ final class PupitreGuesser {
   }
 
   /**
-   * Libellé d'une partition : l'instrument, sinon le nom du fichier.
-   */
-  public static function label(string $filename): string {
-    return self::parse($filename)['partie'] ?: (self::clean($filename) ?: $filename);
-  }
-
-  /**
    * Clé de comparaison des titres, sans accents, casse ni ponctuation.
    */
   public static function key(string $title): string {

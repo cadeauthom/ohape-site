@@ -84,7 +84,10 @@ table { width: 100%; margin: 0 0 1.75rem; border-collapse: collapse; background:
 caption { padding: 0 0 .5rem; text-align: left; font-size: 1.15rem; font-weight: 700; }
 th, td { padding: .7rem .8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 th { color: var(--muted); font-size: .85rem; }
-.view-partitions :is(th, td):first-child { width: 55%; }
+.view-partitions th:first-child { width: 30%; }
+.view-partitions :is(th, td):not(.views-field-name) { overflow-wrap: break-word; }
+@media (max-width: 40rem) { .view-partitions :is(th, td) { padding: .6rem .4rem; font-size: .9rem; } .view-partitions table { display: block; overflow-x: auto; } .view-partitions td.views-field-name { min-width: 9rem; } }
+.view-partitions th input[type="checkbox"], .view-partitions td input[type="checkbox"] { margin-right: .7rem; }
 tbody tr:hover { background: var(--hover); }
 td.views-field-name a { font-weight: 600; }
 
@@ -181,9 +184,6 @@ main form.validation .form-wrapper { max-width: none; }
 /* Sélection et zip. */
 .zip { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: 1.25rem; }
 .zip input:disabled { opacity: .5; cursor: not-allowed; }
-td.views-field-name { padding-left: .8rem; }
-td.views-field-name input[type="checkbox"], caption input[type="checkbox"] { margin-right: .7rem; }
-caption label.option { font-weight: 700; }
 
 /* Ajout de plusieurs comptes. */
 main:has(.import-comptes, .view-musiciens), body:has(.import-comptes, .view-musiciens) .site-header .wrap { max-width: 76rem; }

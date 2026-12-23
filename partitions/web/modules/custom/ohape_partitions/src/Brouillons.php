@@ -28,7 +28,7 @@ final class Brouillons {
     $media = $this->entityTypeManager->getStorage('media')->create([
       'bundle' => 'partition',
       'status' => 0,
-      'name' => $read['partie'] ?: PupitreGuesser::label($file->getFilename()),
+      'name' => $file->getFilename(),
       'uid' => $this->currentUser->id(),
       'field_media_document' => $file,
       'field_pupitres' => array_values($ids),

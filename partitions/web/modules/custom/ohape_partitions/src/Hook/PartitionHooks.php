@@ -36,7 +36,7 @@ final class PartitionHooks {
   }
 
   /**
-   * Complète le libellé et les pupitres, sans écraser une saisie.
+   * Nom du fichier tel quel ; pupitres déduits s'ils ne sont pas choisis.
    */
   #[Hook('media_presave')]
   public function mediaPresave(MediaInterface $media): void {
@@ -49,9 +49,7 @@ final class PartitionHooks {
     }
     $filename = $file->getFilename();
 
-    if ($media->isNew() && in_array($media->label(), [NULL, '', $filename], TRUE)) {
-      $media->setName(PupitreGuesser::label($filename));
-    }
+    $media->setName($filename);
 
     if ($media->get('field_pupitres')->isEmpty()) {
       $ids = $this->entityTypeManager->getStorage('taxonomy_term')->getQuery()

@@ -18,10 +18,11 @@ final class Brouillons {
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly Titres $titres,
     private readonly AccountInterface $currentUser,
+    private readonly Instruments $instruments,
   ) {}
 
   public function creer(FileInterface $file): MediaInterface {
-    $read = PupitreGuesser::parse($file->getFilename());
+    $read = $this->instruments->lire($file->getFilename());
     $oeuvre = $this->titres->find($read['titre']);
     $media = $this->entityTypeManager->getStorage('media')->create([
       'bundle' => 'partition',
@@ -34,6 +35,34 @@ final class Brouillons {
     ]);
     $media->save();
     return $media;
+  }
+
+  /**
+   * Relit les partitions sans pupitre, après l'ajout d'un instrument.
+   *
+   * @return int
+   *   Nombre de partitions reconnues.
+   */
+  public function relire(): int {
+    $storage = $this->entityTypeManager->getStorage('media');
+    $n = 0;
+    foreach ($storage->loadMultiple($storage->getQuery()->accessCheck(FALSE)
+      ->condition('bundle', 'partition')->notExists('field_pupitres')->execute()) as $media) {
+      $read = $this->instruments->lire((string) $media->label());
+      if (!$read['pupitres']) {
+        continue;
+      }
+      if (!$media->isPublished() && $media->get('field_oeuvre')->isEmpty()) {
+        // L'instrument inconnu était resté dans le titre.
+        $oeuvre = $this->titres->find($read['titre']);
+        $media->set('field_oeuvre', $oeuvre)
+          ->set('field_titre_propose', $oeuvre ? NULL : mb_substr(PupitreGuesser::titrePropose($read['titre']), 0, 255));
+      }
+      // Le pupitre est déduit à l'enregistrement.
+      $media->save();
+      $n++;
+    }
+    return $n;
   }
 
   /**

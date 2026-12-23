@@ -55,6 +55,13 @@ ohape_partitions.relance:
     _title: 'Envoyer les liens de connexion'
   requirements:
     _permission: 'administer users'
+ohape_partitions.instruments:
+  path: '/gestion/instruments'
+  defaults:
+    _form: '\Drupal\ohape_partitions\Form\InstrumentsForm'
+    _title: 'Instruments et pupitres'
+  requirements:
+    _permission: 'administer taxonomy'
 ohape_partitions.aide:
   path: '/gestion/aide'
   defaults:

@@ -24,8 +24,13 @@ ohape_partitions.musiciens:
   menu_name: main
   route_name: view.musiciens.page
   weight: 5
+ohape_partitions.instruments:
+  title: 'Instruments'
+  menu_name: main
+  route_name: ohape_partitions.instruments
+  weight: 6
 ohape_partitions.aide:
   title: 'Aide'
   menu_name: main
   route_name: ohape_partitions.aide
-  weight: 6
+  weight: 7

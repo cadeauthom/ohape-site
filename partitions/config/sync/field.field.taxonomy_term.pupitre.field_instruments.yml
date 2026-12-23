@@ -1,0 +1,19 @@
+uuid: 86b42423-026f-4ffe-88d1-ce5038f17c2a
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_instruments
+    - taxonomy.vocabulary.pupitre
+id: taxonomy_term.pupitre.field_instruments
+field_name: field_instruments
+entity_type: taxonomy_term
+bundle: pupitre
+label: 'Instruments ajoutés'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string_long

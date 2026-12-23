@@ -12,6 +12,25 @@ final class PupitreGuesser {
   public const AUTRE = 'Autre';
 
   /**
+   * Pupitres d'origine, et résumé lisible de ce que ALIASES reconnaît.
+   */
+  public const BASE = [
+    'Flûtes' => 'flûte (alto, basse), piccolo, flute',
+    'Hautbois' => 'hautbois, cor anglais, oboe',
+    'Basson' => 'basson, contrebasson, bassoon',
+    'Clarinettes' => 'clarinette (alto, basse, contrebasse), cl, cor de basset, clarinet',
+    'Saxophones' => 'saxophone (soprano, alto, ténor, baryton, basse), sax',
+    'Trompettes' => 'trompette, cornet, bugle, trumpet, flugelhorn',
+    'Cors' => 'cor, horn',
+    'Trombones' => 'trombone (alto, ténor, basse), tbn',
+    'Basses/Euphoniums' => 'tuba, basse, contrebasse, euphonium, saxhorn, baryton, sousaphone, bass',
+    'Percussions' => 'percussions, batterie, timbales, xylophone, glockenspiel, vibraphone, marimba, caisse claire, grosse caisse, cymbales, drums',
+    'Piano' => 'piano, pno',
+    'Conducteur' => 'conducteur, direction, score',
+    self::AUTRE => 'harpe, célesta, violoncelle, guitare, chœur, voix, orgue',
+  ];
+
+  /**
    * Motifs par pupitre, du plus précis au plus général.
    *
    * Le texte reconnu est retiré avant de tester les motifs suivants :
@@ -58,13 +77,18 @@ final class PupitreGuesser {
    * Le titre est ce qui précède l'instrument ; tout ce qui suit décrit la
    * partie. Si l'instrument vient en premier, le titre est ce qui le suit.
    *
+   * @param array<string, string[]> $ajouts
+   *   Instruments ajoutés : pupitre => mots.
+   *
    * @return array{titre: string, partie: string, pupitres: string[]}
+   *   « pupitres » est vide si aucun instrument n'est trouvé.
    */
-  public static function parse(string $filename): array {
+  public static function parse(string $filename, array $ajouts = []): array {
+    $aliases = array_merge(self::motifs($ajouts), self::ALIASES);
     $segments = preg_split('/\s+-\s+/u', self::clean($filename), -1, PREG_SPLIT_NO_EMPTY);
     $found = [];
     foreach ($segments as $i => $segment) {
-      if ($instrument = self::extract($segment, $i > 0)) {
+      if ($instrument = self::extract($segment, $i > 0, $aliases)) {
         $found[$i] = $instrument;
       }
     }
@@ -135,19 +159,32 @@ final class PupitreGuesser {
   }
 
   /**
-   * Noms des pupitres reconnus ; vide si aucun instrument n'est trouvé.
-   *
-   * @return string[]
-   */
-  public static function guess(string $filename): array {
-    return self::parse($filename)['pupitres'];
-  }
-
-  /**
    * Clé de comparaison des titres, sans accents, casse ni ponctuation.
    */
   public static function key(string $title): string {
     return preg_replace('/[^a-z0-9]+/', '', self::fold($title));
+  }
+
+  /**
+   * Instrument ajouté, comme il sera cherché : « Accordéons » → « accordeon ».
+   */
+  public static function mot(string $mot): string {
+    $mot = trim(preg_replace('/[^a-z]+/', ' ', self::fold($mot)));
+    return preg_replace('/(?<=[a-z]{2})s\b/', '', $mot);
+  }
+
+  /**
+   * Motifs des instruments ajoutés, du plus long au plus court.
+   */
+  private static function motifs(array $ajouts): array {
+    $motifs = [];
+    foreach ($ajouts as $pupitre => $mots) {
+      foreach (array_filter(array_map(self::mot(...), $mots)) as $mot) {
+        $motifs[$mot] = [$pupitre, str_replace(' ', 's? ', $mot) . 's?(?: (?:sopranos?|altos?|tenors?|bar[iy]tons?|basses?|contre ?basses?))?'];
+      }
+    }
+    uksort($motifs, static fn($a, $b) => strlen((string) $b) <=> strlen((string) $a));
+    return array_values($motifs);
   }
 
   /**
@@ -158,12 +195,12 @@ final class PupitreGuesser {
    *
    * @return array{debut: int, fin: int, seul: bool, pupitres: string[]}|null
    */
-  private static function extract(string $segment, bool $numbered): ?array {
+  private static function extract(string $segment, bool $numbered, array $aliases): ?array {
     $fold = self::fold($segment);
     // Les chiffres deviennent des espaces : « clar1 » est reconnu.
     $text = preg_replace('/[^a-z]/', ' ', $fold);
     $matches = [];
-    foreach (self::ALIASES as [$pupitre, $pattern]) {
+    foreach ($aliases as [$pupitre, $pattern]) {
       $pattern = strtr($pattern, [' ?' => ' *', ' ' => ' +']);
       $text = preg_replace_callback('/\b(?:' . $pattern . ')\b/', static function (array $match) use (&$matches, $pupitre): string {
         $matches[$match[0][1]] = [$match[0][1], $match[0][1] + strlen($match[0][0]), $pupitre];

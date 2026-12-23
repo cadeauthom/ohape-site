@@ -61,6 +61,15 @@ foreach ($cases as $f => [$title, $part, $want]) {
   $got = G::parse($f); $p = $got['pupitres']; sort($p); sort($want);
   if ($p !== $want || ($title !== NULL && [$got['titre'], $got['partie']] !== [$title, $part])) { $ko++; echo "KO $f : ", json_encode($got, JSON_UNESCAPED_UNICODE), "\n"; }
 }
+// Instruments ajoutés par l'administrateur.
+$ajouts = ['Accordéons' => ['Accordéon', 'accordion'], 'Harpes' => ['harpe'], 'Flûtes' => ['flûte à bec', 'whistles']];
+foreach (['Carmen - Accordéons 1.pdf' => ['Carmen', ['Accordéons']], 'Carmen_ACCORDION_2.pdf' => ['Carmen', ['Accordéons']], 'Carmen - Accordéon basse.pdf' => ['Carmen', ['Accordéons']],
+  'Carmen - Harpe.pdf' => ['Carmen', ['Harpes']], 'Carmen - Flûtes à bec.pdf' => ['Carmen', ['Flûtes']], 'Carmen - Tin whistle.pdf' => ['Carmen - Tin', ['Flûtes']],
+  'Accord parfait - Clarinette basse.pdf' => ['Accord parfait', ['Clarinettes']]] as $f => [$titre, $want]) {
+  $got = G::parse($f, $ajouts);
+  $cases["+$f"] = 1;
+  if ([$got['titre'], $got['pupitres']] !== [$titre, $want]) { $ko++; echo "KO ajout $f : ", json_encode($got, JSON_UNESCAPED_UNICODE), "\n"; }
+}
 if (G::key('L’Arlésienne, n°2') !== G::key("l'arlesienne N° 2")) { $ko++; echo "KO clé\n"; }
 foreach (['RABBI JACOB' => 'Rabbi Jacob', 'footloose' => 'Footloose', 'Danses Arméniennes' => 'Danses Arméniennes'] as $t => $want) {
   if (G::titrePropose($t) !== $want) { $ko++; echo "KO titre $t\n"; }

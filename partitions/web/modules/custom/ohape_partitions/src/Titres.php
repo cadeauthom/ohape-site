@@ -19,6 +19,7 @@ final class Titres {
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly AccountInterface $currentUser,
+    private readonly Instruments $instruments,
   ) {}
 
   /**
@@ -68,7 +69,7 @@ final class Titres {
       ?? $this->entityTypeManager->getStorage('node')->create(['type' => 'oeuvre', 'title' => trim($title), 'uid' => $this->currentUser->id()]);
     $noms = $oeuvre->get('field_noms_fichiers')->getValue();
     if ($file = $media->get('field_media_document')->entity) {
-      $this->remember($oeuvre, [PupitreGuesser::parse($file->getFilename())['titre']]);
+      $this->remember($oeuvre, [$this->instruments->lire($file->getFilename())['titre']]);
     }
     if ($oeuvre->isNew() || $oeuvre->get('field_noms_fichiers')->getValue() !== $noms) {
       $oeuvre->save();

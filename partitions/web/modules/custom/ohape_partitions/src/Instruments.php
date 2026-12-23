@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\ohape_partitions;
+
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+
+/**
+ * Pupitres et instruments, y compris ceux ajoutés par l'administrateur.
+ *
+ * Les ajouts sont dans le pupitre (field_instruments, séparés par des virgules).
+ */
+final class Instruments {
+
+  public function __construct(private readonly EntityTypeManagerInterface $entityTypeManager) {}
+
+  /**
+   * @return \Drupal\taxonomy\TermInterface[]
+   */
+  public function pupitres(): array {
+    $storage = $this->entityTypeManager->getStorage('taxonomy_term');
+    return $storage->loadMultiple($storage->getQuery()->accessCheck(FALSE)
+      ->condition('vid', 'pupitre')->sort('weight')->sort('name')->execute());
+  }
+
+  /**
+   * Titre et pupitres lus dans un nom de fichier.
+   */
+  public function lire(string $filename): array {
+    $ajouts = [];
+    foreach ($this->pupitres() as $pupitre) {
+      $ajouts[(string) $pupitre->label()] = self::liste((string) $pupitre->get('field_instruments')->value);
+    }
+    return PupitreGuesser::parse($filename, array_filter($ajouts));
+  }
+
+  /**
+   * « Accordéon, bandonéon » → [Accordéon, bandonéon].
+   */
+  public static function liste(string $texte): array {
+    return array_values(array_filter(array_map(trim(...), preg_split('/[,;\n]+/', $texte)), static fn($mot) => $mot !== ''));
+  }
+
+}

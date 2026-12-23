@@ -12,7 +12,7 @@ use Drupal\file\FileInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\media\MediaInterface;
 use Drupal\ohape_partitions\Concerts;
-use Drupal\ohape_partitions\PupitreGuesser;
+use Drupal\ohape_partitions\Instruments;
 use Drupal\ohape_partitions\UploadedNames;
 
 /**
@@ -23,6 +23,7 @@ final class PartitionHooks {
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly UploadedNames $uploadedNames,
+    private readonly Instruments $instruments,
   ) {}
 
   /**
@@ -53,7 +54,7 @@ final class PartitionHooks {
 
     $media->setName($filename);
 
-    $noms = PupitreGuesser::guess($filename);
+    $noms = $this->instruments->lire($filename)['pupitres'];
     if ($noms && $media->get('field_pupitres')->isEmpty()) {
       $ids = $this->entityTypeManager->getStorage('taxonomy_term')->getQuery()
         ->accessCheck(FALSE)

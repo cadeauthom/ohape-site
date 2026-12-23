@@ -45,6 +45,7 @@ final class ConcertHooks {
     $chosen = $id ? array_keys($this->concerts->programme($id)) : [];
     $titles = array_map(static fn($oeuvre) => Html::escape((string) $oeuvre->label()), $this->titres->oeuvres());
     uasort($titles, 'strnatcasecmp');
+    $form['field_date']['widget'][0]['value']['#description'] = 'Laissez vide pour un programme permanent, comme les cérémonies.';
     $form['programme'] = [
       '#type' => 'checkboxes',
       '#title' => 'Programme',

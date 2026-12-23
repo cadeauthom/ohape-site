@@ -36,8 +36,6 @@ final class EnvoiController implements ContainerInjectionInterface {
    */
   public const MAX = 50;
 
-  private const DOSSIER = 'private://partitions';
-
   public function __construct(
     private readonly Brouillons $brouillons,
     private readonly FileUploadHandlerInterface $uploadHandler,
@@ -94,19 +92,18 @@ TWIG,
     if (!$upload->isValid()) {
       return $this->refus(in_array($upload->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], TRUE) ? 'fichier trop lourd' : 'envoi interrompu');
     }
-    // La norme tolère quelques octets avant l'en-tête.
-    if (!str_contains((string) file_get_contents($upload->getPathname(), FALSE, NULL, 0, 1024), '%PDF-')) {
+    if (!Brouillons::pdf($upload->getPathname())) {
       return $this->refus('ce n’est pas un PDF');
     }
     if ($this->brouillons->existe($upload->getClientOriginalName(), $upload->getPathname())) {
       return new JsonResponse(['etat' => 'doublon']);
     }
-    $directory = self::DOSSIER;
+    $directory = Brouillons::DOSSIER;
     $this->fileSystem->prepareDirectory($directory, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS);
     $result = $this->uploadHandler->handleFileUpload(
       new FormUploadedFile($upload),
       ['FileExtension' => ['extensions' => 'pdf']],
-      self::DOSSIER,
+      Brouillons::DOSSIER,
       FileExists::Rename,
     );
     if ($result->hasViolations()) {

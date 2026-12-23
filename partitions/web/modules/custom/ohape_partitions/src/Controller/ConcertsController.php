@@ -14,7 +14,7 @@ use Drupal\ohape_partitions\Concerts;
 use Drupal\ohape_partitions\Titres;
 
 /**
- * Tous les concerts : nom, date et programme.
+ * Tous les concerts : nom, date et programme. Sans date : permanent.
  *
  * L'archiviste voit en plus l'état, « Modifier », les concerts désactivés
  * les œuvres sans concert et le tableau de toutes les œuvres.
@@ -36,7 +36,7 @@ final class ConcertsController implements ContainerInjectionInterface {
     $today = $this->dateFormatter->format($this->time->getRequestTime(), 'custom', 'Y-m-d');
     $retour = ['query' => ['destination' => Url::fromRoute('ohape_partitions.concerts')->toString()]];
 
-    $venir = $passes = [];
+    $venir = $permanents = $passes = [];
     foreach ($this->concerts->all() as $id => [$nom, $date, $actif]) {
       if (!$actif && !$gere) {
         continue;
@@ -50,7 +50,10 @@ final class ConcertsController implements ContainerInjectionInterface {
         'toutes' => $this->partitions(['concert' => $id]),
         'modifier' => $gere ? Url::fromRoute('entity.taxonomy_term.edit_form', ['taxonomy_term' => $id])->toString() : NULL,
       ];
-      if ($date >= $today) {
+      if ($date === '') {
+        $permanents[] = $concert;
+      }
+      elseif ($date >= $today) {
         $venir[] = $concert;
       }
       else {
@@ -91,12 +94,12 @@ final class ConcertsController implements ContainerInjectionInterface {
   </section>
 {% endif %}
 {% if toutes %}<p><a href="#oeuvres">Toutes les œuvres ({{ toutes|length }})</a></p>{% endif %}
-{% if not venir and not passes %}<p>Aucun concert pour le moment.</p>{% endif %}
-{% for groupe in [{titre: '', liste: venir}, {titre: 'Concerts passés', liste: passes}] %}
+{% if not venir and not permanents and not passes %}<p>Aucun concert pour le moment.</p>{% endif %}
+{% for groupe in [{titre: '', liste: venir}, {titre: '', liste: permanents}, {titre: 'Concerts passés', liste: passes}] %}
   {% if groupe.titre and groupe.liste %}<h2>{{ groupe.titre }}</h2>{% endif %}
   {% for c in groupe.liste %}
     <article class="concert" id="concert-{{ c.id }}">
-      <h3>{{ c.nom }} <span>{{ c.date }}</span></h3>
+      <h3>{{ c.nom }} <span>{{ c.date ?: 'Permanent' }}</span></h3>
       {% if c.modifier %}<p class="etat">{{ c.actif ? 'Activé' : 'Désactivé, invisible pour les musiciens' }} <a class="action" href="{{ c.modifier }}" aria-label="Modifier {{ c.nom }}">Modifier</a></p>{% endif %}
       {% if c.oeuvres %}
         <ul>{% for o in c.oeuvres %}<li><a href="{{ o.url }}">{{ o.titre }}</a></li>{% endfor %}</ul>
@@ -119,7 +122,7 @@ final class ConcertsController implements ContainerInjectionInterface {
   </table>
 {% endif %}
 TWIG,
-      '#context' => ['venir' => $venir, 'passes' => $passes, 'seules' => $seules, 'toutes' => $toutes],
+      '#context' => ['venir' => $venir, 'permanents' => $permanents, 'passes' => $passes, 'seules' => $seules, 'toutes' => $toutes],
       '#attached' => ['library' => $toutes ? ['ohape_partitions/tri'] : []],
       '#cache' => ['max-age' => 0],
     ];
@@ -137,8 +140,11 @@ TWIG,
     return $liens;
   }
 
+  /**
+   * Sans pupitre dans l'adresse : celui de la personne s'applique.
+   */
   private function partitions(array $query): string {
-    return Url::fromRoute('view.partitions.page', [], ['query' => $query + ['concert' => 'All', 'titre' => 'All', 'pupitre' => 'All']])->toString();
+    return Url::fromRoute('view.partitions.page', [], ['query' => $query + ['concert' => 'All', 'titre' => 'All']])->toString();
   }
 
 }

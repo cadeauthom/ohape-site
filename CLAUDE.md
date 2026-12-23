@@ -83,7 +83,7 @@ Deux usages, **deux points d'entrée séparés** :
   Flûtes, Hautbois, Basson, Clarinettes (toutes), Saxophones (tous), Trompettes, Cors, Trombones,
   Basses/Euphoniums (tuba, basse, contrebasse, euphonium, saxhorn, baryton), Percussions, Piano, **Conducteur**, **Autre**.
   (Conducteur séparé de Autre : c'est la partie la plus cherchée.)
-- Vocabulaire **Concert** : nom + date + **activé** (`field_actif`) ; programme coché dans le formulaire du concert
+- Vocabulaire **Concert** : nom + date (vide = **permanent**, ex. « Cérémonies ») + **activé** (`field_actif`) ; programme coché dans le formulaire du concert
   (enregistré dans `field_concerts` de l'œuvre). **Les musiciens ne voient que les œuvres d'un concert activé**, PDF compris.
 - Type de contenu **Œuvre** : titre,
   **Concerts** (référence multiple vers termes Concert).
@@ -115,6 +115,8 @@ Deux usages, **deux points d'entrée séparés** :
 - **À valider** (`/gestion/valider`) : tableau prérempli (titre, pupitre ; pas de concert à cette étape), modifiable et validable par ligne ou
   par lot. Valider publie et crée l'œuvre si besoin ; elle devient visible une fois au programme d'un concert activé.
   Le lien nom de fichier → œuvre est gardé dans l'œuvre (`field_noms_fichiers`) et réutilisé aux envois suivants.
+- **PDF du dossier absents de la base** (`/gestion/dossier`, signalés dans « À valider ») : à ajouter ou supprimer ; permet de déposer
+  un gros lot par FileZilla dans `private/partitions/`.
 - **Modifier la sélection** (`/gestion/partitions/modifier`) : change l'œuvre et/ou les pupitres des partitions cochées ;
   mêmes règles que « À valider » (œuvre existante ou nouveau titre, `Titres::rattacher`).
 - **Suppressions** : supprimer une partition (lien par ligne ou sélection, dans la liste) supprime son PDF ;

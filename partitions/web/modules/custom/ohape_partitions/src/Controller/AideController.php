@@ -56,11 +56,16 @@ final class AideController implements ContainerInjectionInterface {
   <h2>Valider plusieurs lignes d’un coup</h2>
   <p>Cochez les lignes, ou le titre du groupe pour toutes les prendre. Une barre apparaît : le titre ou le pupitre choisi s’applique à toutes les lignes cochées. Utilisez ensuite le bouton de validation des lignes cochées. Ce que vous ne validez pas reste dans « À valider ».</p>
 
+  <h2>Beaucoup de fichiers à la fois</h2>
+  <p>L’administrateur peut déposer les PDF avec FileZilla dans le dossier <code>private/partitions/</code>. Ils sont ensuite signalés dans « À valider », où vous pouvez les ajouter.</p>
+
   <h2>Rejouer une œuvre à un autre concert</h2>
   <p>N’envoyez pas les PDF une deuxième fois. Dans <a href="{{ concerts }}">Concerts et œuvres</a>, cochez l’œuvre dans le programme du nouveau concert : toutes ses partitions suivent.</p>
 
   <h2>Activer ou désactiver un concert</h2>
   <p>Les musiciens voient seulement le programme des concerts activés. Après un concert, décochez « Activé » : il disparaît de leur liste, mais rien n’est supprimé. Vous le voyez toujours. Une œuvre jouée aussi à un autre concert activé reste visible.</p>
+
+  <p>Un concert sans date est permanent : il n’est jamais rangé dans les concerts passés (les cérémonies, par exemple).</p>
 
   <h2>Corriger ou supprimer</h2>
   <ul>

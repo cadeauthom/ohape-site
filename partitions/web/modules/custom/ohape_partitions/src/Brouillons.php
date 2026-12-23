@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\ohape_partitions;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\file\FileInterface;
 use Drupal\media\MediaInterface;
@@ -14,11 +15,14 @@ use Drupal\media\MediaInterface;
  */
 final class Brouillons {
 
+  public const DOSSIER = 'private://partitions';
+
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly Titres $titres,
     private readonly AccountInterface $currentUser,
     private readonly Instruments $instruments,
+    private readonly FileSystemInterface $fileSystem,
   ) {}
 
   public function creer(FileInterface $file): MediaInterface {
@@ -63,6 +67,55 @@ final class Brouillons {
       $n++;
     }
     return $n;
+  }
+
+  /**
+   * PDF du dossier inconnus de la base.
+   *
+   * @return string[]
+   */
+  public function orphelins(): array {
+    if (!is_dir(self::DOSSIER)) {
+      return [];
+    }
+    $uris = array_keys($this->fileSystem->scanDirectory(self::DOSSIER, '/\.pdf$/i'));
+    $connus = [];
+    foreach ($this->entityTypeManager->getStorage('file')->getAggregateQuery()->accessCheck(FALSE)
+      ->condition('uri', self::DOSSIER . '/', 'STARTS_WITH')->groupBy('uri')->execute() as $row) {
+      $connus[$row['uri']] = TRUE;
+    }
+    // Trop récent : l'envoi est peut-être encore en cours.
+    $uris = array_filter($uris, static fn($uri) => !isset($connus[$uri]) && filemtime($uri) < time() - 60);
+    sort($uris, SORT_NATURAL | SORT_FLAG_CASE);
+    return $uris;
+  }
+
+  /**
+   * Ce qui empêche d'ajouter ce fichier, ou NULL.
+   */
+  public function probleme(string $uri): ?string {
+    return match (TRUE) {
+      !mb_check_encoding($uri, 'UTF-8') => 'nom illisible, à renommer sans accents',
+      !self::pdf($uri) => 'ce n’est pas un PDF',
+      $this->existe($this->fileSystem->basename($uri), $uri) => 'déjà dans la partothèque',
+      default => NULL,
+    };
+  }
+
+  /**
+   * Ajoute un PDF déjà présent dans le dossier.
+   */
+  public function adopter(string $uri): MediaInterface {
+    $file = $this->entityTypeManager->getStorage('file')->create(['uri' => $uri, 'status' => 1, 'uid' => $this->currentUser->id()]);
+    $file->save();
+    return $this->creer($file);
+  }
+
+  /**
+   * La norme tolère quelques octets avant l'en-tête.
+   */
+  public static function pdf(string $path): bool {
+    return str_contains((string) file_get_contents($path, FALSE, NULL, 0, 1024), '%PDF-');
   }
 
   /**

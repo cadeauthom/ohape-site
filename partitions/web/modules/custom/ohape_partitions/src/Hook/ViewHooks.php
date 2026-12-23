@@ -51,6 +51,8 @@ final class ViewHooks {
 
   /**
    * Sans choix : prochain concert, et pupitre de la personne.
+   *
+   * Si ce pupitre n'a rien à jouer ici, tous les pupitres plutôt qu'une liste vide.
    */
   #[Hook('views_pre_view')]
   public function preView(ViewExecutable $view): void {
@@ -60,10 +62,11 @@ final class ViewHooks {
     }
     // La liste dépend de la date et de la personne.
     $view->element['#cache']['max-age'] = 0;
-    $input += [
-      'concert' => $this->concerts->next() ?? 'All',
-      'pupitre' => $this->pupitre() ?? 'All',
-    ];
+    $input += ['concert' => $this->concerts->next() ?? 'All'];
+    if (!isset($input['pupitre'])) {
+      $pupitre = $this->pupitre();
+      $input['pupitre'] = $pupitre && $this->concerts->jouePar($pupitre, $input['concert'], $input['titre'] ?? 'All') ? $pupitre : 'All';
+    }
     $view->setExposedInput($input);
     // Colonne utile à ceux qui gèrent les partitions, pas aux musiciens.
     if (!$this->gere()) {

@@ -58,7 +58,7 @@ final class Redirections implements EventSubscriberInterface {
   }
 
   private function partitions(string $filter, int|string|null $id): Url {
-    return Url::fromRoute('view.partitions.page', [], ['query' => [$filter => $id] + ['concert' => 'All', 'titre' => 'All', 'pupitre' => 'All']]);
+    return Url::fromRoute('view.partitions.page', [], ['query' => [$filter => $id] + ['concert' => 'All', 'titre' => 'All']]);
   }
 
 }

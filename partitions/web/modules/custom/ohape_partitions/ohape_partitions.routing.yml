@@ -12,6 +12,13 @@ ohape_partitions.valider:
     _title: 'Partitions à valider'
   requirements:
     _permission: 'edit any partition media,create oeuvre content,edit any oeuvre content,create terms in concert'
+ohape_partitions.dossier:
+  path: '/gestion/dossier'
+  defaults:
+    _form: '\Drupal\ohape_partitions\Form\DossierForm'
+    _title: 'PDF du dossier absents de la partothèque'
+  requirements:
+    _permission: 'create partition media,delete any partition media'
 ohape_partitions.envoi_fichier:
   path: '/gestion/envoyer/fichier'
   defaults:

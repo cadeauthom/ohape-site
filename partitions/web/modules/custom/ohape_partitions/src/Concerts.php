@@ -26,7 +26,7 @@ final class Concerts {
   ) {}
 
   /**
-   * Du plus ancien au plus récent : id => [nom, date AAAA-MM-JJ, activé].
+   * Du plus ancien au plus récent : id => [nom, date AAAA-MM-JJ ou vide si permanent, activé].
    */
   public function all(): array {
     $list = [];
@@ -44,7 +44,7 @@ final class Concerts {
     $options = [];
     foreach (array_reverse($this->all(), TRUE) as $id => [$name, $date, $actif]) {
       if ($all || $actif) {
-        $options[$id] = $name . ($date ? ' (' . implode('/', array_reverse(explode('-', $date))) . ')' : '') . ($actif ? '' : ' – désactivé');
+        $options[$id] = $name . ($date ? ' (' . implode('/', array_reverse(explode('-', $date))) . ')' : ' (permanent)') . ($actif ? '' : ' – désactivé');
       }
     }
     return $options;
@@ -117,6 +117,21 @@ final class Concerts {
   public function partitions(int|string $oeuvre): array {
     return array_values($this->entityTypeManager->getStorage('media')->getQuery()->accessCheck(FALSE)
       ->condition('bundle', 'partition')->condition('field_oeuvre', $oeuvre)->execute());
+  }
+
+  /**
+   * Vrai si ce pupitre a une partition publiée dans ce concert et cette œuvre.
+   */
+  public function jouePar(int|string $pupitre, mixed $concert, mixed $oeuvre): bool {
+    $query = $this->entityTypeManager->getStorage('media')->getQuery()->accessCheck(FALSE)
+      ->condition('bundle', 'partition')->condition('status', 1)->condition('field_pupitres', $pupitre);
+    if (is_scalar($concert) && ctype_digit((string) $concert)) {
+      $query->condition('field_oeuvre.entity:node.field_concerts', $concert);
+    }
+    if (is_scalar($oeuvre) && ctype_digit((string) $oeuvre)) {
+      $query->condition('field_oeuvre', $oeuvre);
+    }
+    return (bool) $query->range(0, 1)->execute();
   }
 
   /**

@@ -69,6 +69,14 @@ final class ViewHooks {
     if (!$this->gere()) {
       $view->removeHandler($view->current_display, 'field', 'telechargements');
     }
+    // Déjà affiché dans le filtre : inutile de le répéter à chaque ligne.
+    $titre = $input['titre'] ?? 'All';
+    if (is_scalar($titre) && isset($this->titles('All')[$titre])) {
+      $view->removeHandler($view->current_display, 'field', 'title');
+    }
+    if (is_scalar($input['pupitre']) && ctype_digit((string) $input['pupitre'])) {
+      $view->removeHandler($view->current_display, 'field', 'field_pupitres');
+    }
   }
 
   /**
@@ -109,7 +117,7 @@ final class ViewHooks {
   }
 
   /**
-   * Case à cocher devant le titre ; le nom du fichier ouvre le PDF.
+   * Case à cocher dans la première colonne ; le nom du fichier ouvre le PDF.
    */
   #[Hook('preprocess_views_view_field')]
   public function preprocessField(array &$variables): void {
@@ -118,7 +126,7 @@ final class ViewHooks {
       return;
     }
     $field = $variables['field']->field;
-    if (!in_array($variables['view']->id(), self::VIEWS, TRUE) || !in_array($field, ['title', 'name'], TRUE)) {
+    if (!in_array($variables['view']->id(), self::VIEWS, TRUE) || !in_array($field, ['title', 'field_pupitres', 'name'], TRUE)) {
       return;
     }
     $media = $variables['row']->_entity;
@@ -127,12 +135,14 @@ final class ViewHooks {
     }
     if ($field === 'name') {
       $variables['output'] = Link::fromTextAndUrl($file->getFilename(), \Drupal::service('file_url_generator')->generate($file->getFileUri()))->toRenderable();
+    }
+    if ($field !== array_key_first($variables['view']->field)) {
       return;
     }
     $variables['output'] = [
       '#type' => 'inline_template',
-      '#template' => '<input type="checkbox" form="zip" name="ids[]" value="{{ id }}" aria-label="Sélectionner {{ nom }}">{{ titre }}',
-      '#context' => ['id' => $media->id(), 'nom' => $file->getFilename(), 'titre' => $variables['output']],
+      '#template' => '<input type="checkbox" form="zip" name="ids[]" value="{{ id }}" aria-label="Sélectionner {{ nom }}">{{ contenu }}',
+      '#context' => ['id' => $media->id(), 'nom' => $file->getFilename(), 'contenu' => $variables['output']],
     ];
   }
 

@@ -14,7 +14,7 @@ final class MotDePasse {
 
   public const MIN = 8;
 
-  public const REGLES = 'Au moins ' . self::MIN . ' caractères, sans votre prénom, votre nom, votre identifiant ni « ohape », et pas seulement des chiffres. Évitez un mot de passe déjà utilisé ailleurs.';
+  public const REGLES = 'Au moins ' . self::MIN . ' caractères, avec une minuscule, une majuscule et un chiffre, sans votre prénom, votre nom, votre identifiant ni « ohape ». Évitez un mot de passe déjà utilisé ailleurs.';
 
   private const COURANTS = ['motdepasse', 'password', 'azerty', 'qwerty', 'abcdef', '123456', 'ohape'];
 
@@ -28,8 +28,8 @@ final class MotDePasse {
     if (mb_strlen($pass) < self::MIN) {
       return 'Le mot de passe doit contenir au moins ' . self::MIN . ' caractères.';
     }
-    if (ctype_digit($pass)) {
-      return 'Le mot de passe ne doit pas contenir seulement des chiffres.';
+    if (!preg_match('/\p{Ll}/u', $pass) || !preg_match('/\p{Lu}/u', $pass) || !preg_match('/\d/', $pass)) {
+      return 'Le mot de passe doit contenir au moins une minuscule, une majuscule et un chiffre.';
     }
     if (count(array_unique(mb_str_split($pass))) < 4) {
       return 'Le mot de passe répète trop les mêmes caractères.';

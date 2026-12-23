@@ -50,7 +50,7 @@ Deux usages, **deux points d'entrée séparés** :
   (prénom, sinon prénom + 1 lettre du nom, puis 2 lettres, puis le nom entier). Liens de connexion renvoyables aux comptes jamais connectés.
 - **Pupitre par défaut** (`field_pupitre`, facultatif) : rempli par le musicien dans son compte (page ouverte par le premier lien),
   il présélectionne le filtre Pupitre de la liste des partitions.
-- **Mot de passe** (`MotDePasse.php`, imposé par le serveur) : 8 caractères minimum, ni prénom, nom, identifiant ou « ohape »,
+- **Mot de passe** (`MotDePasse.php`, imposé par le serveur) : 8 caractères minimum avec minuscule, majuscule et chiffre, ni prénom, nom, identifiant ou « ohape »,
   ni mot trop courant. Drupal bloque déjà les essais (5 erreurs par compte en 6 h).
 - Données par compte : prénom, nom, pupitre, identifiant, email (reset mot de passe), mot de passe haché.
 - Drupal garde aussi la date de **dernière visite** (`access`) : mentionnée dans la note RGPD.
@@ -103,7 +103,7 @@ Deux usages, **deux points d'entrée séparés** :
 - Une page (page d'accueil de la partothèque) listant les médias Partition.
 - Filtres exposés : **Concert** (via la relation Partition → Œuvre → Concerts ; défaut : prochain concert,
   option « tous ») et **Pupitre** (défaut : tous, inclut Autre et Conducteur).
-- Un seul tableau : titre, pupitre, **nom du fichier tel quel** (aucun libellé interprété) ; tri par titre puis pupitre.
+- Un seul tableau (une colonne déjà choisie dans un filtre n'est pas répétée) : titre, pupitre, **nom du fichier tel quel** (aucun libellé interprété) ; tri par titre puis pupitre.
 - Téléchargement en zip de la sélection ou de toute la liste (200 partitions / 300 Mo max) ; compte +1 pour chaque partition du zip.
 
 ### Saisie archiviste

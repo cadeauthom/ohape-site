@@ -126,6 +126,18 @@ final class ViewHooks {
       return;
     }
     $field = $variables['field']->field;
+    if ($variables['view']->id() === 'partitions' && $field === 'edit_media' && $variables['row']->_entity->access('delete')) {
+      $variables['output'] = [
+        '#type' => 'inline_template',
+        '#template' => '{{ modifier }} <a class="supprimer" href="{{ url }}" aria-label="Supprimer {{ nom }}">Supprimer</a>',
+        '#context' => [
+          'modifier' => $variables['output'],
+          'nom' => $variables['row']->_entity->label(),
+          'url' => Url::fromRoute('ohape_partitions.supprimer', [], ['query' => ['ids' => [$variables['row']->_entity->id()], 'destination' => $this->retour()]])->toString(),
+        ],
+      ];
+      return;
+    }
     if (!in_array($variables['view']->id(), self::VIEWS, TRUE) || !in_array($field, ['title', 'field_pupitres', 'name'], TRUE)) {
       return;
     }
@@ -161,11 +173,13 @@ final class ViewHooks {
     $ids = array_map(static fn($row) => $row->_entity->id(), $view->result);
     $variables['attachment_before'] = [
       '#type' => 'inline_template',
-      '#template' => '{% if compte %}<p class="description"><a href="{{ compte }}">Indiquez votre pupitre</a> dans votre compte pour voir directement vos partitions.</p>{% endif %}{% if ids %}<form id="zip" class="zip" method="post" action="{{ url }}" data-max="{{ max }}"><input type="hidden" name="tout" value="{{ ids }}"><input type="submit" class="button--secondary" value="Télécharger (zip)"><span data-zip-note role="status"></span></form>{% endif %}',
+      '#template' => '{% if compte %}<p class="description"><a href="{{ compte }}">Indiquez votre pupitre</a> dans votre compte pour voir directement vos partitions.</p>{% endif %}{% if ids %}<form id="zip" class="zip" method="post" action="{{ url }}" data-max="{{ max }}"><input type="hidden" name="tout" value="{{ ids }}"><input type="submit" class="button--secondary" value="Télécharger (zip)">{% if supprimer %}<input type="hidden" name="destination" value="{{ retour }}"><input type="submit" class="button--danger" value="Supprimer la sélection" formaction="{{ supprimer }}" formmethod="get" data-supprimer>{% endif %}<span data-zip-note role="status"></span></form>{% endif %}',
       '#context' => [
         'url' => Url::fromRoute('ohape_partitions.zip')->toString(),
         'compte' => $this->pupitre() ? NULL : Url::fromRoute('entity.user.edit_form', ['user' => $this->currentUser->id()])->toString(),
         'max' => ZipController::MAX,
+        'supprimer' => $this->currentUser->hasPermission('delete any partition media') ? Url::fromRoute('ohape_partitions.supprimer')->toString() : NULL,
+        'retour' => $this->retour(),
         'ids' => implode(',', $ids),
       ],
       '#attached' => ['library' => ['ohape_partitions/zip']],
@@ -227,6 +241,13 @@ final class ViewHooks {
   private function pupitre(): ?string {
     $account = $this->entityTypeManager->getStorage('user')->load($this->currentUser->id());
     return $account?->get('field_pupitre')->entity?->id();
+  }
+
+  /**
+   * La liste avec ses filtres, pour y revenir après une suppression.
+   */
+  private function retour(): string {
+    return \Drupal::request()->getRequestUri();
   }
 
   private function gere(): bool {

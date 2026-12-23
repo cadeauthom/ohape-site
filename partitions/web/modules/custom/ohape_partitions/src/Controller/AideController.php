@@ -49,7 +49,7 @@ final class AideController {
 
   <h2>Corriger ou supprimer</h2>
   <ul>
-    <li><strong>Une partition :</strong> lien « Modifier » dans <a href="{{ partitions }}">Partitions</a>. La supprimer efface aussi son PDF, définitivement.</li>
+    <li><strong>Une partition :</strong> liens « Modifier » et « Supprimer » dans <a href="{{ partitions }}">Partitions</a>. Pour en supprimer plusieurs, cochez-les puis « Supprimer la sélection ». Le PDF est effacé aussi, définitivement. Une œuvre qui perd sa dernière partition est supprimée, donc retirée des programmes.</li>
     <li><strong>Une œuvre :</strong> dans <a href="{{ oeuvres }}">Œuvres</a>, la supprimer efface aussi toutes ses partitions et leurs PDF, définitivement.</li>
     <li><strong>Un concert :</strong> dans <a href="{{ concerts }}">Concerts</a>. Au moment de le supprimer, vous choisissez de garder son programme ou de supprimer aussi les œuvres et leurs PDF. Une œuvre jouée à un autre concert est toujours gardée.</li>
   </ul>

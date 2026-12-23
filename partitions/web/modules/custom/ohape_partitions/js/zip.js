@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!form) return;
   const max = Number(form.dataset.max);
   const button = form.querySelector('[type="submit"]');
+  const remove = form.querySelector('[data-supprimer]');
   const note = form.querySelector('[data-zip-note]');
   const boxes = [...document.querySelectorAll('input[name="ids[]"][form="zip"]')];
   // « Tout cocher », dans le titre de la première colonne.
@@ -23,6 +24,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const n = chosen || boxes.length;
     button.value = chosen ? `Télécharger la sélection (${chosen})` : `Tout télécharger (${boxes.length})`;
     button.disabled = n > max;
+    if (remove) {
+      remove.disabled = !chosen || chosen > max;
+      remove.value = chosen ? `Supprimer la sélection (${chosen})` : 'Supprimer la sélection';
+    }
     note.textContent = n > max ? `${max} partitions au maximum : choisissez un concert ou un pupitre.` : '';
     all.checked = chosen === boxes.length;
     all.indeterminate = chosen > 0 && chosen < boxes.length;

@@ -97,6 +97,20 @@ final class Concerts {
   }
 
   /**
+   * Titres des œuvres qui n'auraient plus rien sans ces partitions.
+   */
+  public function videsSans(array $partitions): array {
+    $titres = [];
+    foreach ($this->entityTypeManager->getStorage('media')->loadMultiple($partitions) as $media) {
+      $oeuvre = $media->get('field_oeuvre')->entity;
+      if ($oeuvre && !isset($titres[$oeuvre->id()]) && !array_diff($this->partitions($oeuvre->id()), $partitions)) {
+        $titres[$oeuvre->id()] = (string) $oeuvre->label();
+      }
+    }
+    return array_values($titres);
+  }
+
+  /**
    * Ajoute l'œuvre au programme du concert, ou l'en retire.
    */
   public function programmer(NodeInterface $oeuvre, int|string $concert, bool $present): void {

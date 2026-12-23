@@ -113,7 +113,8 @@ Deux usages, **deux points d'entrée séparés** :
 - **À valider** (`/gestion/valider`) : tableau prérempli (titre, pupitre ; pas de concert à cette étape), modifiable et validable par ligne ou
   par lot. Valider publie et crée l'œuvre si besoin ; elle devient visible une fois au programme d'un concert activé.
   Le lien nom de fichier → œuvre est gardé dans l'œuvre (`field_noms_fichiers`) et réutilisé aux envois suivants.
-- **Suppressions** : supprimer une partition supprime son PDF ; supprimer une œuvre supprime ses partitions (la confirmation
+- **Suppressions** : supprimer une partition (lien par ligne ou sélection, dans la liste) supprime son PDF ;
+  une œuvre qui perd sa dernière partition est supprimée ; supprimer une œuvre supprime ses partitions (la confirmation
   annonce le nombre de PDF) ; supprimer un compte ne supprime jamais de partitions ; supprimer un concert propose de supprimer
   son programme et les PDF (sauf les œuvres jouées à un autre concert).
 - **Module custom léger** (`ohape_partitions`) : au `presave` d'un média Partition, si Pupitres est vide,

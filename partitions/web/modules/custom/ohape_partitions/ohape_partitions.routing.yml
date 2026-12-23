@@ -27,6 +27,13 @@ ohape_partitions.zip:
   methods: [POST]
   requirements:
     _permission: 'view media'
+ohape_partitions.supprimer:
+  path: '/gestion/partitions/supprimer'
+  defaults:
+    _form: '\Drupal\ohape_partitions\Form\SupprimerForm'
+    _title: 'Supprimer des partitions'
+  requirements:
+    _permission: 'delete any partition media'
 ohape_partitions.import_comptes:
   path: '/gestion/musiciens/importer'
   defaults:

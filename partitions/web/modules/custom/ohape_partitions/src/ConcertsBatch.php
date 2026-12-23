@@ -47,7 +47,8 @@ final class ConcertsBatch {
       $context['finished'] = 1 - (count($ids) - count($lot)) / ($context['sandbox']['total'] + 1);
       return;
     }
-    $oeuvre->delete();
+    // Déjà partie avec sa dernière partition, si elle en avait.
+    $entities->getStorage('node')->load($id)?->delete();
     $context['results']['oeuvres'] = ($context['results']['oeuvres'] ?? 0) + 1;
   }
 

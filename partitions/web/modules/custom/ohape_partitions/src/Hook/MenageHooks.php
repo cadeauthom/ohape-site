@@ -7,6 +7,7 @@ namespace Drupal\ohape_partitions\Hook;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Url;
 use Drupal\file\FileUsage\FileUsageInterface;
 use Drupal\media\MediaInterface;
@@ -20,12 +21,18 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  */
 final class MenageHooks {
 
+  /**
+   * Œuvres en cours de suppression : id => TRUE.
+   */
+  private array $enCours = [];
+
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly Concerts $concerts,
     #[Autowire(service: 'file.usage')]
     private readonly FileUsageInterface $fileUsage,
     private readonly Telechargements $telechargements,
+    private readonly MessengerInterface $messenger,
   ) {}
 
   /**
@@ -41,6 +48,49 @@ final class MenageHooks {
     if ($file && !$this->fileUsage->listUsage($file)) {
       $file->delete();
     }
+    $this->supprimerSiVide($media->get('field_oeuvre')->target_id);
+  }
+
+  /**
+   * Une partition change d'œuvre : l'ancienne peut se retrouver vide.
+   */
+  #[Hook('media_update')]
+  public function mediaUpdate(MediaInterface $media): void {
+    $avant = $media->bundle() === 'partition' ? $media->getOriginal()?->get('field_oeuvre')->target_id : NULL;
+    if ($avant && $avant != $media->get('field_oeuvre')->target_id && $titre = $this->supprimerSiVide($avant)) {
+      $this->messenger->addStatus("L’œuvre « $titre » n’a plus de partition : elle a été supprimée.");
+    }
+  }
+
+  /**
+   * Une œuvre qui perd sa dernière partition disparaît. Renvoie son titre.
+   */
+  private function supprimerSiVide(int|string|null $id): ?string {
+    if (!$id || isset($this->enCours[$id]) || $this->concerts->partitions($id)) {
+      return NULL;
+    }
+    $oeuvre = $this->entityTypeManager->getStorage('node')->load($id);
+    $oeuvre?->delete();
+    return $oeuvre ? (string) $oeuvre->label() : NULL;
+  }
+
+  /**
+   * Suppression depuis la page « Modifier » : même annonce que dans la liste.
+   */
+  #[Hook('form_media_partition_delete_form_alter')]
+  public function partitionDeleteForm(array &$form, FormStateInterface $form_state): void {
+    $media = $form_state->getFormObject()->getEntity();
+    $form['#title'] = 'Supprimer la partition « ' . $media->label() . ' » ?';
+    $form['description'] = [
+      '#type' => 'inline_template',
+      '#template' => '<p>Le fichier PDF sera effacé. Cette action est définitive.</p>{% if titres %}<p><strong>Cette œuvre n’aura plus de partition et sera supprimée aussi :</strong> {{ titres|join(", ") }}.</p>{% endif %}',
+      '#context' => ['titres' => $this->concerts->videsSans([$media->id()])],
+    ];
+    $form['actions']['submit']['#submit'][] = [self::class, 'goToListe'];
+  }
+
+  public static function goToListe(array $form, FormStateInterface $form_state): void {
+    $form_state->setRedirect('view.partitions.page');
   }
 
   /**
@@ -49,6 +99,7 @@ final class MenageHooks {
   #[Hook('node_predelete')]
   public function oeuvrePredelete(NodeInterface $node): void {
     if ($node->bundle() === 'oeuvre') {
+      $this->enCours[$node->id()] = TRUE;
       $storage = $this->entityTypeManager->getStorage('media');
       $storage->delete($storage->loadMultiple($this->concerts->partitions($node->id())));
     }

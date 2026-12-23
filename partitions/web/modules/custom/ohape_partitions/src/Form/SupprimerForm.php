@@ -10,7 +10,6 @@ use Drupal\Core\Form\ConfirmFormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
 use Drupal\ohape_partitions\Concerts;
-use Drupal\ohape_partitions\Controller\ZipController;
 
 /**
  * Confirme la suppression des partitions choisies dans la liste (?ids[]=…).
@@ -18,6 +17,7 @@ use Drupal\ohape_partitions\Controller\ZipController;
 final class SupprimerForm extends ConfirmFormBase {
 
   use AutowireTrait;
+  use SelectionTrait;
 
   public function __construct(
     protected EntityTypeManagerInterface $entityTypeManager,
@@ -29,7 +29,7 @@ final class SupprimerForm extends ConfirmFormBase {
   }
 
   public function getQuestion(): string {
-    $n = count($this->partitions());
+    $n = count($this->selection('delete'));
     return $n > 1 ? "Supprimer ces $n partitions ?" : 'Supprimer cette partition ?';
   }
 
@@ -50,9 +50,9 @@ final class SupprimerForm extends ConfirmFormBase {
   }
 
   public function buildForm(array $form, FormStateInterface $form_state): array {
-    $partitions = $this->partitions();
+    $partitions = $this->selection('delete');
     if (!$partitions) {
-      return ['vide' => ['#markup' => '<p>Aucune partition à supprimer : cochez-en dans la liste (' . ZipController::MAX . ' au maximum).</p>']];
+      return $this->selectionVide();
     }
     $form = parent::buildForm($form, $form_state);
     $form['liste'] = [
@@ -71,28 +71,13 @@ final class SupprimerForm extends ConfirmFormBase {
   }
 
   public function submitForm(array &$form, FormStateInterface $form_state): void {
-    $partitions = $this->partitions();
+    $partitions = $this->selection('delete');
     $titres = $this->concerts->videsSans(array_keys($partitions));
     $this->entityTypeManager->getStorage('media')->delete($partitions);
     $n = count($partitions);
     $this->messenger()->addStatus(($n > 1 ? "$n partitions supprimées." : "$n partition supprimée.")
       . ($titres ? (count($titres) > 1 ? ' Œuvres supprimées : ' : ' Œuvre supprimée : ') . implode(', ', $titres) . '.' : ''));
     $form_state->setRedirectUrl($this->getCancelUrl());
-  }
-
-  /**
-   * @return \Drupal\media\MediaInterface[]
-   */
-  private function partitions(): array {
-    $ids = $this->getRequest()->query->all()['ids'] ?? [];
-    $ids = is_array($ids) ? array_unique(array_filter($ids, static fn($id) => is_string($id) && ctype_digit($id))) : [];
-    if (!$ids || count($ids) > ZipController::MAX) {
-      return [];
-    }
-    return array_filter(
-      $this->entityTypeManager->getStorage('media')->loadMultiple($ids),
-      static fn($media) => $media->bundle() === 'partition' && $media->access('delete'),
-    );
   }
 
 }

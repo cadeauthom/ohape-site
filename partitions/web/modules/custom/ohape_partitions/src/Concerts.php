@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Drupal\ohape_partitions;
 
 use Drupal\Component\Datetime\TimeInterface;
+use Drupal\Component\Render\MarkupInterface;
+use Drupal\Component\Utility\Html;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Render\Markup;
+use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
 use Drupal\taxonomy\TermInterface;
 
@@ -73,6 +77,14 @@ final class Concerts {
       }
     }
     return FALSE;
+  }
+
+  /**
+   * Ces œuvres ne sont au programme d'aucun concert activé.
+   */
+  public static function avertissement(array $titres): MarkupInterface {
+    return Markup::create('Pas encore visible par les musiciens : ' . Html::escape(implode(', ', $titres))
+      . '. Pour cela, <a href="' . Url::fromRoute('view.concerts.page')->toString() . '">ajoutez-le au programme d’un concert activé</a>.');
   }
 
   /**

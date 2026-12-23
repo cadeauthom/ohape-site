@@ -173,11 +173,12 @@ final class ViewHooks {
     $ids = array_map(static fn($row) => $row->_entity->id(), $view->result);
     $variables['attachment_before'] = [
       '#type' => 'inline_template',
-      '#template' => '{% if compte %}<p class="description"><a href="{{ compte }}">Indiquez votre pupitre</a> dans votre compte pour voir directement vos partitions.</p>{% endif %}{% if ids %}<form id="zip" class="zip" method="post" action="{{ url }}" data-max="{{ max }}"><input type="hidden" name="tout" value="{{ ids }}"><input type="submit" class="button--secondary" value="Télécharger (zip)">{% if supprimer %}<input type="hidden" name="destination" value="{{ retour }}"><input type="submit" class="button--danger" value="Supprimer la sélection" formaction="{{ supprimer }}" formmethod="get" data-supprimer>{% endif %}<span data-zip-note role="status"></span></form>{% endif %}',
+      '#template' => '{% if compte %}<p class="description"><a href="{{ compte }}">Indiquez votre pupitre</a> dans votre compte pour voir directement vos partitions.</p>{% endif %}{% if ids %}<form id="zip" class="zip" method="post" action="{{ url }}" data-max="{{ max }}"><input type="hidden" name="tout" value="{{ ids }}"><input type="submit" class="button--secondary" value="Télécharger (zip)">{% if modifier or supprimer %}<input type="hidden" name="destination" value="{{ retour }}">{% endif %}{% if modifier %}<input type="submit" class="button--secondary" value="Modifier la sélection" formaction="{{ modifier }}" formmethod="get" data-selection>{% endif %}{% if supprimer %}<input type="submit" class="button--danger" value="Supprimer la sélection" formaction="{{ supprimer }}" formmethod="get" data-selection>{% endif %}<span data-zip-note role="status"></span></form>{% endif %}',
       '#context' => [
         'url' => Url::fromRoute('ohape_partitions.zip')->toString(),
         'compte' => $this->pupitre() ? NULL : Url::fromRoute('entity.user.edit_form', ['user' => $this->currentUser->id()])->toString(),
         'max' => ZipController::MAX,
+        'modifier' => $this->gere() ? Url::fromRoute('ohape_partitions.modifier')->toString() : NULL,
         'supprimer' => $this->currentUser->hasPermission('delete any partition media') ? Url::fromRoute('ohape_partitions.supprimer')->toString() : NULL,
         'retour' => $this->retour(),
         'ids' => implode(',', $ids),

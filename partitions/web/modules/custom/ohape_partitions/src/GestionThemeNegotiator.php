@@ -15,6 +15,8 @@ final class GestionThemeNegotiator implements ThemeNegotiatorInterface {
   private const ROUTES = [
     'ohape_partitions.envoi',
     'ohape_partitions.valider',
+    // Même page que « edit_form » : une partition n'a pas de page à elle.
+    'entity.media.canonical',
     'entity.media.edit_form',
     'entity.media.delete_form',
     'user.admin_create',

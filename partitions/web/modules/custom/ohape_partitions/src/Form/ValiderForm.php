@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Drupal\ohape_partitions\Form;
 
-use Drupal\Component\Utility\Html;
 use Drupal\Core\DependencyInjection\AutowireTrait;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Render\Markup;
 use Drupal\Core\Url;
 use Drupal\media\MediaInterface;
 use Drupal\node\NodeInterface;
@@ -223,8 +221,7 @@ final class ValiderForm extends FormBase {
       default => 'Modifications enregistrées.' . $rest,
     });
     if ($hidden) {
-      $this->messenger()->addWarning(Markup::create('Pas encore visible par les musiciens : ' . Html::escape(implode(', ', $hidden))
-        . '. Pour cela, <a href="' . Url::fromRoute('view.concerts.page')->toString() . '">ajoutez-le au programme d’un concert activé</a>.'));
+      $this->messenger()->addWarning(Concerts::avertissement($hidden));
     }
   }
 
@@ -247,14 +244,8 @@ final class ValiderForm extends FormBase {
    * Crée ou retrouve l'œuvre et publie.
    */
   private function publish(MediaInterface $media): NodeInterface {
-    $title = (string) $media->get('field_titre_propose')->value;
-    $oeuvre = $media->get('field_oeuvre')->entity ?? $this->titres->find($title)
-      ?? $this->entityTypeManager->getStorage('node')->create(['type' => 'oeuvre', 'title' => $title, 'uid' => $this->currentUser()->id()]);
-    if ($file = $media->get('field_media_document')->entity) {
-      $this->titres->remember($oeuvre, [PupitreGuesser::parse($file->getFilename())['titre']]);
-    }
-    $oeuvre->save();
-    $media->set('field_oeuvre', $oeuvre)->set('field_titre_propose', NULL)->setPublished();
+    $oeuvre = $this->titres->rattacher($media, $media->get('field_oeuvre')->entity, (string) $media->get('field_titre_propose')->value);
+    $media->setPublished();
     return $oeuvre;
   }
 

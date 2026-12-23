@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Drupal\ohape_partitions;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\media\MediaInterface;
 use Drupal\node\NodeInterface;
 
 /**
@@ -16,6 +18,7 @@ final class Titres {
 
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
+    private readonly AccountInterface $currentUser,
   ) {}
 
   /**
@@ -25,6 +28,14 @@ final class Titres {
     $storage = $this->entityTypeManager->getStorage('node');
     $ids = $storage->getQuery()->accessCheck(TRUE)->condition('type', 'oeuvre')->sort('title')->execute();
     return $storage->loadMultiple($ids);
+  }
+
+  /**
+   * Choix d'une œuvre dans une liste : existante, ou « nouveau ».
+   */
+  public function options(): array {
+    $options = array_map(static fn($oeuvre) => (string) $oeuvre->label(), $this->oeuvres());
+    return array_filter(['Œuvres existantes' => $options]) + ['nouveau' => '+ Nouveau titre…'];
   }
 
   /**
@@ -47,6 +58,23 @@ final class Titres {
       }
     }
     return $alias;
+  }
+
+  /**
+   * Range la partition dans l'œuvre choisie, sinon dans celle de ce titre, créée au besoin.
+   */
+  public function rattacher(MediaInterface $media, ?NodeInterface $oeuvre, string $title): NodeInterface {
+    $oeuvre ??= $this->find($title)
+      ?? $this->entityTypeManager->getStorage('node')->create(['type' => 'oeuvre', 'title' => trim($title), 'uid' => $this->currentUser->id()]);
+    $noms = $oeuvre->get('field_noms_fichiers')->getValue();
+    if ($file = $media->get('field_media_document')->entity) {
+      $this->remember($oeuvre, [PupitreGuesser::parse($file->getFilename())['titre']]);
+    }
+    if ($oeuvre->isNew() || $oeuvre->get('field_noms_fichiers')->getValue() !== $noms) {
+      $oeuvre->save();
+    }
+    $media->set('field_oeuvre', $oeuvre)->set('field_titre_propose', NULL);
+    return $oeuvre;
   }
 
   /**

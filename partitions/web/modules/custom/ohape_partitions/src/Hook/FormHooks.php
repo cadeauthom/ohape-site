@@ -9,7 +9,10 @@ use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Password\PasswordGeneratorInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\ohape_partitions\Comptes;
+use Drupal\ohape_partitions\Concerts;
 use Drupal\ohape_partitions\MotDePasse;
+use Drupal\ohape_partitions\PupitreGuesser;
+use Drupal\ohape_partitions\Titres;
 use Drupal\user\NotificationHandler;
 
 /**
@@ -29,6 +32,7 @@ final class FormHooks {
   public function __construct(
     private readonly AccountInterface $currentUser,
     private readonly PasswordGeneratorInterface $passwordGenerator,
+    private readonly Titres $titres,
   ) {}
 
   /**
@@ -56,11 +60,53 @@ final class FormHooks {
    * Partition seule : fichier, œuvre, pupitres.
    */
   #[Hook('form_media_partition_edit_form_alter')]
-  public function partitionForm(array &$form): void {
+  public function partitionForm(array &$form, FormStateInterface $form_state): void {
     $this->hide($form, ['advanced', 'revision', 'revision_information', 'revision_log_message', 'status']);
     // Le nom est celui du fichier.
     $this->hide($form, ['name']);
+
+    // Mêmes règles que « À valider » : une œuvre existante, ou un nouveau titre.
+    $this->hide($form, ['field_oeuvre']);
+    $media = $form_state->getFormObject()->getEntity();
+    $form['oeuvre'] = [
+      '#type' => 'select',
+      '#title' => 'Titre',
+      '#options' => $this->titres->options(),
+      '#default_value' => $media->get('field_oeuvre')->entity?->id() ?? 'nouveau',
+      '#description' => 'Change l’œuvre de cette partition seulement. Pour renommer l’œuvre, passez par la page Œuvres.',
+      '#weight' => 2,
+    ];
+    $form['nouveau_titre'] = [
+      '#type' => 'textfield',
+      '#title' => 'Nouveau titre',
+      '#maxlength' => 255,
+      '#default_value' => $media->get('field_titre_propose')->value,
+      '#states' => ['visible' => [':input[name="oeuvre"]' => ['value' => 'nouveau']]],
+      '#weight' => 2.1,
+    ];
+    $form['#validate'][] = [self::class, 'checkTitre'];
+    // Entre la lecture du formulaire et l'enregistrement.
+    array_splice($form['actions']['submit']['#submit'], 1, 0, [[self::class, 'rattacher']]);
     $form['actions']['submit']['#submit'][] = [self::class, 'goToPartitions'];
+  }
+
+  public static function checkTitre(array $form, FormStateInterface $form_state): void {
+    if ($form_state->getValue('oeuvre') === 'nouveau' && PupitreGuesser::key((string) $form_state->getValue('nouveau_titre')) === '') {
+      $form_state->setErrorByName('nouveau_titre', 'Écrivez le nouveau titre.');
+    }
+  }
+
+  public static function rattacher(array $form, FormStateInterface $form_state): void {
+    $media = $form_state->getFormObject()->getEntity();
+    $choix = $form_state->getValue('oeuvre');
+    if ($choix == $media->get('field_oeuvre')->target_id) {
+      return;
+    }
+    $oeuvre = $choix === 'nouveau' ? NULL : \Drupal::entityTypeManager()->getStorage('node')->load($choix);
+    $oeuvre = \Drupal::service(Titres::class)->rattacher($media, $oeuvre, (string) $form_state->getValue('nouveau_titre'));
+    if (!Concerts::visible($oeuvre)) {
+      \Drupal::messenger()->addWarning(Concerts::avertissement([$oeuvre->label()]));
+    }
   }
 
   public static function goToPartitions(array $form, FormStateInterface $form_state): void {

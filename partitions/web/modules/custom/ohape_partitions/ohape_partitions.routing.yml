@@ -27,6 +27,13 @@ ohape_partitions.zip:
   methods: [POST]
   requirements:
     _permission: 'view media'
+ohape_partitions.modifier:
+  path: '/gestion/partitions/modifier'
+  defaults:
+    _form: '\Drupal\ohape_partitions\Form\ModifierForm'
+    _title: 'Modifier des partitions'
+  requirements:
+    _permission: 'edit any partition media'
 ohape_partitions.supprimer:
   path: '/gestion/partitions/supprimer'
   defaults:

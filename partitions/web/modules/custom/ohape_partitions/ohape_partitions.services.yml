@@ -2,7 +2,7 @@ services:
   Drupal\ohape_partitions\UploadedNames:
     tags:
       - { name: event_subscriber }
-  Drupal\ohape_partitions\PageCompte:
+  Drupal\ohape_partitions\Redirections:
     autowire: true
     tags:
       - { name: event_subscriber }

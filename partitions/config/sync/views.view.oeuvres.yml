@@ -35,7 +35,7 @@ display:
           label: Titre
           type: string
           settings:
-            link_to_entity: false
+            link_to_entity: true
         field_concerts:
           id: field_concerts
           table: node__field_concerts

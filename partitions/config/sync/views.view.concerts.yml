@@ -37,7 +37,7 @@ display:
           label: Nom
           type: string
           settings:
-            link_to_entity: false
+            link_to_entity: true
         field_date:
           id: field_date
           table: taxonomy_term__field_date

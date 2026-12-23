@@ -31,11 +31,11 @@ final class FormHooks {
   ) {}
 
   /**
-   * Œuvre : titre, auteurs et concerts.
+   * Œuvre : titre et concerts.
    */
   #[Hook('form_node_oeuvre_form_alter')]
   public function oeuvreForm(array &$form): void {
-    $this->hide($form, ['advanced', 'meta', 'author', 'options', 'revision', 'revision_information', 'revision_log', 'status']);
+    $this->hide($form, ['menu', 'advanced', 'meta', 'author', 'options', 'revision', 'revision_information', 'revision_log', 'status']);
     $this->hide($form, ['field_noms_fichiers']);
     $form['actions']['submit']['#value'] = 'Enregistrer';
     $form['actions']['submit']['#submit'][] = [self::class, 'goToOeuvres'];
@@ -43,7 +43,7 @@ final class FormHooks {
 
   #[Hook('form_node_oeuvre_edit_form_alter')]
   public function oeuvreEditForm(array &$form): void {
-    $this->hide($form, ['advanced', 'meta', 'author', 'options', 'revision', 'revision_information', 'revision_log', 'status']);
+    $this->hide($form, ['menu', 'advanced', 'meta', 'author', 'options', 'revision', 'revision_information', 'revision_log', 'status']);
     $form['actions']['submit']['#submit'][] = [self::class, 'goToOeuvres'];
   }
 
@@ -62,7 +62,7 @@ final class FormHooks {
   }
 
   public static function goToPartitions(array $form, FormStateInterface $form_state): void {
-    $form_state->setRedirect('view.partitions.page', [], ['query' => ['concert' => 'All', 'titre' => $form_state->getFormObject()->getEntity()->get('field_oeuvre')->target_id ?? 'All']]);
+    $form_state->setRedirect('view.partitions.page', [], ['query' => ['concert' => 'All', 'pupitre' => 'All', 'titre' => $form_state->getFormObject()->getEntity()->get('field_oeuvre')->target_id ?? 'All']]);
   }
 
   /**
@@ -138,6 +138,9 @@ final class FormHooks {
       $tasks['entity.taxonomy_term.canonical'],
       $tasks['entity.taxonomy_term.delete_form'],
       $tasks['entity.taxonomy_term.version_history'],
+      $tasks['entity.node.canonical'],
+      $tasks['entity.node.delete_form'],
+      $tasks['entity.node.version_history'],
     );
   }
 

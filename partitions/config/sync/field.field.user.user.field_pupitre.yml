@@ -1,0 +1,28 @@
+uuid: 0ec9e20d-63f3-4e91-a410-8b10b70ae770
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.storage.user.field_pupitre
+    - taxonomy.vocabulary.pupitre
+  module:
+    - user
+id: user.user.field_pupitre
+field_name: field_pupitre
+entity_type: user
+bundle: user
+label: Pupitre
+description: 'La liste des partitions s’ouvre directement sur ce pupitre. Vous pourrez toujours voir les autres.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      pupitre: pupitre
+    sort:
+      field: weight
+      direction: asc
+field_type: entity_reference

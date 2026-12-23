@@ -30,7 +30,7 @@ final class AideController {
     <thead><tr><th>Nom du fichier</th><th>Titre lu</th><th>Partition</th></tr></thead>
     <tbody>
       <tr><td>Marche slave - Clarinette 1.pdf</td><td>Marche slave</td><td>Clarinette 1</td></tr>
-      <tr><td>Marche slave - Tuba + Euphonium.pdf</td><td>Marche slave</td><td>Tuba + Euphonium, dans deux pupitres</td></tr>
+      <tr><td>Marche slave - Flûte + Hautbois.pdf</td><td>Marche slave</td><td>Flûte + Hautbois, dans deux pupitres</td></tr>
       <tr><td>Marche slave - Bariton BC clé Fa.pdf</td><td>Marche slave</td><td>Bariton BC clé Fa</td></tr>
       <tr><td>Marche slave - Conducteur.pdf</td><td>Marche slave</td><td>Conducteur</td></tr>
     </tbody>
@@ -50,7 +50,7 @@ final class AideController {
   <h2>Corriger ou supprimer</h2>
   <ul>
     <li><strong>Une partition :</strong> lien « Modifier » dans <a href="{{ partitions }}">Partitions</a>. La supprimer efface aussi son PDF, définitivement.</li>
-    <li><strong>Une œuvre :</strong> dans <a href="{{ oeuvres }}">Œuvres</a>, elle ne peut être supprimée que si elle n’a plus de partitions.</li>
+    <li><strong>Une œuvre :</strong> dans <a href="{{ oeuvres }}">Œuvres</a>, la supprimer efface aussi toutes ses partitions et leurs PDF, définitivement.</li>
     <li><strong>Un concert :</strong> dans <a href="{{ concerts }}">Concerts</a>. Au moment de le supprimer, vous choisissez de garder son programme ou de supprimer aussi les œuvres et leurs PDF. Une œuvre jouée à un autre concert est toujours gardée.</li>
   </ul>
 

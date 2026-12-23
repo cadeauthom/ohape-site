@@ -3,10 +3,7 @@ langcode: fr
 status: true
 dependencies:
   config:
-    - field.field.node.oeuvre.field_arrangeur
-    - field.field.node.oeuvre.field_compositeur
     - field.field.node.oeuvre.field_concerts
-    - field.field.node.oeuvre.field_editeur
     - field.field.node.oeuvre.field_noms_fichiers
     - node.type.oeuvre
   module:
@@ -16,24 +13,6 @@ targetEntityType: node
 bundle: oeuvre
 mode: default
 content:
-  field_arrangeur:
-    type: string
-    label: inline
-    settings:
-      link_to_entity: false
-      link_rel: canonical
-    third_party_settings: {  }
-    weight: 1
-    region: content
-  field_compositeur:
-    type: string
-    label: inline
-    settings:
-      link_to_entity: false
-      link_rel: canonical
-    third_party_settings: {  }
-    weight: 0
-    region: content
   field_concerts:
     type: entity_reference_label
     label: inline
@@ -41,15 +20,6 @@ content:
       link: true
     third_party_settings: {  }
     weight: 3
-    region: content
-  field_editeur:
-    type: string
-    label: inline
-    settings:
-      link_to_entity: false
-      link_rel: canonical
-    third_party_settings: {  }
-    weight: 2
     region: content
 hidden:
   field_noms_fichiers: true

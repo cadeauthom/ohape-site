@@ -15,11 +15,11 @@ final class PupitreGuesser {
    * Motifs par pupitre, du plus précis au plus général.
    *
    * Le texte reconnu est retiré avant de tester les motifs suivants :
-   * « clarinette basse » ne donne donc pas aussi « Basses ».
+   * « clarinette basse » ne donne donc pas aussi « Basses/Euphoniums ».
    */
   private const ALIASES = [
     ['Conducteur', 'conducteur|cond|full score|score|direction'],
-    ['Euphoniums/Saxhorns', 'sax ?horns?(?: (?:basses?|bar[iy]tons?|altos?))?|euph(?:onium)?s?'],
+    ['Basses/Euphoniums', 'sax ?horns?(?: (?:basses?|bar[iy]tons?|altos?))?|euph(?:onium)?s?'],
     ['Clarinettes', 'cl(?:ar(?:inettes?)?)?s? (?:contre ?(?:basses?|altos?)|b(?:asses?)?|altos?)|(?:contra ?)?(?:bass|alto) cl(?:arinets?)?|cors? de basset|clarinettes?|clarinets?|clars?|cl'],
     ['Saxophones', 'sax(?:o(?:phone)?)?s? (?:sopran(?:ino|o)s?|altos?|tenors?|bar(?:y(?:tons?)?|itones?|itons?)?|basses?)|(?:soprano|alto|tenor|baritone|bass)s? sax(?:o(?:phone)?)?s?|sax(?:o(?:phone)?)?s?'],
     ['Hautbois', 'hautbois|htb|oboes?|cors? anglais|english horns?'],
@@ -29,8 +29,8 @@ final class PupitreGuesser {
     ['Trombones', '(?:trombones?|tbn?s?)(?: (?:basses?|altos?|tenors?))?|bass trombones?'],
     ['Flûtes', '(?:flutes?|fl)(?: (?:altos?|basses?))?|piccolos?|picc'],
     ['Percussions', 'perc(?:ussions?)?|batterie|drums?(?: ?set)?|bass drum|timbales|timpani|xylo(?:phone)?|glock(?:enspiel)?|vibraphone|marimba|mallets?|caisse claire|grosse caisse|cymbales?'],
-    ['Basses', 'tubas?|(?:contre ?)?basses?(?: (?:a cordes?|cordes?|electriques?))?|cb|(?:(?:string|double|electric) )?bass|sousaphones?'],
-    ['Euphoniums/Saxhorns', 'bar[iy]tons?|baritones?'],
+    ['Basses/Euphoniums', 'tubas?|(?:contre ?)?basses?(?: (?:a cordes?|cordes?|electriques?))?|cb|(?:(?:string|double|electric) )?bass|sousaphones?'],
+    ['Basses/Euphoniums', 'bar[iy]tons?|baritones?'],
     ['Piano', 'pianos?|pno'],
     [self::AUTRE, 'harpes?|harps?|celesta|violoncelles?|cellos?|guitares?|chours?|choirs?|voix|orgues?'],
   ];

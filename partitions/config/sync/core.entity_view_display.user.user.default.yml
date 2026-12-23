@@ -5,6 +5,7 @@ dependencies:
   config:
     - field.field.user.user.field_nom
     - field.field.user.user.field_prenom
+    - field.field.user.user.field_pupitre
   module:
     - user
 id: user.user.default
@@ -32,5 +33,6 @@ content:
     region: content
 hidden:
   created: true
+  field_pupitre: true
   langcode: true
   member_for: true

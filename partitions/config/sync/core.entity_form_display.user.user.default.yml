@@ -5,6 +5,7 @@ dependencies:
   config:
     - field.field.user.user.field_nom
     - field.field.user.user.field_prenom
+    - field.field.user.user.field_pupitre
   module:
     - user
 id: user.user.default
@@ -26,6 +27,12 @@ content:
   field_prenom:
     type: string_textfield
     weight: -20
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_pupitre:
+    type: options_select
+    weight: -18
     region: content
     settings: {  }
     third_party_settings: {  }

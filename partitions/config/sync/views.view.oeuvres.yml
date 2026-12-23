@@ -3,7 +3,6 @@ langcode: fr
 status: true
 dependencies:
   config:
-    - field.storage.node.field_compositeur
     - field.storage.node.field_concerts
     - node.type.oeuvre
   module:
@@ -37,14 +36,6 @@ display:
           type: string
           settings:
             link_to_entity: false
-        field_compositeur:
-          id: field_compositeur
-          table: node__field_compositeur
-          field: field_compositeur
-          relationship: none
-          plugin_id: field
-          label: Compositeur
-          type: string
         field_concerts:
           id: field_concerts
           table: node__field_concerts
@@ -119,7 +110,6 @@ display:
         - 'user.node_grants:view'
         - user.permissions
       tags:
-        - 'config:field.storage.node.field_compositeur'
         - 'config:field.storage.node.field_concerts'
   page:
     id: page
@@ -137,5 +127,4 @@ display:
         - 'user.node_grants:view'
         - user.permissions
       tags:
-        - 'config:field.storage.node.field_compositeur'
         - 'config:field.storage.node.field_concerts'

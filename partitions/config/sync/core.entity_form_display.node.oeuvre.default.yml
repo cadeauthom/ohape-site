@@ -3,10 +3,7 @@ langcode: fr
 status: true
 dependencies:
   config:
-    - field.field.node.oeuvre.field_arrangeur
-    - field.field.node.oeuvre.field_compositeur
     - field.field.node.oeuvre.field_concerts
-    - field.field.node.oeuvre.field_editeur
     - field.field.node.oeuvre.field_noms_fichiers
     - node.type.oeuvre
 id: node.oeuvre.default
@@ -14,35 +11,11 @@ targetEntityType: node
 bundle: oeuvre
 mode: default
 content:
-  field_arrangeur:
-    type: string_textfield
-    weight: 2
-    region: content
-    settings:
-      size: 60
-      placeholder: ''
-    third_party_settings: {  }
-  field_compositeur:
-    type: string_textfield
-    weight: 1
-    region: content
-    settings:
-      size: 60
-      placeholder: ''
-    third_party_settings: {  }
   field_concerts:
     type: options_buttons
     weight: 4
     region: content
     settings: {  }
-    third_party_settings: {  }
-  field_editeur:
-    type: string_textfield
-    weight: 3
-    region: content
-    settings:
-      size: 60
-      placeholder: ''
     third_party_settings: {  }
   field_noms_fichiers:
     type: string_textfield

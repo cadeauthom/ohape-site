@@ -5,6 +5,7 @@ dependencies:
   config:
     - field.storage.user.field_nom
     - field.storage.user.field_prenom
+    - field.storage.user.field_pupitre
   module:
     - user
 id: musiciens
@@ -55,6 +56,16 @@ display:
           type: string
           settings:
             link_to_entity: false
+        field_pupitre:
+          id: field_pupitre
+          table: user__field_pupitre
+          field: field_pupitre
+          relationship: none
+          plugin_id: field
+          label: Pupitre
+          type: entity_reference_label
+          settings:
+            link: false
         mail:
           id: mail
           table: users_field_data
@@ -183,6 +194,7 @@ display:
       tags:
         - 'config:field.storage.user.field_nom'
         - 'config:field.storage.user.field_prenom'
+        - 'config:field.storage.user.field_pupitre'
   page:
     id: page
     display_title: Page
@@ -200,3 +212,4 @@ display:
       tags:
         - 'config:field.storage.user.field_nom'
         - 'config:field.storage.user.field_prenom'
+        - 'config:field.storage.user.field_pupitre'

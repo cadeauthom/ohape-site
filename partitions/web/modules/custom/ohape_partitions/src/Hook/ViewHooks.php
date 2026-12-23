@@ -30,15 +30,21 @@ final class ViewHooks {
   ) {}
 
   /**
-   * Sans choix : prochain concert.
+   * Sans choix : prochain concert, et pupitre de la personne.
    */
   #[Hook('views_pre_view')]
   public function preView(ViewExecutable $view): void {
     $input = $view->getExposedInput();
-    if ($view->id() === 'partitions' && !isset($input['concert'])) {
-      $input['concert'] = $this->concerts->next() ?? 'All';
-      $view->setExposedInput($input);
+    if ($view->id() !== 'partitions') {
+      return;
     }
+    // La liste dépend de la date et de la personne.
+    $view->element['#cache']['max-age'] = 0;
+    $input += [
+      'concert' => $this->concerts->next() ?? 'All',
+      'pupitre' => $this->pupitre() ?? 'All',
+    ];
+    $view->setExposedInput($input);
   }
 
   /**
@@ -105,7 +111,7 @@ final class ViewHooks {
   }
 
   /**
-   * Bouton de téléchargement groupé, entre les filtres et la liste.
+   * Rappel du pupitre et bouton de téléchargement groupé, entre les filtres et la liste.
    *
    * En POST : la liste choisie n'apparaît pas dans les journaux du serveur.
    */
@@ -113,15 +119,16 @@ final class ViewHooks {
   public function preprocessView(array &$variables): void {
     $view = $variables['view'];
     $variables['attributes']['class'][] = 'view-' . $view->id();
-    if (!in_array($view->id(), self::VIEWS, TRUE) || !$view->result) {
+    if (!in_array($view->id(), self::VIEWS, TRUE)) {
       return;
     }
     $ids = array_map(static fn($row) => $row->_entity->id(), $view->result);
     $variables['attachment_before'] = [
       '#type' => 'inline_template',
-      '#template' => '<form id="zip" class="zip" method="post" action="{{ url }}" data-max="{{ max }}"><input type="hidden" name="tout" value="{{ ids }}"><input type="submit" class="button--secondary" value="Télécharger (zip)"><span data-zip-note role="status"></span></form>',
+      '#template' => '{% if compte %}<p class="description"><a href="{{ compte }}">Indiquez votre pupitre</a> dans votre compte pour voir directement vos partitions.</p>{% endif %}{% if ids %}<form id="zip" class="zip" method="post" action="{{ url }}" data-max="{{ max }}"><input type="hidden" name="tout" value="{{ ids }}"><input type="submit" class="button--secondary" value="Télécharger (zip)"><span data-zip-note role="status"></span></form>{% endif %}',
       '#context' => [
         'url' => Url::fromRoute('ohape_partitions.zip')->toString(),
+        'compte' => $this->pupitre() ? NULL : Url::fromRoute('entity.user.edit_form', ['user' => $this->currentUser->id()])->toString(),
         'max' => ZipController::MAX,
         'ids' => implode(',', $ids),
       ],
@@ -176,6 +183,14 @@ final class ViewHooks {
     if (in_array($view->id(), self::VIEWS, TRUE) && ctype_digit($id) && isset($this->titles('All')[$id])) {
       $query->addWhere(1, 'media__field_oeuvre.field_oeuvre_target_id', $id);
     }
+  }
+
+  /**
+   * Pupitre indiqué dans le compte.
+   */
+  private function pupitre(): ?string {
+    $account = $this->entityTypeManager->getStorage('user')->load($this->currentUser->id());
+    return $account?->get('field_pupitre')->entity?->id();
   }
 
   private function gere(): bool {

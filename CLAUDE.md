@@ -48,7 +48,9 @@ Deux usages, **deux points d'entrée séparés** :
   Départ d'un musicien → blocage puis suppression (ex. fin de saison).
 - Création en lot (`/gestion/musiciens/importer`) : coller « prénom nom email », identifiant automatique
   (prénom, sinon prénom + 1 lettre du nom, puis 2 lettres, puis le nom entier). Liens de connexion renvoyables aux comptes jamais connectés.
-- Données par compte : prénom, nom, identifiant, email (reset mot de passe), mot de passe haché.
+- **Pupitre par défaut** (`field_pupitre`, facultatif) : rempli par le musicien dans son compte (page ouverte par le premier lien),
+  il présélectionne le filtre Pupitre de la liste des partitions.
+- Données par compte : prénom, nom, pupitre, identifiant, email (reset mot de passe), mot de passe haché.
 - Drupal garde aussi la date de **dernière visite** (`access`) : mentionnée dans la note RGPD.
 - **Date de dernière connexion CONSERVÉE** (choix explicite, Drupal la stocke par défaut) :
   vérifier que les comptes sont utilisés, purger les inactifs. À mentionner dans la note RGPD.
@@ -76,16 +78,16 @@ Deux usages, **deux points d'entrée séparés** :
 ### Modèle
 - Vocabulaire de taxonomie **Pupitre** (liste fermée, pondérée pour l'ordre) :
   Flûtes, Hautbois, Basson, Clarinettes (toutes), Saxophones (tous), Trompettes, Cors, Trombones,
-  Euphoniums/Saxhorns, Basses (tuba, basse, contrebasse), Percussions, Piano, **Conducteur**, **Autre**.
+  Basses/Euphoniums (tuba, basse, contrebasse, euphonium, saxhorn, baryton), Percussions, Piano, **Conducteur**, **Autre**.
   (Conducteur séparé de Autre : c'est la partie la plus cherchée.)
 - Vocabulaire **Concert** : nom + date + **activé** (`field_actif`) ; programme coché dans le formulaire du concert
   (enregistré dans `field_concerts` de l'œuvre). **Les musiciens ne voient que les œuvres d'un concert activé**, PDF compris.
-- Type de contenu **Œuvre** : titre, compositeur, arrangeur, éditeur,
+- Type de contenu **Œuvre** : titre,
   **Concerts** (référence multiple vers termes Concert).
   Une œuvre rejouée à un autre concert : on ajoute le concert à l'œuvre, toutes ses parties suivent.
 - Type de média **Partition** (Media core, source Document/fichier) :
   fichier PDF en **schéma privé**, **libellé libre** (« Clarinettes 1 & 2 », « Tuba + Euphonium »),
-  **Œuvre** (référence), **Pupitres** (référence multiple : « Tuba + Euphonium » → Basses + Euphoniums).
+  **Œuvre** (référence), **Pupitres** (référence multiple : « Flûte + Hautbois » → Flûtes + Hautbois).
 
 ### Fichiers privés (point critique)
 - `settings.php` : `$settings['file_private_path']` vers un dossier **hors de la racine web**
@@ -108,12 +110,12 @@ Deux usages, **deux points d'entrée séparés** :
 - **À valider** (`/gestion/valider`) : tableau prérempli (titre, pupitre ; pas de concert à cette étape), modifiable et validable par ligne ou
   par lot. Valider publie et crée l'œuvre si besoin ; elle devient visible une fois au programme d'un concert activé.
   Le lien nom de fichier → œuvre est gardé dans l'œuvre (`field_noms_fichiers`) et réutilisé aux envois suivants.
-- **Suppressions** : supprimer une partition supprime son PDF ; une œuvre qui a encore des partitions ne peut pas être
-  supprimée ; supprimer un compte ne supprime jamais de partitions ; supprimer un concert propose de supprimer
+- **Suppressions** : supprimer une partition supprime son PDF ; supprimer une œuvre supprime ses partitions (la confirmation
+  annonce le nombre de PDF) ; supprimer un compte ne supprime jamais de partitions ; supprimer un concert propose de supprimer
   son programme et les PDF (sauf les œuvres jouées à un autre concert).
 - **Module custom léger** (`ohape_partitions`) : au `presave` d'un média Partition, si Pupitres est vide,
   le déduire du nom de fichier via une table d'alias
-  (« clar », « cl. », « clarinette » → Clarinettes ; « tuba » ; « euph », « saxhorn » → Euphoniums ;
+  (« clar », « cl. », « clarinette » → Clarinettes ; « tuba », « euph », « saxhorn » → Basses/Euphoniums ;
   « cond », « conducteur », « score » → Conducteur…). Non reconnu → **Autre**.
   Libellé pré-rempli depuis le nom de fichier. Vue admin « Partitions en Autre » pour correction rapide.
 

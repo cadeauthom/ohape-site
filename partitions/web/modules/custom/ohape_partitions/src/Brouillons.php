@@ -84,8 +84,7 @@ final class Brouillons {
       ->condition('uri', self::DOSSIER . '/', 'STARTS_WITH')->groupBy('uri')->execute() as $row) {
       $connus[$row['uri']] = TRUE;
     }
-    // Trop récent : l'envoi est peut-être encore en cours.
-    $uris = array_filter($uris, static fn($uri) => !isset($connus[$uri]) && filemtime($uri) < time() - 60);
+    $uris = array_filter($uris, static fn($uri) => !isset($connus[$uri]));
     sort($uris, SORT_NATURAL | SORT_FLAG_CASE);
     return $uris;
   }
@@ -96,6 +95,7 @@ final class Brouillons {
   public function probleme(string $uri): ?string {
     return match (TRUE) {
       !mb_check_encoding($uri, 'UTF-8') => 'nom illisible, à renommer sans accents',
+      self::enCours($uri) => 'envoi en cours, réessayez dans un instant',
       !self::pdf($uri) => 'ce n’est pas un PDF',
       $this->existe($this->fileSystem->basename($uri), $uri) => 'déjà dans la partothèque',
       default => NULL,
@@ -109,6 +109,15 @@ final class Brouillons {
     $file = $this->entityTypeManager->getStorage('file')->create(['uri' => $uri, 'status' => 1, 'uid' => $this->currentUser->id()]);
     $file->save();
     return $this->creer($file);
+  }
+
+  /**
+   * Fichier récent sans la marque de fin d'un PDF : FileZilla n'a pas fini.
+   */
+  private static function enCours(string $uri): bool {
+    clearstatcache(TRUE, $uri);
+    return filemtime($uri) > time() - 60
+      && !str_contains((string) file_get_contents($uri, FALSE, NULL, max(0, filesize($uri) - 2048)), '%%EOF');
   }
 
   /**

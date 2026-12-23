@@ -57,7 +57,7 @@ final class AideController implements ContainerInjectionInterface {
   <p>Cochez les lignes, ou le titre du groupe pour toutes les prendre. Une barre apparaît : le titre ou le pupitre choisi s’applique à toutes les lignes cochées. Utilisez ensuite le bouton de validation des lignes cochées. Ce que vous ne validez pas reste dans « À valider ».</p>
 
   <h2>Beaucoup de fichiers à la fois</h2>
-  <p>L’administrateur peut déposer les PDF avec FileZilla dans le dossier <code>private/partitions/</code>. Ils sont ensuite signalés dans « À valider », où vous pouvez les ajouter.</p>
+  <p>L’administrateur peut déposer les PDF avec FileZilla dans le dossier <code>private/partitions/</code>. Dans « À valider », cliquez ensuite sur « Chercher des PDF déposés dans le dossier » pour les ajouter.</p>
 
   <h2>Rejouer une œuvre à un autre concert</h2>
   <p>N’envoyez pas les PDF une deuxième fois. Dans <a href="{{ concerts }}">Concerts et œuvres</a>, cochez l’œuvre dans le programme du nouveau concert : toutes ses partitions suivent.</p>

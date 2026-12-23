@@ -115,7 +115,7 @@ Deux usages, **deux points d'entrée séparés** :
 - **À valider** (`/gestion/valider`) : tableau prérempli (titre, pupitre ; pas de concert à cette étape), modifiable et validable par ligne ou
   par lot. Valider publie et crée l'œuvre si besoin ; elle devient visible une fois au programme d'un concert activé.
   Le lien nom de fichier → œuvre est gardé dans l'œuvre (`field_noms_fichiers`) et réutilisé aux envois suivants.
-- **PDF du dossier absents de la base** (`/gestion/dossier`, signalés dans « À valider ») : à ajouter ou supprimer ; permet de déposer
+- **PDF du dossier absents de la base** (`/gestion/dossier`, lien dans « À valider » ; le dossier n'est lu qu'à ce moment) : à ajouter ou supprimer ; permet de déposer
   un gros lot par FileZilla dans `private/partitions/`.
 - **Modifier la sélection** (`/gestion/partitions/modifier`) : change l'œuvre et/ou les pupitres des partitions cochées ;
   mêmes règles que « À valider » (œuvre existante ou nouveau titre, `Titres::rattacher`).

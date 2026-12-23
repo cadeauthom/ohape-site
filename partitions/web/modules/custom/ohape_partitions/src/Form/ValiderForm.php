@@ -12,7 +12,6 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
 use Drupal\media\MediaInterface;
 use Drupal\node\NodeInterface;
-use Drupal\ohape_partitions\Brouillons;
 use Drupal\ohape_partitions\Concerts;
 use Drupal\ohape_partitions\PupitreGuesser;
 use Drupal\ohape_partitions\Titres;
@@ -36,7 +35,6 @@ final class ValiderForm extends FormBase {
     protected EntityTypeManagerInterface $entityTypeManager,
     protected FileUrlGeneratorInterface $fileUrlGenerator,
     protected Titres $titres,
-    protected Brouillons $brouillons,
   ) {}
 
   public function getFormId(): string {
@@ -45,13 +43,16 @@ final class ValiderForm extends FormBase {
 
   public function buildForm(array $form, FormStateInterface $form_state): array {
     $form['#cache']['max-age'] = 0;
-    if ($n = count($this->brouillons->orphelins())) {
-      $form['dossier'] = [
-        '#type' => 'inline_template',
-        '#template' => '<p><strong>{{ n > 1 ? n ~ " PDF du dossier ne sont pas dans la partothèque." : "1 PDF du dossier n’est pas dans la partothèque." }}</strong> <a href="{{ url }}">Voir</a></p>',
-        '#context' => ['n' => $n, 'url' => Url::fromRoute('ohape_partitions.dossier')->toString()],
-      ];
-    }
+    // Le dossier n'est lu que sur demande.
+    $form['dossier'] = [
+      '#type' => 'link',
+      '#title' => 'Chercher des PDF déposés dans le dossier',
+      '#url' => Url::fromRoute('ohape_partitions.dossier'),
+      '#access' => $this->currentUser()->hasPermission('create partition media'),
+      '#prefix' => '<p>',
+      '#suffix' => '</p>',
+      '#weight' => 100,
+    ];
     $drafts = $this->drafts();
     if (!$drafts) {
       $form['vide'] = [

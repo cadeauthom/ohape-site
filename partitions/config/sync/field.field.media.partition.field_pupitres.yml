@@ -12,7 +12,7 @@ entity_type: media
 bundle: partition
 label: Pupitres
 description: 'Laisser vide pour les déduire du nom de fichier.'
-required: false
+required: true
 translatable: true
 default_value: {  }
 default_value_callback: ''

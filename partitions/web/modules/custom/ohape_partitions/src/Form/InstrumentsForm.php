@@ -32,16 +32,18 @@ final class InstrumentsForm extends FormBase {
   public function buildForm(array $form, FormStateInterface $form_state): array {
     $form['#attributes']['class'][] = 'instruments';
     $form['aide'] = [
-      '#markup' => '<p>Ces mots, trouvés dans le nom d’un fichier, donnent son pupitre. Ajoutez les vôtres dans « Vos ajouts », séparés par une virgule : ils apparaissent ensuite en gras dans « Noms reconnus ». Accents, majuscules et pluriels en « s » sont reconnus tout seuls. Pensez aux abréviations et aux noms anglais : « accordéon, accordion, acc ».</p>'
-        . '<p>Les fichiers « À valider » sans pupitre sont relus après l’enregistrement. Les partitions déjà classées ne changent pas.</p>',
+      '#markup' => '<p>Quand un PDF est envoyé, le site cherche un nom d’instrument dans le nom du fichier pour choisir le pupitre.</p>'
+        . '<ul><li><strong>Reconnus d’office :</strong> les noms déjà connus du site. Cette liste ne se modifie pas.</li>'
+        . '<li><strong>Vos ajouts :</strong> les noms qui manquent, séparés par des virgules. Exemple : « tambour, tambourin » sur la ligne Percussions, et « Carmen - Tambour 1.pdf » ira dans Percussions.</li>'
+        . '<li><strong>Aucun pupitre ne convient ?</strong> Créez-le en bas de la page.</li></ul>'
+        . '<p>Inutile d’ajouter les pluriels en « s » ni les variantes de majuscules ou d’accents. Après l’enregistrement, les fichiers « À valider » sans pupitre sont relus ; les partitions déjà classées ne changent pas.</p>',
     ];
     $form['pupitres'] = [
       '#type' => 'table',
       '#tree' => TRUE,
-      '#header' => ['Pupitre', 'Noms reconnus', 'Vos ajouts', 'Ordre', 'Partitions'],
+      '#header' => ['Pupitre', 'Reconnus d’office', 'Vos ajouts', 'Ordre', 'Partitions'],
     ];
     $dernier = 0;
-    $reconnus = $this->instruments->reconnus();
     foreach ($this->instruments->pupitres() as $id => $pupitre) {
       $nom = (string) $pupitre->label();
       $base = PupitreGuesser::BASE[$nom] ?? NULL;
@@ -52,11 +54,7 @@ final class InstrumentsForm extends FormBase {
         'nom' => $base === NULL
           ? ['#type' => 'textfield', '#title' => 'Nom du pupitre', '#default_value' => $nom, '#required' => TRUE, '#maxlength' => 100, '#size' => 18] + $cache
           : ['#plain_text' => $nom],
-        'base' => [
-          '#type' => 'inline_template',
-          '#template' => '{% if ajouts %}<strong>{{ ajouts }}</strong>{{ base ? ", " }}{% endif %}{{ base }}{{ not base and not ajouts ? "–" }}',
-          '#context' => $reconnus[$id],
-        ],
+        'base' => ['#plain_text' => $base ?? '–'],
         'ajouts' => ['#type' => 'textfield', '#title' => "Instruments ajoutés : $nom", '#default_value' => $pupitre->get('field_instruments')->value, '#maxlength' => 1000, '#size' => 30] + $cache,
         'ordre' => ['#type' => 'number', '#title' => "Ordre : $nom", '#default_value' => $pupitre->getWeight(), '#min' => -100, '#max' => 100, '#required' => TRUE] + $cache,
         'fin' => $base === NULL && !$n && !$this->compte('user', 'field_pupitre', $id)

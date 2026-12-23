@@ -126,7 +126,8 @@ Deux usages, **deux points d'entrée séparés** :
   (« clar », « cl. », « clarinette » → Clarinettes ; « tuba », « euph », « saxhorn » → Basses/Euphoniums ;
   « cond », « conducteur », « score » → Conducteur…). Harpe, violoncelle, guitare… → **Autre**.
   L'administrateur ajoute des instruments et des pupitres dans `/gestion/instruments` (`field_instruments` du pupitre).
-  Non reconnu → **vide** : la partition reste (ou revient) dans « À valider » tant qu'elle n'a pas de pupitre.
+  Non reconnu → **vide** : la partition reste (ou revient) dans « À valider » tant qu'elle n'a pas de pupitre. Le pupitre est
+  obligatoire pour valider et dans « Modifier ».
 
 ### Modules (partothèque)
 - Core : Media, Views, Taxonomy, File (privé), Field.

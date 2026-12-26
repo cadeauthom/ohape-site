@@ -1,0 +1,134 @@
+# Partothèque OHAPE — déploiement
+
+Site Drupal réservé aux musiciens (`partitions.ohape.fr`). Ce fichier résume **ce qu'il faut savoir avant
+de mettre en ligne**. Les manipulations détaillées dans l'espace client OVH et FileZilla sont dans
+[`../OVH.md`](../OVH.md) (§1.9 pour la première mise en ligne, §2 pour les suivantes).
+
+---
+
+## 1. Où vivent les données
+
+Une réinstallation du site (ou une base neuve) ne garde **que ce qui est dans git**. Le reste est perdu
+s'il n'est pas sauvegardé.
+
+| Quoi | Où | Dans git ? |
+|---|---|---|
+| Code (module `ohape_partitions`, thème `ohape`) | `web/modules/custom/`, `web/themes/custom/` | oui |
+| Configuration (types de contenu, champs, vues, rôles…) | `config/sync/` | oui |
+| **Liste des pupitres et instruments ajoutés** | [`web/modules/custom/ohape_partitions/pupitres.yml`](web/modules/custom/ohape_partitions/pupitres.yml) | **oui** |
+| Concerts, œuvres, partitions (fiches), comptes des musiciens | base de données | non |
+| PDF des partitions | `private/` | non (jamais) |
+| Identifiants de la base de prod, `hash_salt` | `web/sites/default/settings.local.php` (sur le serveur) | non (jamais) |
+
+Après la première mise en ligne, **la base et `private/` de prod sont la référence** : ne plus jamais les
+écraser avec la version locale. Seuls le code, la configuration et `pupitres.yml` descendent vers la prod.
+
+---
+
+## 2. Pupitres et instruments : `pupitres.yml`
+
+### Pourquoi un fichier
+Les pupitres sont des termes de taxonomie, donc stockés en base : à la réinstallation du site local, ils
+avaient tous disparu, avec les instruments ajoutés sur la page Instruments. Ils sont désormais décrits
+dans un fichier versionné, qui est la **seule source** :
+
+- le site s'aligne sur le fichier **à chaque vidage des caches** (`/update.php`,
+  « Configuration > Performance > Vider les caches », `ddev drush cr`) **et après chaque import de
+  configuration** (installation depuis le dépôt, « Importer tout », `ddev drush cim`) ;
+- la page **Gestion > Instruments** n'est plus qu'une consultation ;
+- une base neuve retrouve automatiquement tous les pupitres.
+
+### Ce que contient le fichier
+Pour chaque pupitre, dans l'ordre d'affichage du site :
+
+```yaml
+Percussions:
+  # Reconnus d'office : percussions, perc, batterie, … (fixés dans le code)
+  ajouts: [tambour, tambourin]
+```
+
+- **Le nom** (`Percussions:`) : celui affiché aux musiciens.
+- **Le commentaire « Reconnus d'office »** : les noms d'instruments déjà reconnus par le code
+  (`PupitreGuesser`). Ne pas le modifier : le script de vérification le compare au code.
+- **`ajouts`** : les noms d'instruments à reconnaître **en plus** dans les noms de fichiers.
+
+### Modifier la liste
+1. Éditer `pupitres.yml` :
+   - **ajouter un instrument** : compléter `ajouts: [...]` sur la ligne du bon pupitre ;
+   - **ajouter un pupitre** : un nouveau bloc, avant `Conducteur` ;
+     ```yaml
+     Accordéons:
+       ajouts: [accordéon, accordion, bandonéon]
+     ```
+   - **changer l'ordre** : déplacer le bloc ;
+   - **retirer un pupitre ajouté** : supprimer son bloc. Il est supprimé du site s'il n'a ni partition ni
+     musicien ; sinon il est gardé (en fin de liste) avec un avertissement, le temps de reclasser.
+2. Règles (contrôlées par le script) :
+   - les 13 pupitres reconnus d'office (Flûtes … Autre) restent, **sous leur nom exact** : le code les utilise ;
+   - `Conducteur` puis `Autre` restent les deux derniers ;
+   - pas de nom d'instrument déjà reconnu ailleurs, ni écrit deux fois, ni d'une seule lettre ;
+   - inutile d'écrire les pluriels en « s », les majuscules ou les accents.
+3. Vérifier (dans `partitions/`) :
+   ```
+   ddev exec php web/modules/custom/ohape_partitions/tests/pupitres.php
+   ```
+   Doit finir par `… : OK`. Sinon, chaque ligne `KO` dit quoi corriger.
+4. Appliquer en local : `ddev drush cr`, puis regarder Gestion > Instruments.
+5. Commit, puis déploiement (§3) : la prod s'aligne au passage par `/update.php`, l'import de la
+   configuration ou le vidage des caches.
+
+Si le fichier contient une erreur, le site **ne change rien** aux pupitres et affiche un avertissement
+(au vidage des caches ou à l'import) : une faute de frappe ne peut pas effacer la liste.
+
+**Renommer** un pupitre ajouté revient à en créer un nouveau : l'ancien est gardé tant qu'il a des
+partitions. Reclasser ses partitions (page À valider / Modifier), puis vider les caches.
+
+Après un ajout d'instrument, les partitions « À valider » encore sans pupitre sont relues
+automatiquement ; les partitions déjà classées ne changent pas.
+
+---
+
+## 3. Mettre en ligne
+
+### Avant chaque déploiement
+```
+cd partitions
+ddev exec php web/modules/custom/ohape_partitions/tests/pupitres.php   # liste des pupitres
+ddev exec php web/modules/custom/ohape_partitions/tests/guesser.php    # lecture des noms de fichiers
+ddev drush config:status                                               # « No differences »
+ddev composer install --no-dev
+```
+Les deux scripts doivent répondre `OK`.
+
+### Première mise en ligne
+Suivre [`OVH.md` §1.9](../OVH.md). En résumé : base locale nettoyée et exportée, sessions vidées,
+`settings.local.php` de prod préparé depuis [`scaffold/settings.local.exemple.php`](scaffold/settings.local.exemple.php),
+envoi FileZilla de `config/`, `private/`, `vendor/`, `web/`, `composer.json`, `composer.lock`, import de la base,
+vérifications. Les pupitres partent avec la base et sont réalignés sur `pupitres.yml` au premier vidage des caches.
+
+### Mises en ligne suivantes
+Suivre [`OVH.md` §2](../OVH.md) : maintenance → FileZilla (**sans** `private/`, `settings.local.php`,
+`web/sites/default/files/`, `.ddev/`) → `/update.php` → import de la configuration → vider les caches →
+fin de maintenance. L'import et le vidage des caches appliquent `pupitres.yml` : vérifier ensuite
+Gestion > Instruments.
+
+### Après le déploiement
+- Gestion > Instruments : la liste correspond à `pupitres.yml`, sans avertissement.
+- Un PDF envoyé avec un nom contenant un instrument ajouté arrive dans le bon pupitre.
+
+---
+
+## 4. Développement local (DDEV)
+
+```
+cd partitions
+ddev start
+ddev composer install
+# Base neuve depuis la configuration du dépôt (crée aussi les pupitres) :
+ddev drush site:install --existing-config --account-name=admin -y
+ddev drush config:import -y      # l'installeur modifie un affichage du compte, on remet celui du dépôt
+# … ou bien reprendre une base existante : ddev import-db --file=partitions.sql.gz && ddev drush cr
+ddev drush uli                   # lien de connexion admin
+```
+
+Site local : http://ohape-partitions.ddev.site:30000

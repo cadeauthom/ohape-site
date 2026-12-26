@@ -3,6 +3,6 @@
 Nouveau site de l'OHAPE (orchestre d'harmonie amateur), en remplacement du WordPress de www.ohape.fr.
 
 - `new/` : site public, en test sur new.ohape.fr puis basculé sur www.ohape.fr
-- `partitions/` : partothèque réservée aux musiciens (partitions.ohape.fr)
+- `partitions/` : partothèque réservée aux musiciens (partitions.ohape.fr) — déploiement et liste des pupitres : `partitions/README.md`
 
 Voir `CLAUDE.md` (décisions et conception) et `OVH.md` (procédures OVHcloud).

@@ -1,0 +1,80 @@
+# =============================================================================
+#  PUPITRES DE LA PARTOTHÈQUE — liste de référence
+# =============================================================================
+#
+#  Ce fichier est la SEULE source des pupitres. Le site s'aligne dessus à chaque
+#  vidage des caches (installation, /update.php, « Vider les caches ») :
+#    - l'ordre des pupitres ici = l'ordre d'affichage sur le site ;
+#    - un pupitre ajouté ici est créé ; un pupitre retiré d'ici est supprimé
+#      s'il n'a aucune partition ni aucun musicien (sinon il est gardé) ;
+#    - « ajouts » = noms d'instruments à reconnaître EN PLUS de ceux reconnus
+#      d'office (indiqués en commentaire, fixés dans le code, non modifiables).
+#
+#  Règles pour les ajouts :
+#    - un nom par élément, entre crochets, séparés par des virgules :
+#        ajouts: [tambour, tambourin]
+#    - inutile d'écrire les pluriels en « s », les majuscules ou les accents ;
+#    - un nom ne peut pas être déjà reconnu ailleurs, ni écrit deux fois.
+#
+#  Ne pas renommer un pupitre reconnu d'office (Flûtes, Clarinettes…) : son nom
+#  est utilisé par la reconnaissance des noms de fichiers.
+#  Conducteur et Autre restent en dernier.
+#
+#  Vérifier après modification (dans partitions/) :
+#    ddev exec php web/modules/custom/ohape_partitions/tests/pupitres.php
+#
+#  Exemple de nouveau pupitre :
+#    Accordéons:
+#      ajouts: [accordéon, accordion, bandonéon]
+# =============================================================================
+Flûtes:
+  # Reconnus d'office : flûte, flûte alto, flûte basse, flute, alto flute, bass flute, flut, fl, piccolo, picc
+  ajouts: []
+
+Hautbois:
+  # Reconnus d'office : hautbois, htb, oboe, cor anglais, english horn
+  ajouts: []
+
+Basson:
+  # Reconnus d'office : basson, contrebasson, bassoon, contrabassoon
+  ajouts: []
+
+Clarinettes:
+  # Reconnus d'office : clarinette, clarinette alto, clarinette basse, clarinette contrebasse, clarinet, bass clarinet, alto clarinet, clar, cl, cor de basset
+  ajouts: []
+
+Saxophones:
+  # Reconnus d'office : saxophone, sax, sax soprano, sax alto, sax ténor, sax baryton, sax basse, alto sax, tenor sax, baritone sax
+  ajouts: []
+
+Trompettes:
+  # Reconnus d'office : trompette, trumpet, tpt, trp, cornet, bugle, flugelhorn
+  ajouts: []
+
+Cors:
+  # Reconnus d'office : cor, horn, french horn
+  ajouts: []
+
+Trombones:
+  # Reconnus d'office : trombone, trombone alto, trombone ténor, trombone basse, bass trombone, tb, tbn
+  ajouts: []
+
+Basses/Euphoniums:
+  # Reconnus d'office : tuba, basse, contrebasse, basse électrique, cb, bass, string bass, euphonium, euph, saxhorn, saxhorn basse, baryton, bariton, baritone, sousaphone
+  ajouts: []
+
+Percussions:
+  # Reconnus d'office : percussions, perc, batterie, drums, drum set, bass drum, timbales, timpani, xylophone, xylo, glockenspiel, glock, vibraphone, marimba, mallets, caisse claire, grosse caisse, cymbales
+  ajouts: []
+
+Piano:
+  # Reconnus d'office : piano, pno
+  ajouts: []
+
+Conducteur:
+  # Reconnus d'office : conducteur, cond, direction, score, full score
+  ajouts: []
+
+Autre:
+  # Reconnus d'office : harpe, harp, célesta, violoncelle, cello, guitare, chœur, choeur, chorale, chorus, chor, choir, voix, orgue
+  ajouts: []

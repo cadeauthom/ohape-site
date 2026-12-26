@@ -23,3 +23,9 @@ services:
     autowire: true
   Drupal\ohape_partitions\Comptes:
     autowire: true
+  Drupal\ohape_partitions\PupitresFichier:
+    autowire: true
+  Drupal\ohape_partitions\PupitresImport:
+    autowire: true
+    tags:
+      - { name: event_subscriber }

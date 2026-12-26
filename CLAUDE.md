@@ -1,6 +1,7 @@
 # Site OHAPE — nouveau site Drupal (remplacement du WordPress)
 
-Contexte pour reprendre le projet (Claude Code / VS Code). Rien n'est encore construit.
+Contexte pour reprendre le projet (Claude Code / VS Code). Partothèque construite (`partitions/`, en test local) ;
+site public pas encore commencé (`new/`). Déploiement de la partothèque : `partitions/README.md`.
 Site actuel à remplacer : https://www.ohape.fr (WordPress, jugé trop chargé).
 OHAPE = orchestre d'harmonie amateur (~65 musiciens). Thomas = admin/développeur.
 Choix technique : **Drupal** (Django envisagé puis abandonné).
@@ -127,7 +128,13 @@ Deux usages, **deux points d'entrée séparés** :
   le déduire du nom de fichier via une table d'alias
   (« clar », « cl. », « clarinette » → Clarinettes ; « tuba », « euph », « saxhorn » → Basses/Euphoniums ;
   « cond », « conducteur », « score » → Conducteur…). Harpe, violoncelle, guitare… → **Autre**.
-  L'administrateur ajoute des instruments et des pupitres dans `/gestion/instruments` (`field_instruments` du pupitre).
+  **Pupitres et instruments ajoutés : fichier versionné `ohape_partitions/pupitres.yml`**, seule source. Le site aligne
+  les termes Pupitre (ordre, `field_instruments`) dessus à chaque vidage des caches et après chaque import de config
+  (`PupitresFichier`) ; un fichier en erreur ne change rien ; un pupitre retiré n'est supprimé que s'il est inutilisé.
+  `/gestion/instruments` n'est plus qu'une consultation. Vérifier le fichier avec `tests/pupitres.php` (et la lecture des
+  noms avec `tests/guesser.php`) avant chaque déploiement.
+  Une abréviation d'une ou deux lettres collée à l'instrument sans « + », « & », « / » ou « et » est une indication de la
+  partie, pas un 2e instrument (« 0343-Bass Flut-cb-1-Arpege » → Flûtes, titre « Arpege »).
   Non reconnu → **vide** : la partition reste (ou revient) dans « À valider » tant qu'elle n'a pas de pupitre. Le pupitre est
   obligatoire pour valider et dans « Modifier ».
 
@@ -243,6 +250,9 @@ ohape/
 
 ### Développement local
 - **DDEV** (Docker) : un projet DDEV par dossier (`new/`, `partitions/`).
+- `partitions/.ddev/homeadditions/.drush/drush.yml` : drush accepte le certificat auto-signé de la base DDEV
+  (client MariaDB 11.8 du conteneur web) ; sans lui `drush sql:*` et `site:install` échouent.
+- Messages de commit : une ligne, en français, sans `Co-Authored-By`.
 
 ### Déploiement (synchronisation FileZilla)
 - Thomas synchronise `new/` et `partitions/` vers l'hébergement avec **FileZilla**.
@@ -255,10 +265,9 @@ ohape/
 - Sauvegardes : base(s) + dossier `private/` (sauvegardes OVH + copie régulière ailleurs, ex. Raspberry Pi 4).
 
 ## 6. Prochaines étapes
-1. Offre vérifiée (Perso, PHP 8.5, pas de SSH, 3/5 bases) : suivre `OVH.md` §1 (identifier les bases, créer 2 bases, multisites vers `*/web`).
-2. Créer les multisites `new.ohape.fr` et `partitions.ohape.fr` (SSL activé) et le dossier privé hors racine web.
-3. Partothèque d'abord : install Drupal, taxonomies, Œuvre, média Partition en privé, rôles,
-   vue filtrée, désinstallation dblog/statistics/history, test d'accès anonyme aux PDF.
-4. Bulk upload + module `ohape_partitions` (déduction des pupitres).
-5. Site public : contenus, plan interactif, contact, mentions légales.
-6. Import des anciens concerts WordPress + redirections 301, puis bascule de `www` (voir §4).
+1. ✅ Offre vérifiée (Perso, PHP 8.5, pas de SSH, 3/5 bases), multisites créés (SSL).
+2. ✅ Partothèque construite (modèle, envoi, À valider, comptes, zip, thème OHAPE, pupitres dans `pupitres.yml`).
+3. Partothèque : corriger les points de la revue de sécurité, tests en local sur une copie de la base,
+   puis première mise en ligne (`partitions/README.md`, `OVH.md` §1.9).
+4. Site public : contenus, plan interactif, contact, mentions légales.
+5. Import des anciens concerts WordPress + redirections 301, puis bascule de `www` (voir §4).

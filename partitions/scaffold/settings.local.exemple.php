@@ -17,7 +17,6 @@ $databases['default']['default'] = [
   'host' => 'A_REMPLIR.mysql.db',
   'port' => '3306',
   'prefix' => '',
-  'collation' => 'utf8mb4_general_ci',
   'init_commands' => [
     'isolation_level' => 'SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED',
   ],

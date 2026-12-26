@@ -136,8 +136,11 @@ Prérequis : base créée (§1.2) et multisite sur `partitions/web` avec SSL (§
    ddev composer install --no-dev
    ddev drush config:status        # doit répondre « No differences »
    ddev drush cache:rebuild
+   ddev mysql -e "TRUNCATE sessions"
    ddev export-db --file=../partitions-prod.sql.gz
    ```
+   `cache:rebuild` vide les caches (il ne reste que des données techniques, régénérées en prod) ;
+   `TRUNCATE sessions` évite d'envoyer en prod les sessions ouvertes en local (comptes d'essai, admin).
    Ce fichier contient les comptes : ne pas le partager, le supprimer après l'import (`*.sql.gz` est ignoré par git).
 3. **Réglages de production** : copier `scaffold/settings.local.exemple.php` hors du dépôt, remplir les `A_REMPLIR`.
 4. **FileZilla** : envoyer dans `partitions/` les dossiers `config/`, `private/`, `vendor/`, `web/` et les fichiers

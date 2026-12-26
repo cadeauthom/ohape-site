@@ -15,7 +15,7 @@ final class PupitreGuesser {
    * Pupitres d'origine, et noms que ALIASES reconnaît, pour l'affichage.
    */
   public const BASE = [
-    'Flûtes' => 'flûte, flûte alto, flûte basse, flute, fl, piccolo, picc',
+    'Flûtes' => 'flûte, flûte alto, flûte basse, flute, alto flute, bass flute, flut, fl, piccolo, picc',
     'Hautbois' => 'hautbois, htb, oboe, cor anglais, english horn',
     'Basson' => 'basson, contrebasson, bassoon, contrabassoon',
     'Clarinettes' => 'clarinette, clarinette alto, clarinette basse, clarinette contrebasse, clarinet, bass clarinet, alto clarinet, clar, cl, cor de basset',
@@ -27,7 +27,7 @@ final class PupitreGuesser {
     'Percussions' => 'percussions, perc, batterie, drums, drum set, bass drum, timbales, timpani, xylophone, xylo, glockenspiel, glock, vibraphone, marimba, mallets, caisse claire, grosse caisse, cymbales',
     'Piano' => 'piano, pno',
     'Conducteur' => 'conducteur, cond, direction, score, full score',
-    self::AUTRE => 'harpe, harp, célesta, violoncelle, cello, guitare, chœur, choir, voix, orgue',
+    self::AUTRE => 'harpe, harp, célesta, violoncelle, cello, guitare, chœur, choeur, chorale, chorus, chor, choir, voix, orgue',
   ];
 
   /**
@@ -46,12 +46,12 @@ final class PupitreGuesser {
     ['Trompettes', 'trompettes?|trumpets?|tpt?e?s?|trps?|cornets?|bugles?|flugel ?horns?'],
     ['Cors', 'cors?|(?:french )?horns?'],
     ['Trombones', '(?:trombones?|tbn?s?)(?: (?:basses?|altos?|tenors?))?|bass trombones?'],
-    ['Flûtes', '(?:flutes?|fl)(?: (?:altos?|basses?))?|piccolos?|picc'],
+    ['Flûtes', '(?:(?:altos?|bass(?:es?)?) )?(?:flutes?|fluts?|fl)(?: (?:altos?|basses?))?|piccolos?|picc'],
     ['Percussions', 'perc(?:ussions?)?|batterie|drums?(?: ?set)?|bass drum|timbales|timpani|xylo(?:phone)?|glock(?:enspiel)?|vibraphone|marimba|mallets?|caisse claire|grosse caisse|cymbales?'],
     ['Basses/Euphoniums', 'tubas?|(?:contre ?)?basses?(?: (?:a cordes?|cordes?|electriques?))?|cb|(?:(?:string|double|electric) )?bass|sousaphones?'],
     ['Basses/Euphoniums', 'bar[iy]tons?|baritones?'],
     ['Piano', 'pianos?|pno'],
-    [self::AUTRE, 'harpes?|harps?|celesta|violoncelles?|cellos?|guitares?|chours?|choirs?|voix|orgues?'],
+    [self::AUTRE, 'harpes?|harps?|celesta|violoncelles?|cellos?|guitares?|chours?|choeurs?|chorales?|chorus|chor|choirs?|voix|orgues?'],
   ];
 
   /**
@@ -213,9 +213,18 @@ final class PupitreGuesser {
     ksort($matches);
     // « Tuba + Euphonium », « Basse Bariton » : instruments d'un même groupe.
     $groups = [];
+    // Abréviation d'une ou deux lettres collée à un instrument sans « + », « & »,
+    // « / » ni « et » : une simple indication (« Bass Flut-cb-1 »), pas un
+    // deuxième instrument. Elle reste dans la partie.
+    $infos = [];
     foreach ($matches as $match) {
       $g = array_key_last($groups);
-      if ($g !== NULL && preg_match(self::BETWEEN, substr($fold, $groups[$g][1], $match[0] - $groups[$g][1]))) {
+      $between = $g === NULL ? '' : substr($fold, $groups[$g][1], $match[0] - $groups[$g][1]);
+      if ($g !== NULL && $match[1] - $match[0] <= 2 && trim($between) === '') {
+        $infos[$match[0]] = $match[1];
+        continue;
+      }
+      if ($g !== NULL && preg_match(self::BETWEEN, $between)) {
         $groups[$g][1] = $match[1];
         $groups[$g][2][] = $match[2];
       }
@@ -225,9 +234,17 @@ final class PupitreGuesser {
     }
     $result = [];
     foreach ($groups as [$start, $end, $pupitres]) {
-      if (preg_match(self::AFTER, substr($fold, $end), $match)) {
-        $end += strlen($match[0]);
-      }
+      // Indications qui suivent, abréviations écartées comprises (« cb 1 »).
+      do {
+        $avant = $end;
+        if (preg_match(self::AFTER, substr($fold, $end), $match)) {
+          $end += strlen($match[0]);
+        }
+        $debut = $end + strspn($fold, ' ', $end);
+        if (isset($infos[$debut])) {
+          $end = $infos[$debut];
+        }
+      } while ($end !== $avant);
       if (preg_match(self::BEFORE, substr($fold, 0, $start), $match)) {
         $start -= strlen($match[0]);
       }

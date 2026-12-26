@@ -47,7 +47,13 @@ $cases = [
   'Carmen - 01 Flûte.pdf' => ['Carmen', '01 Flûte', ['Flûtes']],
   'Clarinette 1 - Trumpet Voluntary.pdf' => ['Trumpet Voluntary', 'Clarinette 1', $C],
   'Clarinette Sib 1 Marche slave.pdf' => ['Marche slave', 'Clarinette Sib 1', $C],
-  'Clarinettes 1 & 2.pdf' => ['', 'Clarinettes 1 & 2', $C], 'Trp2.pdf' => ['', 'Trp2', ['Trompettes']], 'Marche - Trp 1.pdf' => ['Marche', 'Trp 1', ['Trompettes']], 'clar_1.pdf' => ['', 'Clar 1', $C], 'Cl. 3.PDF' => ['', 'Cl. 3', $C],
+  'Clarinettes 1 & 2.pdf' => ['', 'Clarinettes 1 & 2', $C], 'Trp2.pdf' => ['', 'Trp2', ['Trompettes']],
+  // Instrument suivi d'indications, tirets collés : le titre est à la fin.
+  '0343-Bass Flut-cb-1-Arpege.pdf' => ['Arpege', 'Bass Flut-cb-1', ['Flûtes']],
+  'Arpege - Bass Flute.pdf' => ['Arpege', 'Bass Flute', ['Flûtes']], 'Arpege - Alto Flute 2.pdf' => ['Arpege', 'Alto Flute 2', ['Flûtes']],
+  'Arpege - Flûte + cb.pdf' => ['Arpege', 'Flûte + cb', ['Flûtes', 'Basses/Euphoniums']],
+  'Arpege - Choeur.pdf' => ['Arpege', 'Choeur', ['Autre']], 'Arpege - Chorale.pdf' => ['Arpege', 'Chorale', ['Autre']],
+  'Arpege - Chorus.pdf' => ['Arpege', 'Chorus', ['Autre']], 'Arpege - Chor.pdf' => ['Arpege', 'Chor', ['Autre']], 'Marche - Trp 1.pdf' => ['Marche', 'Trp 1', ['Trompettes']], 'clar_1.pdf' => ['', 'Clar 1', $C], 'Cl. 3.PDF' => ['', 'Cl. 3', $C],
 ];
 foreach (['Clarinette basse' => 'Clarinettes', 'Cl. basse' => 'Clarinettes', 'Bass Clarinet' => 'Clarinettes', 'Saxhorn basse' => 'Basses/Euphoniums',
   'Sax ténor' => 'Saxophones', "Sax te\u{301}nor" => 'Saxophones', 'Saxophone baryton' => 'Saxophones', 'Piccolo' => 'Flûtes', 'Cor anglais' => 'Hautbois', 'Basson' => 'Basson',

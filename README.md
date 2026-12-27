@@ -13,6 +13,9 @@ Le code ne contient pas l'identité de l'OHAPE : nom, logo, couleur et adresses 
 se règlent dans `settings.local.php`, jamais versionné (voir `partitions/README.md`,
 « Identité de l'orchestre »). La liste des pupitres (`pupitres.yml`) est un exemple à adapter.
 
+Le site est en français uniquement ; les textes écrits dans le code sont listés dans
+`partitions/TRADUCTION.md`, pour préparer une traduction.
+
 ## Licence, auteur et maintenance
 
 - **Licence** : GNU GPL version 2 ou ultérieure (`LICENSE`), comme Drupal.

@@ -99,6 +99,7 @@ ddev drush config:status                                               # « No d
 ddev composer install --no-dev
 ```
 Les deux scripts doivent répondre `OK`.
+Audits de sécurité à lancer aussi (avant `composer install --no-dev`, qui retire les outils) : voir `../SECURITY.md` §2.1.
 
 ### Première mise en ligne
 Suivre [`OVH.md` §1.9](../OVH.md). En résumé : base locale nettoyée et exportée, sessions vidées,

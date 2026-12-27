@@ -7,6 +7,7 @@ namespace Drupal\ohape_partitions\Controller;
 use Drupal\Core\DependencyInjection\AutowireTrait;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\Url;
+use Drupal\ohape_partitions\Identite;
 use Drupal\ohape_partitions\Instruments;
 
 /**
@@ -80,7 +81,7 @@ TWIG,
       '#context' => [
         'max' => EnvoiController::MAX,
         'instruments' => $this->instruments->reconnus(),
-        'contact' => 'ohape91@gmail.com',
+        'contact' => Identite::contact(),
         'envoi' => $url('ohape_partitions.envoi'),
         'valider' => $url('ohape_partitions.valider'),
         'partitions' => $url('view.partitions.page'),

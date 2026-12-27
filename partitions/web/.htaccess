@@ -1,15 +1,15 @@
-# OHAPE : toujours en HTTPS. Seulement sur ohape.fr, pas en développement local.
+# Partothèque : toujours en HTTPS, sauf en développement local (DDEV, localhost).
 # En tête : après les règles de Drupal, l'adresse demandée serait perdue.
 <IfModule mod_rewrite.c>
   RewriteEngine on
-  RewriteCond %{HTTP_HOST} (^|\.)ohape\.fr$ [NC]
+  RewriteCond %{HTTP_HOST} !(\.ddev\.site|^localhost|^127\.0\.0\.1)(:[0-9]+)?$ [NC]
   RewriteCond %{HTTPS} !=on
   RewriteCond %{SERVER_PORT} =80
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 </IfModule>
 
-# OHAPE : installeur de Drupal inaccessible, le site est déjà installé
+# Partothèque : installeur de Drupal inaccessible, le site est déjà installé
 # (failles SA-CORE-2026-017 et 019).
 <Files "install.php">
   Require all denied
@@ -226,18 +226,18 @@ AddType image/webp .webp
 </IfModule>
 
 
-# OHAPE : ne jamais indexer la partothèque.
+# Partothèque : ne jamais indexer la partothèque.
 <IfModule mod_headers.c>
   Header always set X-Robots-Tag "noindex, nofollow"
 </IfModule>
 
-# OHAPE : entêtes de sécurité.
+# Partothèque : entêtes de sécurité.
 <IfModule mod_headers.c>
   # Ne pas transmettre l'adresse des pages de la partothèque aux autres sites.
   Header always set Referrer-Policy "same-origin"
-  # HTTPS imposé par le navigateur pendant un an (seulement sur ohape.fr :
-  # pas sur l'adresse DDEV locale). Ignoré par les navigateurs en HTTP.
-  <If "%{HTTP_HOST} =~ /(^|\.)ohape\.fr$/">
+  # HTTPS imposé par le navigateur pendant un an, sauf en développement local
+  # (DDEV, localhost). Ignoré par les navigateurs en HTTP.
+  <If "! %{HTTP_HOST} =~ /(\.ddev\.site|^localhost|^127\.0\.0\.1)(:[0-9]+)?$/">
     Header always set Strict-Transport-Security "max-age=31536000"
   </If>
 </IfModule>

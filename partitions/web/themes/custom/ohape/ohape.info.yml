@@ -1,10 +1,9 @@
-name: OHAPE
+name: Partothèque
 type: theme
 description: 'Thème sobre de la partothèque, clair et sombre.'
-package: OHAPE
+package: Partothèque
 base theme: false
 core_version_requirement: ^11.3 || ^12
-logo: logo.png
 libraries:
   - ohape/global
 regions:

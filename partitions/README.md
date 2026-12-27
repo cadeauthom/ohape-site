@@ -1,4 +1,4 @@
-# Partothèque OHAPE — déploiement
+# Partothèque — déploiement
 
 Site Drupal réservé aux musiciens (`partitions.ohape.fr`). Ce fichier résume **ce qu'il faut savoir avant
 de mettre en ligne**. Les manipulations détaillées dans l'espace client OVH et FileZilla sont dans
@@ -19,9 +19,36 @@ s'il n'est pas sauvegardé.
 | Concerts, œuvres, partitions (fiches), comptes des musiciens | base de données | non |
 | PDF des partitions | `private/` | non (jamais) |
 | Identifiants de la base de prod, `hash_salt` | `web/sites/default/settings.local.php` (sur le serveur) | non (jamais) |
+| Identité de l'orchestre : nom, contact, couleur, logo (§1 bis) | `settings.local.php` ; logo dans `web/sites/default/files/` | non (jamais) |
 
 Après la première mise en ligne, **la base et `private/` de prod sont la référence** : ne plus jamais les
 écraser avec la version locale. Seuls le code, la configuration et `pupitres.yml` descendent vers la prod.
+
+## 1 bis. Identité de l'orchestre
+
+Le code partagé ne contient ni nom d'orchestre, ni logo, ni couleur, ni adresse : sans réglage, le site
+est neutre (gris, sans logo). Chaque orchestre les règle dans **`settings.local.php`** (modèle :
+[`scaffold/settings.local.exemple.php`](scaffold/settings.local.exemple.php), fin du fichier) :
+
+```php
+$settings['partotheque'] = [
+  'orchestre' => 'OHAPE',                          // bandeau, note sur les données
+  'contact' => 'ohape91@gmail.com',                // page de connexion, aide, emails
+  'couleur' => '#ff9632',                          // les autres teintes en sont déduites
+  'logo' => 'sites/default/files/logo.png',        // depuis web/
+  'hebergeur' => 'OVHcloud',                       // note sur les données
+  // 'pupitres' => 'pupitres.yml',                 // liste propre (§2), depuis partitions/
+];
+$config['system.site']['name'] = 'Partothèque OHAPE';           // titre des pages et des emails
+$config['system.site']['mail'] = 'contact@ohape.fr';            // adresse d'envoi des emails
+$config['update.settings']['notification']['emails'] = ['ohape91@gmail.com'];  // alertes de sécurité
+```
+
+- Le **logo** se dépose **une fois** par FileZilla dans `web/sites/default/files/` (dossier jamais écrasé
+  par la synchronisation). PNG, JPG, SVG ou WebP ; affiché sur 52 px de haut.
+- Les emails envoyés aux musiciens utilisent `[site:name]` et `[partotheque:contact]` : rien à modifier
+  dans la configuration.
+- En local, la même chose dans `web/sites/default/settings.local.php` (ignoré par git).
 
 ---
 
@@ -103,7 +130,8 @@ Audits de sécurité à lancer aussi (avant `composer install --no-dev`, qui ret
 
 ### Première mise en ligne
 Suivre [`OVH.md` §1.9](../OVH.md). En résumé : base locale nettoyée et exportée, sessions vidées,
-`settings.local.php` de prod préparé depuis [`scaffold/settings.local.exemple.php`](scaffold/settings.local.exemple.php),
+`settings.local.php` de prod préparé depuis [`scaffold/settings.local.exemple.php`](scaffold/settings.local.exemple.php)
+(identité de l'orchestre comprise, §1 bis) et logo déposé dans `web/sites/default/files/`,
 envoi FileZilla de `config/`, `private/`, `vendor/`, `web/`, `composer.json`, `composer.lock`, import de la base,
 vérifications. Les pupitres partent avec la base et sont réalignés sur `pupitres.yml` au premier vidage des caches.
 

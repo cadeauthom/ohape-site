@@ -25,7 +25,31 @@ $databases['default']['default'] = [
 // Longue chaîne aléatoire, propre à la production : openssl rand -base64 55
 $settings['hash_salt'] = 'A_REMPLIR';
 
-$settings['trusted_host_patterns'] = ['^partitions\\.ohape\\.fr$'];
+$settings['trusted_host_patterns'] = ['^partitions\\.A_REMPLIR\\.fr$'];
 
 // Aucun détail technique affiché aux visiteurs en cas d'erreur.
 $config['system.logging']['error_level'] = 'hide';
+
+// Identité de l'orchestre : rien de tout cela n'est dans le code partagé.
+// Tout est facultatif ; sans réglage, le site reste neutre.
+$settings['partotheque'] = [
+  // Nom court, affiché dans le bandeau et la note sur les données.
+  'orchestre' => 'A_REMPLIR',
+  // Adresse à écrire aux musiciens (page de connexion, aide, emails).
+  'contact' => 'A_REMPLIR@exemple.fr',
+  // Couleur principale (#rrggbb) ; le texte posé dessus s'adapte.
+  'couleur' => '#7a8794',
+  // Logo, depuis le dossier web/ : à déposer une fois dans
+  // web/sites/default/files/ (dossier jamais écrasé par la synchronisation).
+  'logo' => 'sites/default/files/logo.png',
+  // Hébergeur, cité dans la note sur les données.
+  'hebergeur' => 'OVHcloud',
+  // Liste des pupitres propre à l'orchestre (facultatif ; sinon celle du
+  // module) : chemin depuis le dossier du projet, hors de web/.
+  // 'pupitres' => 'pupitres.yml',
+];
+// Nom du site (titre des pages et des emails) et adresse d'envoi des emails.
+$config['system.site']['name'] = 'Partothèque A_REMPLIR';
+$config['system.site']['mail'] = 'A_REMPLIR@exemple.fr';
+// Alertes de sécurité de Drupal.
+$config['update.settings']['notification']['emails'] = ['A_REMPLIR@exemple.fr'];

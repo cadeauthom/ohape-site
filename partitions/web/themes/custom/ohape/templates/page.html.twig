@@ -2,8 +2,9 @@
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="{{ path('<front>') }}">
-      <img src="/{{ directory }}/logo.png" alt="" width="41" height="52">
-      <span><strong>OHAPE</strong> <span class="brand-sub">Partothèque</span></span>
+      {# Nom et logo : settings.local.php ($settings['partotheque']). #}
+      {% if logo_orchestre %}<img src="{{ logo_orchestre }}" alt="" height="52">{% endif %}
+      <span>{% if orchestre %}<strong>{{ orchestre }}</strong> {% endif %}<span class="brand-sub">Partothèque</span></span>
     </a>
     <div class="site-nav site-account">
       {{ page.account }}

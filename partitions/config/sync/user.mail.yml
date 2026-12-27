@@ -5,26 +5,26 @@ cancel_confirm:
   subject: "Demande d'annulation du compte [user:display-name] sur [site:name]"
   body: "[user:display-name]\r\n\r\nUne requête pour supprimer votre compte a été déposée sur [site:name].\r\n\r\nVous pouvez désormais supprimer votre compte sur [site:url-brief] en cliquant sur ce lien ou en copiant cette adresse dans un navigateur :\r\n\r\n[user:cancel-url]\r\n\r\nÀ noter : la suppression de votre compte n'est pas réversible.\r\n\r\nCe lien expire dans un délai d'une journée et rien ne se passera si vous ne l'utilisez pas.\r\n\r\n--  L'équipe de [site:name]"
 password_reset:
-  subject: 'Votre mot de passe pour les partitions de l’OHAPE'
+  subject: 'Votre mot de passe – [site:name]'
   body: |-
     Bonjour,
 
-    Voici un lien pour choisir un nouveau mot de passe sur la partothèque de l’OHAPE. Il est valable 7 jours et utilisable une seule fois :
+    Voici un lien pour choisir un nouveau mot de passe sur [site:name]. Il est valable 7 jours et utilisable une seule fois :
     [user:one-time-login-url]
 
     Votre identifiant : [user:name]
 
     Si vous n’avez rien demandé, ignorez cet email : votre mot de passe actuel reste valable.
 
-    Une question ? Écrivez à ohape91@gmail.com.
+    Une question ? Écrivez à [partotheque:contact].
 
-    L’OHAPE
+    [site:name]
 register_admin_created:
-  subject: 'Votre accès aux partitions de l’OHAPE'
+  subject: 'Votre accès – [site:name]'
   body: |-
     Bonjour,
 
-    Un compte a été créé pour vous sur la partothèque de l’OHAPE.
+    Un compte a été créé pour vous sur [site:name].
 
     Votre identifiant : [user:name]
 
@@ -33,9 +33,9 @@ register_admin_created:
 
     Ensuite, connectez-vous ici : [site:login-url]
 
-    Une question ? Écrivez à ohape91@gmail.com.
+    Une question ? Écrivez à [partotheque:contact].
 
-    L’OHAPE
+    [site:name]
 register_no_approval_required:
   subject: 'Détails du compte [user:display-name] sur [site:name]'
   body: "[user:display-name],\r\n\r\nNous vous remercions pour votre inscription sur [site:name]. Vous pouvez maintenant vous connecter en utilisant le lien ci-dessous ou en le copiant dans votre navigateur : \r\n\r\n[user:one-time-login-url]\r\n\r\nCe lien ne peut être utilisé qu'une seule fois et vous redirigera vers une page où vous pourrez choisir votre mot de passe.\r\n\r\nAprès avoir choisi votre mot de passe, vous pourrez vous connecter sur [site:login-url] en utilisant : \r\n\r\nNom d'utilisateur : [user:name]\r\nmot de passe : Votre mot de passe\r\n\r\n--  L'équipe de [site:name]"

@@ -2,8 +2,8 @@ _core:
   default_config_hash: z5BsBzb3kCImKtg0mI-4meZ3rMj0gKf28dYRgN0Adug
 langcode: fr
 uuid: e34ed028-a467-4beb-98f7-6b30c0cc8579
-name: 'Partothèque OHAPE'
-mail: contact@ohape.fr
+name: Partothèque
+mail: contact@example.org
 slogan: ''
 page:
   403: /user/login

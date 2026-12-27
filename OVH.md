@@ -145,15 +145,17 @@ Prérequis : base créée (§1.2) et multisite sur `partitions/web` avec SSL (§
    `cache:rebuild` vide les caches (il ne reste que des données techniques, régénérées en prod) ;
    `TRUNCATE sessions` évite d'envoyer en prod les sessions ouvertes en local (comptes d'essai, admin).
    Ce fichier contient les comptes : ne pas le partager, le supprimer après l'import (`*.sql.gz` est ignoré par git).
-3. **Réglages de production** : copier `scaffold/settings.local.exemple.php` hors du dépôt, remplir les `A_REMPLIR`.
+3. **Réglages de production** : copier `scaffold/settings.local.exemple.php` hors du dépôt, remplir les `A_REMPLIR`,
+   y compris l'identité de l'OHAPE en fin de fichier (nom, contact, couleur `#ff9632`, logo : `partitions/README.md` §1 bis).
 4. **FileZilla** : envoyer dans `partitions/` les dossiers `config/`, `private/`, `vendor/`, `web/` et les fichiers
    `composer.json`, `composer.lock`. **Ne pas envoyer** `.ddev/` ni `web/sites/default/settings.ddev.php`.
    Attention : `web/.htaccess` est un fichier caché, vérifier qu'il est bien arrivé.
-5. Envoyer le fichier de réglages complété sous le nom `web/sites/default/settings.local.php`.
+5. Envoyer le fichier de réglages complété sous le nom `web/sites/default/settings.local.php`, et le logo dans
+   `web/sites/default/files/logo.png` (il n'est pas dans git : copie locale au même endroit).
 6. **Base** : phpMyAdmin (Bases de données > « … ») > choisir la base **partitions** (jamais `ohapebdd`) > Importer
    `partitions-prod.sql.gz`.
 7. **Vérifier** :
-   - `https://partitions.ohape.fr` affiche la page de connexion ;
+   - `https://partitions.ohape.fr` affiche la page de connexion, avec le logo, « OHAPE » et l'orange ;
    - `http://partitions.ohape.fr/concerts` renvoie vers la même adresse en `https://` (règle en tête de `web/.htaccess`). Si le
      navigateur annonce « trop de redirections », retirer ce bloc et chercher la cause ;
    - `https://partitions.ohape.fr/core/install.php` répond « Forbidden » ;

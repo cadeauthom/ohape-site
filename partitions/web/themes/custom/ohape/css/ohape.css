@@ -1,17 +1,20 @@
-/* Orange du site OHAPE : #ff9632. Trop clair pour du texte sur fond blanc :
-   les liens du thème clair utilisent une version foncée. */
+/* Couleur de l'orchestre (--orange, nom historique) et texte lisible dessus
+   (--on-orange) : réglées dans settings.local.php, injectées dans la page.
+   Les autres teintes en sont déduites. Une couleur claire est illisible en
+   texte sur fond blanc : les liens du thème clair en prennent une version foncée. */
 :root {
   color-scheme: light;
-  --orange: #ff9632;
+  --orange: #7a8794;
   --on-orange: #1a1206;
+  --orange-clair: color-mix(in srgb, var(--orange) 75%, white);
   --bg: #faf8f5;
   --surface: #fff;
   --text: #221e1a;
   --muted: #655d54;
   --line: #ded7ce;
   --control: #8b8176;
-  --link: #9c4600;
-  --hover: #fff1e2;
+  --link: color-mix(in srgb, var(--orange) 55%, black);
+  --hover: color-mix(in srgb, var(--orange) 12%, white);
   --ok: #1d6b35;
   --error: #b3261e;
 }
@@ -23,8 +26,8 @@
   --muted: #b5aca1;
   --line: #3a352f;
   --control: #8b8176;
-  --link: #ff9632;
-  --hover: #2c251d;
+  --link: var(--orange-clair);
+  --hover: color-mix(in srgb, var(--orange) 15%, #1f1c19);
   --ok: #7fd197;
   --error: #ff9c92;
 }
@@ -37,8 +40,8 @@
     --muted: #b5aca1;
     --line: #3a352f;
     --control: #8b8176;
-    --link: #ff9632;
-    --hover: #2c251d;
+    --link: var(--orange-clair);
+    --hover: color-mix(in srgb, var(--orange) 15%, #1f1c19);
     --ok: #7fd197;
     --error: #ff9c92;
   }
@@ -56,7 +59,7 @@ h1 { font-size: 1.4rem; line-height: 1.2; margin: 0 0 .75rem; }
 .site-header { background: #111; color: #fff; border-bottom: 3px solid var(--orange); }
 .site-header > .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1.5rem; padding-block: .35rem; }
 .brand { display: flex; align-items: center; gap: .75rem; color: #fff; text-decoration: none; }
-.brand strong { color: var(--orange); font-size: 1.35rem; letter-spacing: .06em; }
+.brand strong { color: var(--orange-clair); font-size: 1.35rem; letter-spacing: .06em; }
 .brand-sub { margin-left: .35rem; }
 .site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.1rem; }
 .site-nav ul { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; list-style: none; margin: 0; padding: 0; }
@@ -72,7 +75,7 @@ label { display: block; font-weight: 600; margin-bottom: .2rem; }
 input:not([type="submit"], [type="checkbox"], [type="radio"], [type="file"]), select, textarea {
   width: 100%; min-height: 2.25rem; padding: .3rem .55rem; border: 1px solid var(--control); border-radius: 4px; background: var(--surface); color: var(--text); font: inherit; }
 .button, input[type="submit"] { min-height: 2.25rem; padding: .3rem .9rem; border: 0; border-radius: 4px; background: var(--orange); color: var(--on-orange); font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
-.button:hover, input[type="submit"]:hover { background: #ffad5c; }
+.button:hover, input[type="submit"]:hover { background: color-mix(in srgb, var(--orange) 80%, white); }
 .user-login-form, .user-pass { max-width: 26rem; }
 .views-exposed-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem .75rem; margin-bottom: 1rem; }
 .views-exposed-form .form-item { flex: 1 1 14rem; margin: 0; }

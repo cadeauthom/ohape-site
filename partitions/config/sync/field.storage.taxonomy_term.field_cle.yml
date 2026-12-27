@@ -1,0 +1,21 @@
+uuid: 5b724d44-8eb8-47eb-9bd1-6ef224ff8429
+langcode: fr
+status: true
+dependencies:
+  module:
+    - taxonomy
+id: taxonomy_term.field_cle
+field_name: field_cle
+entity_type: taxonomy_term
+type: string
+settings:
+  max_length: 64
+  case_sensitive: true
+  is_ascii: true
+module: core
+locked: false
+cardinality: 1
+translatable: false
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

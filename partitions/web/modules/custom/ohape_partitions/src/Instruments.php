@@ -9,7 +9,8 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 /**
  * Pupitres et instruments, y compris ceux ajoutés par l'administrateur.
  *
- * Les ajouts sont dans le pupitre (field_instruments, séparés par des virgules).
+ * Les ajouts sont dans le pupitre (field_instruments, séparés par des virgules),
+ * sa clé fixe dans field_cle.
  */
 final class Instruments {
 
@@ -25,25 +26,29 @@ final class Instruments {
   }
 
   /**
-   * Titre et pupitres lus dans un nom de fichier.
+   * Titre et pupitres lus dans un nom de fichier (pupitres : clés).
    */
   public function lire(string $filename): array {
     $ajouts = [];
     foreach ($this->pupitres() as $pupitre) {
-      $ajouts[(string) $pupitre->label()] = self::liste((string) $pupitre->get('field_instruments')->value);
+      $cle = (string) $pupitre->get('field_cle')->value;
+      if ($cle !== '') {
+        $ajouts[$cle] = self::liste((string) $pupitre->get('field_instruments')->value);
+      }
     }
     return PupitreGuesser::parse($filename, array_filter($ajouts));
   }
 
   /**
-   * Tous les noms reconnus : pupitre => ['base' => …, 'ajouts' => …].
+   * Tous les noms reconnus : id => ['nom', 'cle', 'base', 'ajouts'].
    */
   public function reconnus(): array {
     $noms = [];
     foreach ($this->pupitres() as $id => $pupitre) {
       $noms[$id] = [
         'nom' => (string) $pupitre->label(),
-        'base' => PupitreGuesser::BASE[(string) $pupitre->label()] ?? '',
+        'cle' => (string) $pupitre->get('field_cle')->value,
+        'base' => PupitreGuesser::BASE[(string) $pupitre->get('field_cle')->value] ?? '',
         'ajouts' => implode(', ', self::liste((string) $pupitre->get('field_instruments')->value)),
       ];
     }

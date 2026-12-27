@@ -128,7 +128,8 @@ Deux usages, **deux points d'entrée séparés** :
   le déduire du nom de fichier via une table d'alias
   (« clar », « cl. », « clarinette » → Clarinettes ; « tuba », « euph », « saxhorn » → Basses/Euphoniums ;
   « cond », « conducteur », « score » → Conducteur…). Harpe, violoncelle, guitare… → **Autre**.
-  **Pupitres et instruments ajoutés : fichier versionné `ohape_partitions/pupitres.yml`**, seule source. Le site aligne
+  **Pupitres et instruments ajoutés : fichier versionné `ohape_partitions/pupitres.yml`** (clé fixe en anglais → `field_cle`,
+  `nom` affiché libre, `ajouts`), seule source ; un autre fichier possible via le réglage `pupitres` de `settings.local.php`. Le site aligne
   les termes Pupitre (ordre, `field_instruments`) dessus à chaque vidage des caches et après chaque import de config
   (`PupitresFichier`) ; un fichier en erreur ne change rien ; un pupitre retiré n'est supprimé que s'il est inutilisé.
   `/gestion/instruments` n'est plus qu'une consultation. Vérifier le fichier avec `tests/pupitres.php` (et la lecture des

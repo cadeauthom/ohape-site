@@ -54,12 +54,12 @@ final class PartitionHooks {
 
     $media->setName($filename);
 
-    $noms = $this->instruments->lire($filename)['pupitres'];
-    if ($noms && $media->get('field_pupitres')->isEmpty()) {
+    $cles = $this->instruments->lire($filename)['pupitres'];
+    if ($cles && $media->get('field_pupitres')->isEmpty()) {
       $ids = $this->entityTypeManager->getStorage('taxonomy_term')->getQuery()
         ->accessCheck(FALSE)
         ->condition('vid', 'pupitre')
-        ->condition('name', $noms, 'IN')
+        ->condition('field_cle', $cles, 'IN')
         ->sort('weight')
         ->execute();
       $media->set('field_pupitres', array_values($ids));

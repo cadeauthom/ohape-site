@@ -69,30 +69,39 @@ dans un fichier versionné, qui est la **seule source** :
 Pour chaque pupitre, dans l'ordre d'affichage du site :
 
 ```yaml
-Percussions:
+percussion:
+  nom: Percussions
   # Reconnus d'office : percussions, perc, batterie, … (fixés dans le code)
   ajouts: [tambour, tambourin]
 ```
 
-- **Le nom** (`Percussions:`) : celui affiché aux musiciens.
+- **La clé** (`percussion:`) : identifiant interne, en minuscules sans accent. Elle ne change jamais
+  (elle relie le code, la base et le fichier).
+- **`nom`** : le nom affiché aux musiciens, libre (changer de langue ou d'orthographe = changer `nom:`).
 - **Le commentaire « Reconnus d'office »** : les noms d'instruments déjà reconnus par le code
   (`PupitreGuesser`). Ne pas le modifier : le script de vérification le compare au code.
 - **`ajouts`** : les noms d'instruments à reconnaître **en plus** dans les noms de fichiers.
 
+Un autre orchestre peut garder son propre fichier hors du module : réglage `'pupitres'` de
+`settings.local.php` (§1 bis), vérifié par `tests/pupitres.php chemin/du/fichier.yml`.
+
 ### Modifier la liste
 1. Éditer `pupitres.yml` :
-   - **ajouter un instrument** : compléter `ajouts: [...]` sur la ligne du bon pupitre ;
-   - **ajouter un pupitre** : un nouveau bloc, avant `Conducteur` ;
+   - **ajouter un instrument** : compléter `ajouts: [...]` dans le bloc du bon pupitre ;
+   - **ajouter un pupitre** : un nouveau bloc, avant `score` ;
      ```yaml
-     Accordéons:
+     accordions:
+       nom: Accordéons
        ajouts: [accordéon, accordion, bandonéon]
      ```
+   - **renommer un pupitre** : changer seulement `nom:` (partitions et musiciens suivent) ;
    - **changer l'ordre** : déplacer le bloc ;
    - **retirer un pupitre ajouté** : supprimer son bloc. Il est supprimé du site s'il n'a ni partition ni
      musicien ; sinon il est gardé (en fin de liste) avec un avertissement, le temps de reclasser.
 2. Règles (contrôlées par le script) :
-   - les 13 pupitres reconnus d'office (Flûtes … Autre) restent, **sous leur nom exact** : le code les utilise ;
-   - `Conducteur` puis `Autre` restent les deux derniers ;
+   - les 13 clés reconnues d'office (`flutes` … `other`) restent : le code les utilise ;
+   - `score` (Conducteur) puis `other` (Autre) restent les deux derniers ;
+   - clé en minuscules (`a-z`, chiffres, `_`), nom non vide et unique ;
    - pas de nom d'instrument déjà reconnu ailleurs, ni écrit deux fois, ni d'une seule lettre ;
    - inutile d'écrire les pluriels en « s », les majuscules ou les accents.
 3. Vérifier (dans `partitions/`) :
@@ -106,6 +115,9 @@ Percussions:
 
 Si le fichier contient une erreur, le site **ne change rien** aux pupitres et affiche un avertissement
 (au vidage des caches ou à l'import) : une faute de frappe ne peut pas effacer la liste.
+
+Base existante sans clés (avant le champ `field_cle`) : l'import de la configuration crée le champ, puis
+l'alignement retrouve chaque pupitre par son nom et lui attribue sa clé ; rien n'est recréé.
 
 **Renommer** un pupitre ajouté revient à en créer un nouveau : l'ancien est gardé tant qu'il a des
 partitions. Reclasser ses partitions (page À valider / Modifier), puis vider les caches.

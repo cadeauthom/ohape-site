@@ -32,17 +32,18 @@ final class InstrumentsForm extends FormBase {
     $form['#attributes']['class'][] = 'instruments';
     $form['aide'] = [
       '#markup' => '<p>Quand un PDF est envoyé, le site cherche un nom d’instrument dans le nom du fichier pour choisir le pupitre.</p>'
-        . '<p>Cette liste est fixée par le fichier <code>pupitres.yml</code> du site : pour ajouter un pupitre ou un instrument, '
+        . '<p>Cette liste est fixée par le fichier des pupitres (<code>pupitres.yml</code>) : pour ajouter un pupitre ou un instrument, '
         . 'demandez à l’administrateur du site. Les changements sont appliqués à la mise en ligne suivante.</p>',
     ];
     $form['pupitres'] = [
       '#type' => 'table',
-      '#header' => ['Pupitre', 'Reconnus d’office', 'Ajouts', 'Partitions'],
+      '#header' => ['Pupitre', 'Clé', 'Reconnus d’office', 'Ajouts', 'Partitions'],
       '#empty' => 'Aucun pupitre : videz les caches pour appliquer pupitres.yml.',
     ];
     foreach ($this->instruments->reconnus() as $id => $ligne) {
       $form['pupitres'][$id] = [
         'nom' => ['#plain_text' => $ligne['nom']],
+        'cle' => ['#plain_text' => $ligne['cle'] ?: '–'],
         'base' => ['#plain_text' => $ligne['base'] ?: '–'],
         'ajouts' => ['#plain_text' => $ligne['ajouts'] ?: '–'],
         'partitions' => ['#plain_text' => (string) $this->entityTypeManager->getStorage('media')->getQuery()

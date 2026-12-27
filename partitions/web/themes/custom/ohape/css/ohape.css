@@ -239,10 +239,11 @@ main :has(> li > a.button) > li { margin: 0; }
 main:has(form.instruments), body:has(form.instruments) .site-header .wrap { max-width: 76rem; }
 .instruments :is(th, td) { overflow-wrap: normal; }
 main form.instruments .form-wrapper { max-width: none; }
-.instruments td:nth-child(2) { color: var(--muted); font-size: .9rem; }
+.instruments td:nth-child(2) { color: var(--muted); font-family: ui-monospace, monospace; font-size: .85rem; }
+.instruments td:nth-child(3) { color: var(--muted); font-size: .9rem; }
 .instruments td .form-item { margin: 0; }
 .instruments td input[type="number"] { width: 4.5rem; }
-@media (max-width: 50rem) { .instruments table { position: relative; display: block; overflow-x: auto; } .instruments td:nth-child(-n+3) { min-width: 11rem; } }
+@media (max-width: 50rem) { .instruments table { position: relative; display: block; overflow-x: auto; } .instruments td:is(:nth-child(1), :nth-child(3), :nth-child(4)) { min-width: 11rem; } }
 
 /* Programme d'un concert. */
 .programme { max-height: 24rem; overflow-y: auto; margin-top: .5rem; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }

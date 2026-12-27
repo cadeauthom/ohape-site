@@ -9,10 +9,11 @@ use Drupal\Core\Messenger\MessengerInterface;
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * Pupitres et instruments ajoutés, lus dans pupitres.yml (versionné).
+ * Pupitres et instruments ajoutés, lus dans pupitres.yml.
  *
  * Le fichier est la seule source : les termes du vocabulaire « Pupitre »
- * sont alignés dessus à chaque vidage des caches.
+ * sont alignés dessus à chaque vidage des caches. Chaque pupitre a une clé
+ * fixe (field_cle) et un nom affiché libre.
  */
 final class PupitresFichier {
 
@@ -23,76 +24,101 @@ final class PupitresFichier {
     private readonly MessengerInterface $messenger,
   ) {}
 
+  /**
+   * Liste propre à l'orchestre (settings.local.php), sinon celle du module.
+   */
   public static function chemin(): string {
-    return dirname(__DIR__) . '/pupitres.yml';
+    return Identite::pupitres() ?? dirname(__DIR__) . '/pupitres.yml';
   }
 
   /**
-   * Lit le fichier : nom du pupitre => noms ajoutés, dans l'ordre du fichier.
+   * Lit le fichier, dans son ordre : clé => ['nom' => …, 'ajouts' => […]].
    *
-   * @return array<string, string[]>
+   * @return array<string, array{nom: string, ajouts: string[]}>
    */
   public static function lire(?string $chemin = NULL): array {
-    $data = Yaml::parseFile($chemin ?? self::chemin());
+    $chemin ??= self::chemin();
+    if (!is_file($chemin)) {
+      throw new \UnexpectedValueException("fichier introuvable : $chemin");
+    }
+    $data = Yaml::parseFile($chemin);
     if (!is_array($data)) {
-      throw new \UnexpectedValueException('pupitres.yml est vide ou mal écrit.');
+      throw new \UnexpectedValueException('le fichier est vide ou mal écrit.');
     }
     $liste = [];
-    foreach ($data as $nom => $valeurs) {
+    foreach ($data as $cle => $valeurs) {
+      $cle = trim((string) $cle);
+      if (!is_array($valeurs)) {
+        throw new \UnexpectedValueException("« $cle » : il manque « nom: » et « ajouts: » en dessous (avec deux espaces devant).");
+      }
       $ajouts = $valeurs['ajouts'] ?? [];
       if (!is_array($ajouts)) {
-        throw new \UnexpectedValueException("« $nom » : « ajouts » doit être une liste entre crochets, par ex. [tambour, tambourin].");
+        throw new \UnexpectedValueException("« $cle » : « ajouts » doit être une liste entre crochets, par ex. [tambour, tambourin].");
       }
-      $liste[trim((string) $nom)] = array_values(array_filter(array_map(static fn($mot) => trim((string) $mot), $ajouts), static fn($mot) => $mot !== ''));
+      $liste[$cle] = [
+        'nom' => trim((string) ($valeurs['nom'] ?? '')),
+        'ajouts' => array_values(array_filter(array_map(static fn($mot) => trim((string) $mot), $ajouts), static fn($mot) => $mot !== '')),
+      ];
     }
     return $liste;
   }
 
   /**
-   * Erreurs de la liste (mêmes règles que l'ancien formulaire Instruments).
+   * Instruments ajoutés, par clé de pupitre (pour PupitreGuesser::parse).
    *
-   * @param array<string, string[]> $liste
+   * @return array<string, string[]>
+   */
+  public static function ajouts(array $liste): array {
+    return array_filter(array_map(static fn($pupitre) => $pupitre['ajouts'], $liste));
+  }
+
+  /**
+   * Erreurs de la liste.
+   *
+   * @param array<string, array{nom: string, ajouts: string[]}> $liste
    *
    * @return string[]
    */
   public static function erreurs(array $liste): array {
     $erreurs = [];
     $noms = [];
-    foreach (array_keys($liste) as $nom) {
-      $cle = PupitreGuesser::key($nom);
-      if ($cle === '') {
-        $erreurs[] = 'Un pupitre n’a pas de nom.';
+    foreach ($liste as $cle => ['nom' => $nom]) {
+      if (!preg_match('/^[a-z][a-z0-9_]*$/', $cle)) {
+        $erreurs[] = "La clé « $cle » doit être en minuscules sans accent (lettres, chiffres, _), commencer par une lettre.";
       }
-      elseif (isset($noms[$cle])) {
-        $erreurs[] = "Le pupitre « $nom » est écrit deux fois.";
+      $simple = PupitreGuesser::key($nom);
+      if ($simple === '') {
+        $erreurs[] = "Le pupitre « $cle » n’a pas de nom (ligne « nom: »).";
       }
-      $noms[$cle] = TRUE;
+      elseif (isset($noms[$simple])) {
+        $erreurs[] = "Le nom « $nom » est donné à deux pupitres ({$noms[$simple]} et $cle).";
+      }
+      $noms[$simple] = $cle;
     }
     foreach (array_keys(PupitreGuesser::BASE) as $base) {
       if (!array_key_exists($base, $liste)) {
-        $erreurs[] = "Le pupitre « $base » est reconnu d’office : il doit rester dans la liste, sous ce nom exact.";
+        $erreurs[] = "Le pupitre « $base » est reconnu d’office : il doit rester dans la liste, avec cette clé exacte.";
       }
     }
-    $fin = array_slice(array_keys($liste), -2);
-    if ($fin !== ['Conducteur', PupitreGuesser::AUTRE]) {
-      $erreurs[] = 'Conducteur puis Autre doivent être les deux derniers pupitres.';
+    if (array_slice(array_keys($liste), -2) !== [PupitreGuesser::CONDUCTEUR, PupitreGuesser::AUTRE]) {
+      $erreurs[] = PupitreGuesser::CONDUCTEUR . ' puis ' . PupitreGuesser::AUTRE . ' doivent être les deux derniers pupitres.';
     }
     $mots = [];
-    foreach ($liste as $nom => $ajouts) {
+    foreach ($liste as $cle => ['ajouts' => $ajouts]) {
       foreach ($ajouts as $mot) {
         $simple = PupitreGuesser::mot($mot);
         if (strlen($simple) < 2) {
-          $erreurs[] = "$nom : « $mot » est trop court pour être reconnu.";
+          $erreurs[] = "$cle : « $mot » est trop court pour être reconnu.";
           continue;
         }
         if (isset($mots[$simple])) {
-          $erreurs[] = "$nom : « $mot » est écrit deux fois ({$mots[$simple]} et $nom).";
+          $erreurs[] = "$cle : « $mot » est écrit deux fois ({$mots[$simple]} et $cle).";
         }
-        $mots[$simple] = $nom;
-        // « Autre » est un fourre-tout : on peut en sortir la harpe.
+        $mots[$simple] = $cle;
+        // « other » est un fourre-tout : on peut en sortir la harpe.
         $deja = array_diff(PupitreGuesser::parse($mot)['pupitres'], [PupitreGuesser::AUTRE]);
         if ($deja) {
-          $erreurs[] = "$nom : « $mot » est déjà reconnu dans " . implode(', ', $deja) . '.';
+          $erreurs[] = "$cle : « $mot » est déjà reconnu dans " . implode(', ', $deja) . '.';
         }
       }
     }
@@ -105,33 +131,48 @@ final class PupitresFichier {
    * Un fichier en erreur ne change rien (message d'avertissement).
    */
   public function synchroniser(): void {
+    $storage = $this->entityTypeManager->getStorage('taxonomy_term');
+    $champs = $this->entityTypeManager->getStorage('field_config')->load('taxonomy_term.pupitre.field_cle');
+    if (!$champs) {
+      // Code déployé, configuration pas encore importée.
+      $this->messenger->addWarning('Pupitres inchangés : importer la configuration (champ « Clé » manquant), puis vider les caches.');
+      return;
+    }
     try {
       $liste = self::lire();
     }
     catch (\Throwable $e) {
-      $this->messenger->addWarning('pupitres.yml illisible, pupitres inchangés : ' . $e->getMessage());
+      $this->messenger->addWarning('Liste des pupitres illisible, pupitres inchangés : ' . $e->getMessage());
       return;
     }
     if ($erreurs = self::erreurs($liste)) {
-      $this->messenger->addWarning('pupitres.yml contient des erreurs, pupitres inchangés : ' . implode(' ', $erreurs));
+      $this->messenger->addWarning('La liste des pupitres contient des erreurs, pupitres inchangés : ' . implode(' ', $erreurs));
       return;
     }
 
-    $storage = $this->entityTypeManager->getStorage('taxonomy_term');
-    $existants = [];
+    // Termes existants, par clé ; les anciens (sans clé) par nom.
+    $parCle = $parNom = [];
     foreach ($this->instruments->pupitres() as $terme) {
-      $existants[(string) $terme->label()] = $terme;
+      $cle = (string) $terme->get('field_cle')->value;
+      if ($cle !== '') {
+        $parCle[$cle] = $terme;
+      }
+      else {
+        $parNom[(string) $terme->label()] = $terme;
+      }
     }
 
     $ajoutsChanges = FALSE;
     $poids = 0;
-    foreach ($liste as $nom => $ajouts) {
-      $terme = $existants[$nom] ?? $storage->create(['vid' => 'pupitre', 'name' => $nom]);
-      unset($existants[$nom]);
+    foreach ($liste as $cle => ['nom' => $nom, 'ajouts' => $ajouts]) {
+      $terme = $parCle[$cle] ?? $parNom[$nom] ?? $storage->create(['vid' => 'pupitre']);
+      unset($parCle[$cle], $parNom[$nom]);
       $texte = implode(', ', $ajouts) ?: NULL;
       $avant = $terme->get('field_instruments')->value ?: NULL;
-      if ($terme->isNew() || $terme->getWeight() !== $poids || $avant !== $texte) {
+      if ($terme->isNew() || $terme->get('field_cle')->value !== $cle || $terme->label() !== $nom || $terme->getWeight() !== $poids || $avant !== $texte) {
         $ajoutsChanges = $ajoutsChanges || $avant !== $texte;
+        $terme->set('field_cle', $cle);
+        $terme->setName($nom);
         $terme->setWeight($poids);
         $terme->set('field_instruments', $texte);
         $terme->save();
@@ -140,14 +181,15 @@ final class PupitresFichier {
     }
 
     // Pupitres absents du fichier : supprimés s'ils ne servent à rien.
-    foreach ($existants as $nom => $terme) {
+    foreach ([...array_values($parCle), ...array_values($parNom)] as $terme) {
+      $nom = (string) $terme->label();
       $partitions = $this->compte('media', 'field_pupitres', $terme->id());
       $musiciens = $this->compte('user', 'field_pupitre', $terme->id());
       if (!$partitions && !$musiciens) {
         $terme->delete();
         continue;
       }
-      $this->messenger->addWarning("Le pupitre « $nom » n’est plus dans pupitres.yml mais il est gardé : $partitions partition(s), $musiciens musicien(s). Les reclasser, puis vider les caches.");
+      $this->messenger->addWarning("Le pupitre « $nom » n’est plus dans la liste des pupitres mais il est gardé : $partitions partition(s), $musiciens musicien(s). Les reclasser, puis vider les caches.");
       if ($terme->getWeight() !== $poids) {
         $terme->setWeight($poids)->save();
       }

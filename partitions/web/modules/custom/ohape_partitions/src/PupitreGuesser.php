@@ -27,7 +27,7 @@ final class PupitreGuesser {
     'Percussions' => 'percussions, percu, percus, perc, batterie, drums, drum set, bass drum, timbales, timpani, xylophone, xylo, glockenspiel, glock, vibraphone, marimba, mallets, caisse claire, grosse caisse, cymbales, tambour, tambourin, tambourine, conga, bongo, triangle, claves, maracas, shaker, wood block, temple block, cloches, tubular bells',
     'Piano' => 'piano, pno',
     'Conducteur' => 'conducteur, cond, direction, score, full score',
-    self::AUTRE => 'harpe, harp, célesta, violoncelle, cello, guitare, chœur, choeur, chorale, chorus, chor, choir, voix, orgue',
+    self::AUTRE => 'harpe, harp, célesta, violoncelle, cello, guitare, chœur, choeur, chorale, chorus, chor, choir, voix, orgue, parties additionnelles, parties supplémentaires, additional parts, extra parts',
   ];
 
   /**
@@ -51,7 +51,7 @@ final class PupitreGuesser {
     ['Basses/Euphoniums', 'tubas?|(?:contre ?)?basses?(?: (?:a cordes?|cordes?|electriques?))?|cb|(?:(?:string|double|electric) )?bass|sousaphones?'],
     ['Basses/Euphoniums', 'bar[iy]tons?|baritones?'],
     ['Piano', 'pianos?|pno'],
-    [self::AUTRE, 'harpes?|harps?|celesta|violoncelles?|cellos?|guitares?|chours?|choeurs?|chorales?|chorus|chor|choirs?|voix|orgues?'],
+    [self::AUTRE, 'harpes?|harps?|celesta|violoncelles?|cellos?|guitares?|chours?|choeurs?|chorales?|chorus|chor|choirs?|voix|orgues?|parties? (?:additionnelles?|supplementaires?)|(?:additional|extra) parts?'],
   ];
 
   /**

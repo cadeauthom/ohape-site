@@ -18,10 +18,13 @@
 
     const boxes = [...form.querySelectorAll('[data-cocher]')];
     const members = (b) => rows.filter((row) => b.dataset.cocher === 'tout' || row.dataset.ligne === b.dataset.cocher);
+    // Sans ligne cochée, la barre reste visible mais inactive.
+    const lotButtons = [...form.querySelectorAll('[name="valider_lot"], [name="supprimer_lot"]')];
     const count = () => {
       const n = checked().length;
-      bar.hidden = n === 0;
-      bar.querySelector('[data-lot-compte]').textContent = n > 1 ? `Changer les ${n} lignes cochées :` : 'Changer la ligne cochée :';
+      bar.querySelector('[data-lot-compte]').textContent = n ? `${n} cochée${n > 1 ? 's' : ''}` : 'Aucune cochée';
+      bar.querySelectorAll('select, input').forEach((e) => { e.disabled = n === 0; });
+      lotButtons.forEach((b) => { b.disabled = n === 0; });
       boxes.forEach((b) => {
         const list = members(b);
         const on = list.filter((row) => box(row).checked).length;
@@ -51,6 +54,7 @@
         extra.querySelectorAll('input').forEach((input, i) => {
           input.value = '';
           input.setAttribute('aria-label', 'Nouveau titre');
+          input.placeholder = 'Nouveau titre';
           input.addEventListener('input', () => checked().forEach((row) => {
             row.querySelectorAll(`[data-nouveau="${name}"] input`)[i].value = input.value;
           }));
@@ -85,6 +89,7 @@
       const text = event.target.dataset.confirmer;
       if (text && !window.confirm(text)) event.preventDefault();
     });
+    bar.hidden = false;
     rows.forEach(refresh);
     count();
   });

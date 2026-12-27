@@ -92,20 +92,27 @@ final class ValiderForm extends FormBase {
     $form['#attributes']['class'][] = 'validation';
     $form['#attached']['library'][] = 'ohape_partitions/valider';
 
-    // En premier : la touche Entrée enregistre, elle ne valide rien.
-    $form['actions'] = [
+    // Barre unique, toujours visible : choix appliqués aux lignes cochées et
+    // boutons. Les boutons d'abord : la touche Entrée enregistre, elle ne
+    // valide rien (l'ordre affiché est fixé par la feuille de style).
+    $form['barre'] = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['barre']],
+    ];
+    $form['barre']['actions'] = [
       '#type' => 'container',
       '#attributes' => ['class' => ['form-actions']],
       'garder' => ['#type' => 'submit', '#value' => 'Enregistrer sans valider', '#attributes' => ['class' => ['button--secondary']]],
-      'valider' => ['#type' => 'submit', '#value' => 'Valider les lignes cochées', '#name' => 'valider_lot', '#action' => 'valider'],
+      'valider' => ['#type' => 'submit', '#value' => 'Valider la sélection', '#name' => 'valider_lot', '#action' => 'valider'],
       'supprimer' => [
-        '#type' => 'submit', '#value' => 'Supprimer les lignes cochées', '#name' => 'supprimer_lot', '#action' => 'supprimer',
+        '#type' => 'submit', '#value' => 'Supprimer la sélection', '#name' => 'supprimer_lot', '#action' => 'supprimer',
         '#attributes' => ['class' => ['button--danger'], 'data-confirmer' => 'Supprimer définitivement les fichiers cochés ?'],
       ],
     ];
-    $form['lot'] = [
+    // Rempli par valider.js ; caché sans JavaScript.
+    $form['barre']['lot'] = [
       '#type' => 'inline_template',
-      '#template' => '<div class="lot" data-lot-barre hidden><strong data-lot-compte></strong><div><label>Titre <select data-lot="titre"></select></label></div><div><label>Pupitre <select data-lot="pupitre"></select></label></div></div>',
+      '#template' => '<div class="lot" data-lot-barre hidden><span data-lot-compte></span><label>Titre <select data-lot="titre"></select></label><label>Pupitre <select data-lot="pupitre"></select></label></div>',
     ];
     if ($total > self::MAX) {
       $form['reste'] = ['#markup' => '<p>Les ' . self::MAX . ' premières partitions sur ' . $total . ' sont affichées. Les suivantes apparaîtront au fur et à mesure.</p>'];

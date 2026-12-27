@@ -9,14 +9,20 @@ envoi:
 zip:
   js:
     js/zip.js: {}
+  dependencies:
+    - ohape_partitions/plage
 valider:
   js:
     js/valider.js: {}
   dependencies:
     - core/drupalSettings
+    - ohape_partitions/plage
 programme:
   js:
     js/programme.js: {}
 tri:
   js:
     js/tri.js: {}
+plage:
+  js:
+    js/plage.js: {}

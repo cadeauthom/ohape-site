@@ -15,16 +15,16 @@ final class PupitreGuesser {
    * Pupitres d'origine, et noms que ALIASES reconnaît, pour l'affichage.
    */
   public const BASE = [
-    'Flûtes' => 'flûte, flûte alto, flûte basse, flute, alto flute, bass flute, flut, fl, piccolo, picc',
+    'Flûtes' => 'flûte, flûte alto, flûte basse, flute, alto flute, bass flute, flute bass, flut, fl, piccolo, picc',
     'Hautbois' => 'hautbois, htb, oboe, cor anglais, english horn',
     'Basson' => 'basson, contrebasson, bassoon, contrabassoon',
-    'Clarinettes' => 'clarinette, clarinette alto, clarinette basse, clarinette contrebasse, clarinet, bass clarinet, alto clarinet, clar, cl, cor de basset',
-    'Saxophones' => 'saxophone, sax, sax soprano, sax alto, sax ténor, sax baryton, sax basse, alto sax, tenor sax, baritone sax',
+    'Clarinettes' => 'clarinette, clarinette alto, clarinette basse, clarinette contrebasse, clarinet, bass clarinet, clarinet bass, alto clarinet, clar, cl, cor de basset',
+    'Saxophones' => 'saxophone, sax, sax soprano, sax alto, sax ténor, sax baryton, sax basse, sax bass, alto sax, tenor sax, baritone sax',
     'Trompettes' => 'trompette, trumpet, tpt, trp, cornet, bugle, flugelhorn',
     'Cors' => 'cor, horn, french horn',
     'Trombones' => 'trombone, trombone alto, trombone ténor, trombone basse, bass trombone, tb, tbn',
-    'Basses/Euphoniums' => 'tuba, basse, contrebasse, basse électrique, cb, bass, string bass, euphonium, euph, saxhorn, saxhorn basse, baryton, bariton, baritone, sousaphone',
-    'Percussions' => 'percussions, perc, batterie, drums, drum set, bass drum, timbales, timpani, xylophone, xylo, glockenspiel, glock, vibraphone, marimba, mallets, caisse claire, grosse caisse, cymbales',
+    'Basses/Euphoniums' => 'tuba, basse, contrebasse, basse électrique, guitare basse, bass guitar, cb, bass, string bass, euphonium, euph, saxhorn, saxhorn basse, baryton, bariton, baritone, sousaphone',
+    'Percussions' => 'percussions, percu, percus, perc, batterie, drums, drum set, bass drum, timbales, timpani, xylophone, xylo, glockenspiel, glock, vibraphone, marimba, mallets, caisse claire, grosse caisse, cymbales, tambour, tambourin, tambourine, conga, bongo, triangle, claves, maracas, shaker, wood block, temple block, cloches, tubular bells',
     'Piano' => 'piano, pno',
     'Conducteur' => 'conducteur, cond, direction, score, full score',
     self::AUTRE => 'harpe, harp, célesta, violoncelle, cello, guitare, chœur, choeur, chorale, chorus, chor, choir, voix, orgue',
@@ -38,16 +38,16 @@ final class PupitreGuesser {
    */
   private const ALIASES = [
     ['Conducteur', 'conducteur|cond|full score|score|direction'],
-    ['Basses/Euphoniums', 'sax ?horns?(?: (?:basses?|bar[iy]tons?|altos?))?|euph(?:onium)?s?'],
-    ['Clarinettes', 'cl(?:ar(?:inettes?)?)?s? (?:contre ?(?:basses?|altos?)|b(?:asses?)?|altos?)|(?:contra ?)?(?:bass|alto) cl(?:arinets?)?|cors? de basset|clarinettes?|clarinets?|clars?|cl'],
-    ['Saxophones', 'sax(?:o(?:phone)?)?s? (?:sopran(?:ino|o)s?|altos?|tenors?|bar(?:y(?:tons?)?|itones?|itons?)?|basses?)|(?:soprano|alto|tenor|baritone|bass)s? sax(?:o(?:phone)?)?s?|sax(?:o(?:phone)?)?s?'],
+    ['Basses/Euphoniums', 'sax ?horns?(?: (?:basses?|bar[iy]tons?|altos?))?|euph(?:onium)?s?|guitares? basses?|(?:electric )?bass guitars?'],
+    ['Clarinettes', 'cl(?:ar(?:inet(?:te)?)?)?s? (?:contr[ae] ?(?:bass(?:es?)?|altos?)|b(?:ass(?:es?)?)?|altos?)|(?:contra ?)?(?:bass|alto) cl(?:arinets?)?|cors? de basset|clarinettes?|clarinets?|clars?|cl'],
+    ['Saxophones', 'sax(?:o(?:phone)?)?s? (?:sopran(?:ino|o)s?|altos?|tenors?|bar(?:y(?:tons?)?|itones?|itons?)?|bass(?:es?)?)|(?:soprano|alto|tenor|baritone|bass)s? sax(?:o(?:phone)?)?s?|sax(?:o(?:phone)?)?s?'],
     ['Hautbois', 'hautbois|htb|oboes?|cors? anglais|english horns?'],
     ['Basson', '(?:contre ?)?bassons?|(?:contra ?)?bassoons?'],
     ['Trompettes', 'trompettes?|trumpets?|tpt?e?s?|trps?|cornets?|bugles?|flugel ?horns?'],
     ['Cors', 'cors?|(?:french )?horns?'],
-    ['Trombones', '(?:trombones?|tbn?s?)(?: (?:basses?|altos?|tenors?))?|bass trombones?'],
-    ['Flûtes', '(?:(?:altos?|bass(?:es?)?) )?(?:flutes?|fluts?|fl)(?: (?:altos?|basses?))?|piccolos?|picc'],
-    ['Percussions', 'perc(?:ussions?)?|batterie|drums?(?: ?set)?|bass drum|timbales|timpani|xylo(?:phone)?|glock(?:enspiel)?|vibraphone|marimba|mallets?|caisse claire|grosse caisse|cymbales?'],
+    ['Trombones', '(?:trombones?|tbn?s?)(?: (?:bass(?:es?)?|altos?|tenors?))?|bass trombones?'],
+    ['Flûtes', '(?:(?:altos?|bass(?:es?)?) )?(?:flutes?|fluts?|fl)(?: (?:altos?|bass(?:es?)?))?|piccolos?|picc'],
+    ['Percussions', 'perc(?:u(?:s(?:sions?)?)?|s)?|batterie|drums?(?: ?set)?|bass drums?|timbales|timpani|xylo(?:phone)?|glock(?:enspiel)?|vibraphones?|marimbas?|mallets?|caisses? claires?|grosses? caisses?|cymbales?|tambour(?:in(?:e)?)?s?|congas?|bongos?|triangles?|claves|maracas|shakers?|(?:wood|temple) ?blocks?|cloches|tubular bells'],
     ['Basses/Euphoniums', 'tubas?|(?:contre ?)?basses?(?: (?:a cordes?|cordes?|electriques?))?|cb|(?:(?:string|double|electric) )?bass|sousaphones?'],
     ['Basses/Euphoniums', 'bar[iy]tons?|baritones?'],
     ['Piano', 'pianos?|pno'],
@@ -111,18 +111,32 @@ final class PupitreGuesser {
     }
     ['debut' => $start, 'fin' => $end, 'pupitres' => $pupitres] = $found[$chosen];
     $first = $chosen;
-    // « Marche - Tuba - Euphonium » : deux instruments.
-    while ($first > 1 && $start === 0 && ($found[$first - 1]['seul'] ?? FALSE)) {
-      $first--;
-      $pupitres = array_merge($found[$first]['pupitres'], $pupitres);
+    // Début de la partie dans le morceau $first.
+    $cut = $start;
+    while ($first > 0 && $start === 0 && isset($found[$first - 1])) {
+      $previous = $found[$first - 1];
+      if ($previous['seul'] && $first > 1) {
+        // « Marche - Tuba - Euphonium » : deux instruments.
+        $first--;
+        $cut = 0;
+        $pupitres = array_merge($previous['pupitres'], $pupitres);
+        continue;
+      }
+      if ($previous['finit'] && $previous['debut'] > 0) {
+        // « Danzon 2 Flute 1-2 - Piccolo » : la partie commence au morceau d'avant.
+        $first--;
+        $cut = $previous['debut'];
+        $pupitres = array_merge($previous['pupitres'], $pupitres);
+      }
+      break;
     }
 
     $segment = $segments[$chosen];
     $title = array_slice($segments, 0, $first);
-    $title[] = $first === $chosen ? self::trim(mb_substr($segment, 0, $start)) : '';
+    $title[] = self::trim(mb_substr($segments[$first], 0, $cut));
     $title = array_filter($title, static fn($text) => $text !== '');
     if ($title) {
-      $part = array_merge(array_slice($segments, $first, $chosen - $first), [mb_substr($segment, $start)], array_slice($segments, $chosen + 1));
+      $part = array_merge([mb_substr($segments[$first], $cut)], array_slice($segments, $first + 1));
     }
     else {
       $part = [mb_substr($segment, $start, $end - $start)];
@@ -193,7 +207,7 @@ final class PupitreGuesser {
    * @param bool $numbered
    *   Un numéro peut précéder l'instrument : « Titre - 01 Flûte ».
    *
-   * @return array{debut: int, fin: int, seul: bool, pupitres: string[]}|null
+   * @return array{debut: int, fin: int, seul: bool, finit: bool, pupitres: string[]}|null
    */
   private static function extract(string $segment, bool $numbered, array $aliases): ?array {
     $fold = self::fold($segment);
@@ -234,6 +248,7 @@ final class PupitreGuesser {
     }
     $result = [];
     foreach ($groups as [$start, $end, $pupitres]) {
+      $brut = $end;
       // Indications qui suivent, abréviations écartées comprises (« cb 1 »).
       do {
         $avant = $end;
@@ -255,6 +270,9 @@ final class PupitreGuesser {
         'debut' => $start,
         'fin' => $end,
         'seul' => $start === 0 && trim(substr($fold, $end)) === '',
+        // Finit le morceau, avec des indications : « Flute 1-2 », pas
+        // « Concerto pour clarinette ».
+        'finit' => $end > $brut && trim(substr($fold, $end)) === '',
         'pupitres' => $pupitres,
       ];
     }

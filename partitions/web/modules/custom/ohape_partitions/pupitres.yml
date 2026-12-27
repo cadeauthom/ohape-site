@@ -28,7 +28,7 @@
 #      ajouts: [accordéon, accordion, bandonéon]
 # =============================================================================
 Flûtes:
-  # Reconnus d'office : flûte, flûte alto, flûte basse, flute, alto flute, bass flute, flut, fl, piccolo, picc
+  # Reconnus d'office : flûte, flûte alto, flûte basse, flute, alto flute, bass flute, flute bass, flut, fl, piccolo, picc
   ajouts: []
 
 Hautbois:
@@ -40,11 +40,11 @@ Basson:
   ajouts: []
 
 Clarinettes:
-  # Reconnus d'office : clarinette, clarinette alto, clarinette basse, clarinette contrebasse, clarinet, bass clarinet, alto clarinet, clar, cl, cor de basset
+  # Reconnus d'office : clarinette, clarinette alto, clarinette basse, clarinette contrebasse, clarinet, bass clarinet, clarinet bass, alto clarinet, clar, cl, cor de basset
   ajouts: []
 
 Saxophones:
-  # Reconnus d'office : saxophone, sax, sax soprano, sax alto, sax ténor, sax baryton, sax basse, alto sax, tenor sax, baritone sax
+  # Reconnus d'office : saxophone, sax, sax soprano, sax alto, sax ténor, sax baryton, sax basse, sax bass, alto sax, tenor sax, baritone sax
   ajouts: []
 
 Trompettes:
@@ -60,11 +60,11 @@ Trombones:
   ajouts: []
 
 Basses/Euphoniums:
-  # Reconnus d'office : tuba, basse, contrebasse, basse électrique, cb, bass, string bass, euphonium, euph, saxhorn, saxhorn basse, baryton, bariton, baritone, sousaphone
+  # Reconnus d'office : tuba, basse, contrebasse, basse électrique, guitare basse, bass guitar, cb, bass, string bass, euphonium, euph, saxhorn, saxhorn basse, baryton, bariton, baritone, sousaphone
   ajouts: []
 
 Percussions:
-  # Reconnus d'office : percussions, perc, batterie, drums, drum set, bass drum, timbales, timpani, xylophone, xylo, glockenspiel, glock, vibraphone, marimba, mallets, caisse claire, grosse caisse, cymbales
+  # Reconnus d'office : percussions, percu, percus, perc, batterie, drums, drum set, bass drum, timbales, timpani, xylophone, xylo, glockenspiel, glock, vibraphone, marimba, mallets, caisse claire, grosse caisse, cymbales, tambour, tambourin, tambourine, conga, bongo, triangle, claves, maracas, shaker, wood block, temple block, cloches, tubular bells
   ajouts: []
 
 Piano:

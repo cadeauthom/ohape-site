@@ -64,9 +64,21 @@
       });
     });
 
+    // Les choix de la barre valent pour les lignes cochées à ce moment-là :
+    // quand on coche ou décoche, la barre revient à « Ne pas changer », pour
+    // qu'un même choix puisse être appliqué aux nouvelles lignes cochées.
+    const resetBar = () => {
+      bar.querySelectorAll('select[data-lot]').forEach((select) => { select.value = '-'; });
+      bar.querySelectorAll('[data-nouveau]').forEach((extra) => {
+        extra.hidden = true;
+        extra.querySelectorAll('input').forEach((input) => { input.value = ''; });
+      });
+    };
+
     form.addEventListener('change', (event) => {
       const row = event.target.closest('tr[data-ligne]');
       if (row) refresh(row);
+      if (event.target.matches('input[type="checkbox"]') && !bar.contains(event.target)) resetBar();
       count();
     });
     form.addEventListener('click', (event) => {

@@ -89,7 +89,8 @@ Onglet **Informations générales** > Configuration > **Modifier la configuratio
 - Drupal 11.3+ et Drupal 12 tournent en PHP 8.5. Utiliser la même version PHP en local (DDEV).
 
 ### 1.5 Dossiers sur l'hébergement (FileZilla)
-- Créer `partitions/private/` (PDF privés, hors de `web/`).
+- Créer `partitions/private/` (PDF privés, hors de `web/`) et `partitions/private/tmp/` (fichiers temporaires,
+  dont les zips de partitions : `file_temp_path`).
 - Connaître le **chemin absolu** de l'hébergement (du type `/homez.XXX/ohape/`) : visible dans le rapport
   d'état Drupal après installation, ou via un fichier PHP temporaire `<?php echo __DIR__;` (à supprimer aussitôt).
   Sert pour `file_private_path` et le `.htpasswd`.

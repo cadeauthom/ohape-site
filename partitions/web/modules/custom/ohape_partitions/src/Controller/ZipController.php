@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\ohape_partitions\Controller;
 
+use Drupal\Core\Access\CsrfTokenGenerator;
 use Drupal\Core\DependencyInjection\AutowireTrait;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -14,6 +15,7 @@ use Drupal\ohape_partitions\Telechargements;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -25,6 +27,11 @@ final class ZipController implements ContainerInjectionInterface {
 
   public const MAX = 200;
 
+  /**
+   * Valeur du jeton CSRF du formulaire zip.
+   */
+  public const JETON = 'ohape_partitions_zip';
+
   private const MAX_OCTETS = 300 * 1024 * 1024;
 
   public function __construct(
@@ -32,9 +39,14 @@ final class ZipController implements ContainerInjectionInterface {
     private readonly FileSystemInterface $fileSystem,
     private readonly MessengerInterface $messenger,
     private readonly Telechargements $telechargements,
+    #[Autowire(service: 'csrf_token')]
+    private readonly CsrfTokenGenerator $csrfToken,
   ) {}
 
   public function telecharger(Request $request): Response {
+    if (!$this->csrfToken->validate($request->request->getString('jeton'), self::JETON)) {
+      return $this->refus('La page a expiré : rechargez-la puis recommencez.');
+    }
     // Sans case cochée : toutes les partitions affichées.
     $ids = $request->request->all()['ids'] ?? explode(',', $request->request->getString('tout'));
     $ids = is_array($ids) ? array_unique(array_filter($ids, static fn($id) => is_string($id) && ctype_digit($id))) : [];

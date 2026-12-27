@@ -4,28 +4,28 @@ ohape_partitions.envoi:
     _controller: '\Drupal\ohape_partitions\Controller\EnvoiController::page'
     _title: 'Envoyer des partitions'
   requirements:
-    _permission: 'create partition media,create oeuvre content,edit any oeuvre content'
+    _permission: 'create partition media+create oeuvre content+edit any oeuvre content'
 ohape_partitions.valider:
   path: '/gestion/valider'
   defaults:
     _form: '\Drupal\ohape_partitions\Form\ValiderForm'
     _title: 'Partitions à valider'
   requirements:
-    _permission: 'edit any partition media,create oeuvre content,edit any oeuvre content,create terms in concert'
+    _permission: 'edit any partition media+create oeuvre content+edit any oeuvre content+create terms in concert'
 ohape_partitions.dossier:
   path: '/gestion/dossier'
   defaults:
     _form: '\Drupal\ohape_partitions\Form\DossierForm'
     _title: 'PDF du dossier absents de la partothèque'
   requirements:
-    _permission: 'create partition media,delete any partition media'
+    _permission: 'create partition media+delete any partition media'
 ohape_partitions.envoi_fichier:
   path: '/gestion/envoyer/fichier'
   defaults:
     _controller: '\Drupal\ohape_partitions\Controller\EnvoiController::fichier'
   methods: [POST]
   requirements:
-    _permission: 'create partition media,create oeuvre content,edit any oeuvre content'
+    _permission: 'create partition media+create oeuvre content+edit any oeuvre content'
     _csrf_request_header_token: 'TRUE'
 ohape_partitions.zip:
   path: '/partitions/zip'
@@ -75,7 +75,7 @@ ohape_partitions.aide:
     _controller: '\Drupal\ohape_partitions\Controller\AideController::page'
     _title: 'Aide de l’archiviste'
   requirements:
-    _permission: 'create partition media,create oeuvre content,edit any oeuvre content'
+    _permission: 'create partition media+create oeuvre content+edit any oeuvre content'
 ohape_partitions.concerts:
   path: '/concerts'
   defaults:

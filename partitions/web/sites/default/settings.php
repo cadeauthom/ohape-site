@@ -23,6 +23,9 @@ $settings['entity_update_backup'] = TRUE;
 // accessibles par une URL directe.
 $settings['config_sync_directory'] = dirname($app_root) . '/config/sync';
 $settings['file_private_path'] = dirname($app_root) . '/private';
+// Fichiers temporaires (zips de partitions) dans le dossier privé, pas dans
+// le /tmp de l'hébergement mutualisé.
+$settings['file_temp_path'] = dirname($app_root) . '/private/tmp';
 
 // Textes que les modules ne traduisent pas.
 $settings['locale_custom_strings_fr'][''] = [

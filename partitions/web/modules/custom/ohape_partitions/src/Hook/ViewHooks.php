@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\ohape_partitions\Hook;
 
+use Drupal\Core\Access\CsrfTokenGenerator;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
@@ -15,6 +16,7 @@ use Drupal\ohape_partitions\Concerts;
 use Drupal\ohape_partitions\Controller\ZipController;
 use Drupal\views\Plugin\views\query\QueryPluginBase;
 use Drupal\views\ViewExecutable;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Valeurs par défaut, tri et liens des listes de partitions.
@@ -27,6 +29,8 @@ final class ViewHooks {
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly Concerts $concerts,
     private readonly AccountInterface $currentUser,
+    #[Autowire(service: 'csrf_token')]
+    private readonly CsrfTokenGenerator $csrfToken,
   ) {}
 
   /**
@@ -176,9 +180,11 @@ final class ViewHooks {
     $ids = array_map(static fn($row) => $row->_entity->id(), $view->result);
     $variables['attachment_before'] = [
       '#type' => 'inline_template',
-      '#template' => '{% if compte %}<p class="description"><a href="{{ compte }}">Indiquez votre pupitre</a> dans votre compte pour voir directement vos partitions.</p>{% endif %}{% if ids %}<form id="zip" class="zip" method="post" action="{{ url }}" data-max="{{ max }}"><input type="hidden" name="tout" value="{{ ids }}"><input type="submit" class="button--secondary" value="Télécharger (zip)">{% if modifier or supprimer %}<input type="hidden" name="destination" value="{{ retour }}">{% endif %}{% if modifier %}<input type="submit" class="button--secondary" value="Modifier la sélection" formaction="{{ modifier }}" formmethod="get" data-selection>{% endif %}{% if supprimer %}<input type="submit" class="button--danger" value="Supprimer la sélection" formaction="{{ supprimer }}" formmethod="get" data-selection>{% endif %}<span data-zip-note role="status"></span></form>{% endif %}',
+      '#template' => '{% if compte %}<p class="description"><a href="{{ compte }}">Indiquez votre pupitre</a> dans votre compte pour voir directement vos partitions.</p>{% endif %}{% if ids %}<form id="zip" class="zip" method="post" action="{{ url }}" data-max="{{ max }}"><input type="hidden" name="tout" value="{{ ids }}"><input type="hidden" name="jeton" value="{{ jeton }}"><input type="submit" class="button--secondary" value="Télécharger (zip)">{% if modifier or supprimer %}<input type="hidden" name="destination" value="{{ retour }}">{% endif %}{% if modifier %}<input type="submit" class="button--secondary" value="Modifier la sélection" formaction="{{ modifier }}" formmethod="get" data-selection>{% endif %}{% if supprimer %}<input type="submit" class="button--danger" value="Supprimer la sélection" formaction="{{ supprimer }}" formmethod="get" data-selection>{% endif %}<span data-zip-note role="status"></span></form>{% endif %}',
       '#context' => [
         'url' => Url::fromRoute('ohape_partitions.zip')->toString(),
+        // Un autre site ne peut pas déclencher le zip à la place du musicien.
+        'jeton' => $this->csrfToken->get(ZipController::JETON),
         'compte' => $this->pupitre() ? NULL : Url::fromRoute('entity.user.edit_form', ['user' => $this->currentUser->id()])->toString(),
         'max' => ZipController::MAX,
         'modifier' => $this->gere() ? Url::fromRoute('ohape_partitions.modifier')->toString() : NULL,

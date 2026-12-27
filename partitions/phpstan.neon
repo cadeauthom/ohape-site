@@ -1,0 +1,9 @@
+# Analyse statique du code custom : ddev exec vendor/bin/phpstan
+parameters:
+  level: 1
+  paths:
+    - web/modules/custom
+    - web/themes/custom
+  excludePaths:
+    - web/modules/custom/*/tests/*
+  treatPhpDocTypesAsCertain: false

@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<!-- Normes Drupal et bonnes pratiques : ddev exec vendor/bin/phpcs -->
+<ruleset name="ohape">
+  <file>web/modules/custom</file>
+  <file>web/themes/custom</file>
+  <arg name="extensions" value="php,module,install,inc,theme,yml,twig"/>
+  <arg value="sp"/>
+  <rule ref="Drupal"/>
+  <rule ref="DrupalPractice"/>
+</ruleset>

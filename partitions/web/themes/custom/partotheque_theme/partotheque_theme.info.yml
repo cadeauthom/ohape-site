@@ -1,0 +1,14 @@
+name: Partothèque
+type: theme
+description: 'Thème sobre de la partothèque, clair et sombre.'
+package: Partothèque
+base theme: false
+core_version_requirement: ^11.3 || ^12
+libraries:
+  - partotheque_theme/global
+regions:
+  header: En-tête
+  account: Compte
+  nav: Menu
+  highlighted: Messages
+  content: Contenu

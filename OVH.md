@@ -134,8 +134,8 @@ Prérequis : base créée (§1.2) et multisite sur `partitions/web` avec SSL (§
    et lui donner un mot de passe solide (`ddev drush user:password admin 'MOT_DE_PASSE'`).
 2. **Préparer** (dans `partitions/`) :
    ```
-   ddev exec php web/modules/custom/ohape_partitions/tests/pupitres.php   # doit finir par « OK »
-   ddev exec php web/modules/custom/ohape_partitions/tests/guesser.php    # doit finir par « OK »
+   ddev exec php web/modules/custom/partotheque/tests/pupitres.php   # doit finir par « OK »
+   ddev exec php web/modules/custom/partotheque/tests/guesser.php    # doit finir par « OK »
    ddev composer install --no-dev
    ddev drush config:status        # doit répondre « No differences »
    ddev drush cache:rebuild

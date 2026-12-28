@@ -1,0 +1,31 @@
+services:
+  Drupal\partotheque\UploadedNames:
+    tags:
+      - { name: event_subscriber }
+  Drupal\partotheque\Redirections:
+    autowire: true
+    tags:
+      - { name: event_subscriber }
+  Drupal\partotheque\GestionThemeNegotiator:
+    tags:
+      - { name: theme_negotiator, priority: 100 }
+  Drupal\partotheque\Telechargements:
+    autowire: true
+    tags:
+      - { name: event_subscriber }
+  Drupal\partotheque\Instruments:
+    autowire: true
+  Drupal\partotheque\Titres:
+    autowire: true
+  Drupal\partotheque\Concerts:
+    autowire: true
+  Drupal\partotheque\Brouillons:
+    autowire: true
+  Drupal\partotheque\Comptes:
+    autowire: true
+  Drupal\partotheque\PupitresFichier:
+    autowire: true
+  Drupal\partotheque\PupitresImport:
+    autowire: true
+    tags:
+      - { name: event_subscriber }

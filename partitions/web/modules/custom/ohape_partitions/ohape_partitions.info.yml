@@ -1,9 +1,0 @@
-name: 'OHAPE Partitions'
-type: module
-description: "Titres, pupitres, envoi et gestion des partitions."
-package: OHAPE
-core_version_requirement: ^11.3 || ^12
-dependencies:
-  - drupal:views
-  - drupal:media
-  - drupal:taxonomy

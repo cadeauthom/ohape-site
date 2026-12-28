@@ -21,7 +21,7 @@ module:
   menu_ui: 0
   mysql: 0
   node: 0
-  ohape_partitions: 0
+  partotheque: 0
   options: 0
   page_cache: 0
   path: 0
@@ -38,5 +38,5 @@ module:
 theme:
   stark: 0
   claro: 0
-  ohape: 0
+  partotheque_theme: 0
 profile: minimal

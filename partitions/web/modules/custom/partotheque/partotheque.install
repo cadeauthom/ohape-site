@@ -1,0 +1,24 @@
+<?php
+
+/**
+ * @file
+ * Installation et mises à jour de la base.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_schema().
+ */
+function partotheque_schema(): array {
+  return [
+    'partotheque_telechargements' => [
+      'description' => 'Nombre de téléchargements par partition, sans personne ni date.',
+      'fields' => [
+        'mid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'nombre' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+      ],
+      'primary key' => ['mid'],
+    ],
+  ];
+}

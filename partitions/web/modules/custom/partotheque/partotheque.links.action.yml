@@ -1,0 +1,23 @@
+partotheque.ajouter_oeuvre:
+  title: 'Ajouter une œuvre'
+  route_name: node.add
+  route_parameters: { node_type: oeuvre }
+  appears_on: [partotheque.concerts]
+  weight: 1
+partotheque.ajouter_concert:
+  title: 'Ajouter un concert'
+  route_name: entity.taxonomy_term.add_form
+  route_parameters: { taxonomy_vocabulary: concert }
+  appears_on: [partotheque.concerts]
+partotheque.ajouter_musicien:
+  title: 'Ajouter un musicien'
+  route_name: user.admin_create
+  appears_on: [view.musiciens.page]
+partotheque.importer_musiciens:
+  title: 'Ajouter plusieurs musiciens'
+  route_name: partotheque.import_comptes
+  appears_on: [view.musiciens.page]
+partotheque.relancer_musiciens:
+  title: 'Envoyer les liens de connexion'
+  route_name: partotheque.relance
+  appears_on: [view.musiciens.page]

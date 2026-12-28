@@ -60,7 +60,7 @@ Deux usages, **deux points d'entrée séparés** :
 - Emails envoyés par Drupal depuis `contact@ohape.fr` ; contact affiché aux musiciens : `ohape91@gmail.com`.
 
 ### RGPD — ne pas tracer l'usage
-- **Aucun suivi des téléchargements par personne** : seulement un nombre total par partition (table `ohape_telechargements`,
+- **Aucun suivi des téléchargements par personne** : seulement un nombre total par partition (table `partotheque_telechargements`,
   ni compte ni date ; visible des archivistes et de l'admin). Pas de module Statistics, pas d'analytics, pas de tracker.
 - **Désinstaller `dblog`** (journal en base qui enregistre notamment les ouvertures de session)
   ou le limiter fortement ; pas de syslog applicatif.
@@ -111,7 +111,7 @@ Deux usages, **deux points d'entrée séparés** :
 
 ### Saisie archiviste
 - Créer l'œuvre (et le terme Concert si nouveau), cocher les concerts.
-- **Envoi des PDF** (`/gestion/envoyer`, module `ohape_partitions`, sans module contrib, 50 fichiers max par envoi, un par requête) : chaque fichier devient une
+- **Envoi des PDF** (`/gestion/envoyer`, module `partotheque`, sans module contrib, 50 fichiers max par envoi, un par requête) : chaque fichier devient une
   Partition **non publiée**, invisible pour les musiciens. Titre, partie et pupitre sont lus dans le nom du fichier.
 - **À valider** (`/gestion/valider`) : tableau prérempli (titre, pupitre ; pas de concert à cette étape), modifiable et validable par ligne ou
   par lot. Valider publie et crée l'œuvre si besoin ; elle devient visible une fois au programme d'un concert activé.
@@ -124,15 +124,16 @@ Deux usages, **deux points d'entrée séparés** :
   une œuvre qui perd sa dernière partition est supprimée ; supprimer une œuvre supprime ses partitions (la confirmation
   annonce le nombre de PDF) ; supprimer un compte ne supprime jamais de partitions ; supprimer un concert propose de supprimer
   son programme et les PDF (sauf les œuvres jouées à un autre concert).
-- **Module custom léger** (`ohape_partitions`) : au `presave` d'un média Partition, si Pupitres est vide,
+- **Module custom léger** (`partotheque`) : au `presave` d'un média Partition, si Pupitres est vide,
   le déduire du nom de fichier via une table d'alias
   (« clar », « cl. », « clarinette » → Clarinettes ; « tuba », « euph », « saxhorn » → Basses/Euphoniums ;
   « cond », « conducteur », « score » → Conducteur…). Harpe, violoncelle, guitare… → **Autre**.
-  **Pupitres et instruments ajoutés : fichier versionné `ohape_partitions/pupitres.yml`** (clé fixe en anglais → `field_cle`,
+  **Pupitres et instruments ajoutés : fichier versionné `partotheque/pupitres.yml`** (clé fixe en anglais → `field_cle`,
   `nom` affiché libre, `ajouts`), seule source ; un autre fichier possible via le réglage `pupitres` de `settings.local.php`. Le site aligne
   les termes Pupitre (ordre, `field_instruments`) dessus à chaque vidage des caches et après chaque import de config
   (`PupitresFichier`) ; un fichier en erreur ne change rien ; un pupitre retiré n'est supprimé que s'il est inutilisé.
-  `/gestion/instruments` n'est plus qu'une consultation. Vérifier le fichier avec `tests/pupitres.php` (et la lecture des
+  Sur `/gestion/instruments`, l'admin peut ajouter d'autres noms d'instruments à un pupitre (`field_alias_site`, en base,
+  jamais touché par l'alignement ; un nom repris ensuite dans `pupitres.yml` y est ignoré). Vérifier le fichier avec `tests/pupitres.php` (et la lecture des
   noms avec `tests/guesser.php`) avant chaque déploiement.
   Une abréviation d'une ou deux lettres collée à l'instrument sans « + », « & », « / » ou « et » est une indication de la
   partie, pas un 2e instrument (« 0343-Bass Flut-cb-1-Arpege » → Flûtes, titre « Arpege »).
@@ -236,7 +237,7 @@ ohape/
     ├── config/sync/
     ├── private/          # fichiers privés (PDF) — HORS de web/, jamais dans git
     ├── web/              # racine web du multisite
-    │   └── modules/custom/ohape_partitions/
+    │   └── modules/custom/partotheque/
     └── vendor/
 ```
 - Dans l'espace client OVH, le dossier racine de chaque multisite pointe sur `…/web` (pas sur la racine du projet),

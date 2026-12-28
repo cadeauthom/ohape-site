@@ -13,9 +13,9 @@ s'il n'est pas sauvegardé.
 
 | Quoi | Où | Dans git ? |
 |---|---|---|
-| Code (module `ohape_partitions`, thème `ohape`) | `web/modules/custom/`, `web/themes/custom/` | oui |
+| Code (module `partotheque`, thème `ohape`) | `web/modules/custom/`, `web/themes/custom/` | oui |
 | Configuration (types de contenu, champs, vues, rôles…) | `config/sync/` | oui |
-| **Liste des pupitres et instruments ajoutés** | [`web/modules/custom/ohape_partitions/pupitres.yml`](web/modules/custom/ohape_partitions/pupitres.yml) | **oui** |
+| **Liste des pupitres et instruments ajoutés** | [`web/modules/custom/partotheque/pupitres.yml`](web/modules/custom/partotheque/pupitres.yml) | **oui** |
 | Concerts, œuvres, partitions (fiches), comptes des musiciens | base de données | non |
 | PDF des partitions | `private/` | non (jamais) |
 | Identifiants de la base de prod, `hash_salt` | `web/sites/default/settings.local.php` (sur le serveur) | non (jamais) |
@@ -62,7 +62,10 @@ dans un fichier versionné, qui est la **seule source** :
 - le site s'aligne sur le fichier **à chaque vidage des caches** (`/update.php`,
   « Configuration > Performance > Vider les caches », `ddev drush cr`) **et après chaque import de
   configuration** (installation depuis le dépôt, « Importer tout », `ddev drush cim`) ;
-- la page **Gestion > Instruments** n'est plus qu'une consultation ;
+- la page **Gestion > Instruments** montre la liste ; on peut y **ajouter des noms d'instruments** à un pupitre
+  (colonne « Ajoutés sur le site »), gardés en base et jamais effacés par l'alignement. Pour les rendre
+  permanents (réinstallation, autre orchestre), les recopier dans `ajouts:` du fichier : le site ignore alors
+  le doublon ;
 - une base neuve retrouve automatiquement tous les pupitres.
 
 ### Ce que contient le fichier
@@ -106,7 +109,7 @@ Un autre orchestre peut garder son propre fichier hors du module : réglage `'pu
    - inutile d'écrire les pluriels en « s », les majuscules ou les accents.
 3. Vérifier (dans `partitions/`) :
    ```
-   ddev exec php web/modules/custom/ohape_partitions/tests/pupitres.php
+   ddev exec php web/modules/custom/partotheque/tests/pupitres.php
    ```
    Doit finir par `… : OK`. Sinon, chaque ligne `KO` dit quoi corriger.
 4. Appliquer en local : `ddev drush cr`, puis regarder Gestion > Instruments.
@@ -132,8 +135,8 @@ automatiquement ; les partitions déjà classées ne changent pas.
 ### Avant chaque déploiement
 ```
 cd partitions
-ddev exec php web/modules/custom/ohape_partitions/tests/pupitres.php   # liste des pupitres
-ddev exec php web/modules/custom/ohape_partitions/tests/guesser.php    # lecture des noms de fichiers
+ddev exec php web/modules/custom/partotheque/tests/pupitres.php   # liste des pupitres
+ddev exec php web/modules/custom/partotheque/tests/guesser.php    # lecture des noms de fichiers
 ddev drush config:status                                               # « No differences »
 ddev composer install --no-dev
 ```

@@ -1,0 +1,7 @@
+global:
+  css:
+    theme:
+      css/partotheque.css: {}
+  js:
+    js/theme.js: { }
+  header: true

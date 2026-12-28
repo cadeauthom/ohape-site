@@ -10,7 +10,7 @@ dependencies:
   module:
     - media
     - node
-    - ohape_partitions
+    - partotheque
     - taxonomy
     - user
 id: partitions
@@ -69,7 +69,7 @@ display:
             link_to_entity: false
         telechargements:
           id: telechargements
-          table: ohape_telechargements
+          table: partotheque_telechargements
           field: nombre
           relationship: none
           plugin_id: numeric

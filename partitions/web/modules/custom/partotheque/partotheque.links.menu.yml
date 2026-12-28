@@ -1,0 +1,36 @@
+# Chaque lien n'apparaît que si la personne a le droit d'ouvrir la page.
+partotheque.partitions:
+  title: 'Partitions'
+  menu_name: main
+  route_name: view.partitions.page
+  weight: 0
+partotheque.concerts:
+  title: 'Concerts et œuvres'
+  menu_name: main
+  route_name: partotheque.concerts
+  weight: 2
+partotheque.envoyer:
+  title: 'Envoyer des PDF'
+  menu_name: main
+  route_name: partotheque.envoi
+  weight: 3
+partotheque.verifier:
+  title: 'À valider'
+  menu_name: main
+  route_name: partotheque.valider
+  weight: 4
+partotheque.musiciens:
+  title: 'Musiciens'
+  menu_name: main
+  route_name: view.musiciens.page
+  weight: 5
+partotheque.instruments:
+  title: 'Instruments'
+  menu_name: main
+  route_name: partotheque.instruments
+  weight: 6
+partotheque.aide:
+  title: 'Aide'
+  menu_name: main
+  route_name: partotheque.aide
+  weight: 7

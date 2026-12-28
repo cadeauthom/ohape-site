@@ -1,0 +1,85 @@
+partotheque.envoi:
+  path: '/gestion/envoyer'
+  defaults:
+    _controller: '\Drupal\partotheque\Controller\EnvoiController::page'
+    _title: 'Envoyer des partitions'
+  requirements:
+    _permission: 'create partition media+create oeuvre content+edit any oeuvre content'
+partotheque.valider:
+  path: '/gestion/valider'
+  defaults:
+    _form: '\Drupal\partotheque\Form\ValiderForm'
+    _title: 'Partitions à valider'
+  requirements:
+    _permission: 'edit any partition media+create oeuvre content+edit any oeuvre content+create terms in concert'
+partotheque.dossier:
+  path: '/gestion/dossier'
+  defaults:
+    _form: '\Drupal\partotheque\Form\DossierForm'
+    _title: 'PDF du dossier absents de la partothèque'
+  requirements:
+    _permission: 'create partition media+delete any partition media'
+partotheque.envoi_fichier:
+  path: '/gestion/envoyer/fichier'
+  defaults:
+    _controller: '\Drupal\partotheque\Controller\EnvoiController::fichier'
+  methods: [POST]
+  requirements:
+    _permission: 'create partition media+create oeuvre content+edit any oeuvre content'
+    _csrf_request_header_token: 'TRUE'
+partotheque.zip:
+  path: '/partitions/zip'
+  defaults:
+    _controller: '\Drupal\partotheque\Controller\ZipController::telecharger'
+  methods: [POST]
+  requirements:
+    _permission: 'view media'
+partotheque.modifier:
+  path: '/gestion/partitions/modifier'
+  defaults:
+    _form: '\Drupal\partotheque\Form\ModifierForm'
+    _title: 'Modifier des partitions'
+  requirements:
+    _permission: 'edit any partition media'
+partotheque.supprimer:
+  path: '/gestion/partitions/supprimer'
+  defaults:
+    _form: '\Drupal\partotheque\Form\SupprimerForm'
+    _title: 'Supprimer des partitions'
+  requirements:
+    _permission: 'delete any partition media'
+partotheque.import_comptes:
+  path: '/gestion/musiciens/importer'
+  defaults:
+    _form: '\Drupal\partotheque\Form\ImportComptesForm'
+    _title: 'Ajouter plusieurs musiciens'
+  requirements:
+    _permission: 'administer users'
+partotheque.relance:
+  path: '/gestion/musiciens/relancer'
+  defaults:
+    _form: '\Drupal\partotheque\Form\RelanceForm'
+    _title: 'Envoyer les liens de connexion'
+  requirements:
+    _permission: 'administer users'
+partotheque.instruments:
+  path: '/gestion/instruments'
+  defaults:
+    _form: '\Drupal\partotheque\Form\InstrumentsForm'
+    _title: 'Instruments et pupitres'
+  requirements:
+    _permission: 'administer taxonomy'
+partotheque.aide:
+  path: '/gestion/aide'
+  defaults:
+    _controller: '\Drupal\partotheque\Controller\AideController::page'
+    _title: 'Aide de l’archiviste'
+  requirements:
+    _permission: 'create partition media+create oeuvre content+edit any oeuvre content'
+partotheque.concerts:
+  path: '/concerts'
+  defaults:
+    _controller: '\Drupal\partotheque\Controller\ConcertsController::page'
+    _title: 'Concerts et œuvres'
+  requirements:
+    _permission: 'view media'

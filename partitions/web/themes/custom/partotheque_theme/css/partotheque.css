@@ -1,0 +1,250 @@
+/* Couleur de l'orchestre (--couleur) et texte lisible dessus
+   (--sur-couleur) : réglées dans settings.local.php, injectées dans la page.
+   Les autres teintes en sont déduites. Une couleur claire est illisible en
+   texte sur fond blanc : les liens du thème clair en prennent une version foncée. */
+:root {
+  color-scheme: light;
+  --couleur: #7a8794;
+  --sur-couleur: #1a1206;
+  --couleur-clair: color-mix(in srgb, var(--couleur) 75%, white);
+  --bg: #faf8f5;
+  --surface: #fff;
+  --text: #221e1a;
+  --muted: #655d54;
+  --line: #ded7ce;
+  --control: #8b8176;
+  --link: color-mix(in srgb, var(--couleur) 55%, black);
+  --hover: color-mix(in srgb, var(--couleur) 12%, white);
+  --ok: #1d6b35;
+  --error: #b3261e;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141210;
+  --surface: #1f1c19;
+  --text: #f1ece6;
+  --muted: #b5aca1;
+  --line: #3a352f;
+  --control: #8b8176;
+  --link: var(--couleur-clair);
+  --hover: color-mix(in srgb, var(--couleur) 15%, #1f1c19);
+  --ok: #7fd197;
+  --error: #ff9c92;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #141210;
+    --surface: #1f1c19;
+    --text: #f1ece6;
+    --muted: #b5aca1;
+    --line: #3a352f;
+    --control: #8b8176;
+    --link: var(--couleur-clair);
+    --hover: color-mix(in srgb, var(--couleur) 15%, #1f1c19);
+    --ok: #7fd197;
+    --error: #ff9c92;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: .95rem/1.4 system-ui, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--link); }
+:focus-visible { outline: 3px solid var(--couleur); outline-offset: 2px; }
+main:focus { outline: 0; }
+.wrap { max-width: 60rem; margin: 0 auto; padding: 0 1rem; }
+main { padding-block: 1rem 2rem !important; }
+h1 { font-size: 1.4rem; line-height: 1.2; margin: 0 0 .75rem; }
+
+/* Bandeau toujours sombre : le logo a des lettres blanches. */
+.site-header { background: #111; color: #fff; border-bottom: 3px solid var(--couleur); }
+.site-header > .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1.5rem; padding-block: .35rem; }
+.brand { display: flex; align-items: center; gap: .75rem; color: #fff; text-decoration: none; }
+.brand strong { color: var(--couleur-clair); font-size: 1.35rem; letter-spacing: .06em; }
+.brand-sub { margin-left: .35rem; }
+.site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.1rem; }
+.site-nav ul { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; list-style: none; margin: 0; padding: 0; }
+.site-nav a { display: inline-block; padding: .25rem 0; color: #eee; text-decoration: none; }
+.site-nav a:hover, .site-nav a.is-active { color: var(--couleur); text-decoration: underline; text-underline-offset: .3em; }
+.theme-toggle { padding: .35rem .7rem; border: 1px solid #777; border-radius: 4px; background: none; color: #eee; font: inherit; font-size: .9rem; cursor: pointer; }
+.theme-toggle:hover { border-color: var(--couleur); color: var(--couleur); }
+
+/* Formulaires. */
+label { display: block; font-weight: 600; margin-bottom: .2rem; }
+.form-item { margin: 0 0 .75rem; }
+.description { color: var(--muted); font-size: .9rem; margin-top: .25rem; }
+input:not([type="submit"], [type="checkbox"], [type="radio"], [type="file"]), select, textarea {
+  width: 100%; min-height: 2.25rem; padding: .3rem .55rem; border: 1px solid var(--control); border-radius: 4px; background: var(--surface); color: var(--text); font: inherit; }
+.button, input[type="submit"] { min-height: 2.25rem; padding: .3rem .9rem; border: 0; border-radius: 4px; background: var(--couleur); color: var(--sur-couleur); font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+.button:hover, input[type="submit"]:hover { background: color-mix(in srgb, var(--couleur) 80%, white); }
+.user-login-form, .user-pass { max-width: 26rem; }
+.views-exposed-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem .75rem; margin-bottom: 1rem; }
+.views-exposed-form .form-item { flex: 1 1 14rem; margin: 0; }
+.privacy { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+.privacy summary { cursor: pointer; font-weight: 600; }
+
+/* Liste des partitions. */
+table { width: 100%; margin: 0 0 1.25rem; border-collapse: collapse; background: var(--surface); }
+caption { padding: 0 0 .5rem; text-align: left; font-size: 1.15rem; font-weight: 700; }
+th, td { padding: .4rem .6rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th { color: var(--muted); font-size: .85rem; }
+.view-partitions th:first-child { width: 30%; }
+.view-partitions :is(th, td):not(.views-field-name) { overflow-wrap: break-word; }
+@media (max-width: 40rem) { .view-partitions :is(th, td) { padding: .4rem .35rem; font-size: .9rem; } .view-partitions table { display: block; overflow-x: auto; } .view-partitions td.views-field-name { min-width: 9rem; } }
+.view-partitions th input[type="checkbox"], .view-partitions td input[type="checkbox"] { margin-right: .7rem; }
+tbody tr:hover { background: var(--hover); }
+th[data-tri] button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+th[data-tri] button:hover { color: var(--link); }
+th[data-tri] button::after { content: " ↕"; }
+th[aria-sort="ascending"] button::after { content: " ↑"; }
+th[aria-sort="descending"] button::after { content: " ↓"; }
+td.views-field-name a { font-weight: 600; }
+.supprimer { display: block; width: fit-content; color: var(--error); }
+
+/* Concerts. */
+.concert { margin: 0 0 .6rem; padding: .6rem .8rem; border-left: 3px solid var(--couleur); background: var(--surface); }
+.concert--seules { border-left-color: var(--error); }
+.concert :is(h2, h3) { margin: 0 0 .4rem; font-size: 1.15rem; }
+.concert h3 span { margin-left: .5rem; color: var(--muted); font-size: 1rem; font-weight: 400; }
+.concert :is(p, ul) { margin: 0 0 .5rem; }
+.concert ul { padding-left: 1.2rem; }
+.concert .action { margin-left: .75rem; font-size: .9rem; }
+.concert .etat { color: var(--muted); }
+
+/* Messages et onglets. */
+.messages, [data-drupal-messages] > div { margin-bottom: .75rem; padding: .5rem .8rem; border: 1px solid currentColor; border-radius: 4px; color: var(--ok); }
+[data-drupal-messages] [role="alert"], .messages--error { color: var(--error); }
+main nav ul { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; margin: 0 0 1rem; padding: 0; }
+
+/* Gestion. */
+input[type="file"] { width: 100%; padding: .75rem; border: 1px dashed var(--control); border-radius: 4px; background: var(--surface); color: var(--text); font: inherit; }
+fieldset { min-width: 0; margin: 0 0 1rem; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 4px; }
+fieldset legend { font-weight: 600; }
+.form-type-checkbox, .form-type-radio, .js-form-type-checkbox, .js-form-type-radio { margin-bottom: .4rem; }
+input[type="checkbox"], input[type="radio"] { width: 1.1rem; height: 1.1rem; margin-right: .4rem; accent-color: var(--couleur); vertical-align: -.15rem; }
+label.option { display: inline; font-weight: 400; }
+.form-required::after { content: " *"; color: var(--error); }
+main form:not(.views-exposed-form) > .form-item, main form:not(.views-exposed-form) .form-wrapper { max-width: 36rem; }
+main li:has(> .button) { list-style: none; margin: 0 0 1rem; }
+a.button { display: inline-flex; align-items: center; }
+.button--danger, input.button--danger[type="submit"] { background: none; color: var(--error); text-decoration: underline; }
+.button--danger:hover, input.button--danger[type="submit"]:hover { background: var(--hover); }
+.ui-autocomplete { z-index: 10; max-width: 36rem; margin: 0; padding: 0; list-style: none; border: 1px solid var(--control); background: var(--surface); color: var(--text); }
+.ui-autocomplete .ui-menu-item-wrapper { display: block; padding: .6rem .8rem; cursor: pointer; color: var(--text); }
+.ui-autocomplete .ui-state-active { margin: 0; border: 0; background: var(--couleur); color: var(--sur-couleur); }
+@media (max-width: 40rem) {
+  .view-musiciens, .view-partitions-gestion { overflow-x: auto; }
+}
+.button--secondary, input.button--secondary[type="submit"] { background: transparent; border: 1px solid var(--control); color: var(--text); }
+.button--secondary:hover, input.button--secondary[type="submit"]:hover { background: var(--hover); }
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+main form.partotheque-envoi .form-wrapper, main form.partotheque-envoi fieldset { max-width: none; }
+fieldset table { margin-bottom: 0; }
+fieldset td .form-item { margin: 0; }
+
+/* Menu principal : une ligne sous le bandeau, inutile s'il n'a qu'un lien. */
+.site-menu { border-top: 1px solid #333; }
+.site-menu > .wrap { width: 100%; }
+.site-menu:not(:has(li + li)) { display: none; }
+
+/* Barre d'administration, assortie au thème. */
+#toolbar-administration .toolbar-tray, #toolbar-administration .toolbar-tray-horizontal .toolbar-lining,
+#toolbar-administration .toolbar-tray .menu-item, #toolbar-administration .toolbar-toggle-orientation {
+  background-color: var(--surface); border-color: var(--line); color: var(--text); }
+#toolbar-administration .toolbar-tray a, #toolbar-administration .toolbar-tray button { color: var(--text); }
+#toolbar-administration .toolbar-tray a:hover, #toolbar-administration .toolbar-tray a.is-active { color: var(--link); }
+#toolbar-administration .toolbar-bar .toolbar-tab > .toolbar-item.is-active { background: var(--surface); color: var(--text); }
+:root[data-theme="dark"] #toolbar-administration .toolbar-bar .toolbar-icon-menu::before { filter: brightness(0) invert(1); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) #toolbar-administration .toolbar-bar .toolbar-icon-menu::before { filter: brightness(0) invert(1); }
+}
+
+/* Onglets « Voir / Modifier ». */
+main ul:has(> li > a[data-drupal-link-system-path]) { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; margin: 0 0 1rem; padding: 0; }
+
+/* Compte. */
+main .theme-toggle { border-color: var(--control); color: var(--text); }
+main .theme-toggle:hover { border-color: var(--link); color: var(--link); }
+.site-account div { display: flex; align-items: center; gap: 1.1rem; }
+/* Sur ces pages, ce menu remplace l'onglet du compte de la barre Drupal. */
+#toolbar-administration .toolbar-tab:has(> #toolbar-item-user) { display: none; }
+
+/* Partitions à valider. */
+main:has(form.validation), body:has(form.validation) .site-header .wrap { max-width: 84rem; }
+main form.validation .form-wrapper { max-width: none; }
+/* Barre unique, collée en haut : nombre de lignes cochées, choix à leur
+   appliquer, boutons. L'ordre affiché diffère de celui du code (Entrée =
+   « Enregistrer »). */
+.barre { position: sticky; top: var(--drupal-displace-offset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin: 0 0 .75rem; padding: .4rem 0; border-bottom: 2px solid var(--couleur); background: var(--bg); }
+main form.validation .barre { max-width: none; }
+.barre > .form-actions, .barre > .lot { display: contents; }
+.barre [data-lot-compte] { order: 1; min-width: 6rem; font-weight: 600; }
+.barre .lot label { order: 2; display: flex; align-items: center; gap: .35rem; margin: 0; font-weight: 400; color: var(--muted); }
+.barre .lot label:has([data-lot="pupitre"]) { order: 4; }
+.barre [data-nouveau] { order: 3; }
+.barre [data-nouveau] .form-item { margin: 0; }
+.barre select, .barre input:not([type="submit"]) { width: auto; max-width: 16rem; }
+.barre [name="valider_lot"] { order: 5; }
+.barre .button--secondary { order: 6; margin-left: auto; }
+.barre .button--danger { order: 7; }
+.barre :disabled { opacity: .45; cursor: not-allowed; }
+.validation [data-nouveau][hidden] { display: none; }
+.validation th:first-child, .validation td:first-child { width: 2rem; }
+.validation td { min-width: 9rem; vertical-align: middle; }
+.validation td:first-child, .validation td:last-child { min-width: 0; }
+.validation td .form-item { margin: 0; }
+.validation td [data-nouveau] .form-item { margin-top: .25rem; }
+.validation td label { font-size: .85rem; font-weight: 400; color: var(--muted); }
+.validation td input[type="submit"] { min-height: 2rem; padding: .2rem .7rem; }
+.validation .groupe td { width: auto; padding-top: .6rem; border-bottom: 2px solid var(--line); background: var(--bg); }
+.validation .groupe label { margin: 0; font-size: 1rem; font-weight: 700; color: var(--text); }
+.validation .groupe span { font-weight: 400; color: var(--muted); }
+@media (max-width: 60rem) { form.validation table { position: relative; display: block; overflow-x: auto; } }
+
+/* Écrans tactiles : cibles plus grandes. */
+@media (pointer: coarse) {
+  input:not([type="submit"], [type="checkbox"], [type="radio"], [type="file"]), select, .button, input[type="submit"] { min-height: 2.75rem; }
+}
+
+/* Envoi des PDF. */
+.envoi { max-width: 44rem; }
+.envoi input[type="file"] { padding: 2rem 1rem; border-width: 2px; }
+.envoi.depot input[type="file"] { border-color: var(--couleur); background: var(--hover); }
+.envoi progress { width: 100%; height: 1rem; accent-color: var(--couleur); }
+.envoi [data-envoi-erreurs] { color: var(--error); }
+[hidden] { display: none !important; }
+
+/* Sélection et zip. */
+.zip { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; margin-bottom: .75rem; }
+.zip input:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Ajout de plusieurs comptes. */
+main:has(.import-comptes, .view-musiciens), body:has(.import-comptes, .view-musiciens) .site-header .wrap { max-width: 76rem; }
+.import-comptes th, .view-musiciens :is(th, td) { overflow-wrap: normal; }
+main :has(> li > a.button) { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0 0 1rem; padding: 0; }
+main :has(> li > a.button) > li { margin: 0; }
+.import-comptes td { padding: .35rem .5rem; vertical-align: middle; }
+.import-comptes td .form-item { margin: 0; }
+.import-comptes th:first-child { width: 4rem; }
+.import-comptes th:nth-child(4) { width: 30%; }
+@media (max-width: 50rem) { .import-comptes table { display: block; overflow-x: auto; } .import-comptes td { min-width: 9rem; } }
+
+/* Modes d'emploi. */
+.aide { max-width: 48rem; margin-bottom: 1.5rem; }
+.aide h2 { margin: 1.5rem 0 .5rem; font-size: 1.2rem; }
+.aide pre { overflow-x: auto; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
+.aide summary { cursor: pointer; font-weight: 600; }
+.aide li { margin-bottom: .35rem; }
+
+/* Instruments. */
+main:has(form.instruments), body:has(form.instruments) .site-header .wrap { max-width: 76rem; }
+.instruments :is(th, td) { overflow-wrap: normal; }
+main form.instruments .form-wrapper { max-width: none; }
+.instruments td:nth-child(2) { color: var(--muted); font-family: ui-monospace, monospace; font-size: .85rem; }
+.instruments td:nth-child(3) { color: var(--muted); font-size: .9rem; }
+.instruments td .form-item { margin: 0; }
+.instruments td input[type="number"] { width: 4.5rem; }
+@media (max-width: 50rem) { .instruments table { position: relative; display: block; overflow-x: auto; } .instruments td:is(:nth-child(1), :nth-child(3), :nth-child(4), :nth-child(5)) { min-width: 11rem; } }
+
+/* Programme d'un concert. */
+.programme { max-height: 24rem; overflow-y: auto; margin-top: .5rem; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
+.programme .form-item { margin-bottom: .4rem; }

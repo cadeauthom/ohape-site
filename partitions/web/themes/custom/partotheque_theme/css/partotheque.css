@@ -193,6 +193,12 @@ main form.validation .barre { max-width: none; }
 .barre .button--secondary { order: 6; margin-left: auto; }
 .barre .button--danger { order: 7; }
 .barre :disabled { opacity: .45; cursor: not-allowed; }
+/* Toutes les œuvres : modification par lot. */
+.barre--oeuvres .form-item { display: flex; align-items: center; gap: .35rem; margin: 0; }
+.barre--oeuvres label { margin: 0; font-weight: 400; color: var(--muted); }
+.barre--oeuvres select { width: auto; max-width: 20rem; }
+.oeuvres td.cachee { color: var(--muted); }
+.oeuvres td.visible { color: var(--text); }
 .validation [data-nouveau][hidden] { display: none; }
 .validation th:first-child, .validation td:first-child { width: 2rem; }
 .validation td { min-width: 9rem; vertical-align: middle; }

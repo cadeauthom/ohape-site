@@ -8,16 +8,18 @@ use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\DependencyInjection\AutowireTrait;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
+use Drupal\Core\Form\FormBuilderInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
 use Drupal\partotheque\Concerts;
-use Drupal\partotheque\Titres;
+use Drupal\partotheque\Form\OeuvresForm;
 
 /**
  * Tous les concerts : nom, date et programme. Sans date : permanent.
  *
- * L'archiviste voit en plus l'état, « Modifier », les concerts désactivés
- * les œuvres sans concert et le tableau de toutes les œuvres.
+ * Les œuvres rendues visibles sans concert sont listées à part. L'archiviste
+ * voit en plus l'état, « Modifier », les concerts désactivés, les œuvres sans
+ * concert et le tableau de toutes les œuvres (modifiables par lot).
  */
 final class ConcertsController implements ContainerInjectionInterface {
 
@@ -25,7 +27,7 @@ final class ConcertsController implements ContainerInjectionInterface {
 
   public function __construct(
     private readonly Concerts $concerts,
-    private readonly Titres $titres,
+    private readonly FormBuilderInterface $formBuilder,
     private readonly AccountInterface $currentUser,
     private readonly TimeInterface $time,
     private readonly DateFormatterInterface $dateFormatter,
@@ -61,26 +63,19 @@ final class ConcertsController implements ContainerInjectionInterface {
       }
     }
 
-    $seules = $toutes = [];
+    // Visibles sans concert activé : pour tous.
+    $autres = array_values($this->liens($this->concerts->visiblesSansConcert()));
+    $seules = [];
+    $toutes = NULL;
     if ($gere) {
       $oeuvres = $this->concerts->sansConcert();
       foreach ($this->liens($oeuvres) as $id => $lien) {
-        $seules[] = $lien + ['modifier' => $oeuvres[$id]->toUrl('edit-form', $retour)->toString()];
-      }
-      $oeuvres = $this->titres->oeuvres();
-      foreach ($this->liens($oeuvres) as $id => $lien) {
-        $dates = $noms = [];
-        foreach ($oeuvres[$id]->get('field_concerts')->referencedEntities() as $concert) {
-          $dates[$concert->id()] = (string) $concert->get('field_date')->value;
-          $noms[$concert->id()] = (string) $concert->label();
-        }
-        arsort($dates);
-        $toutes[] = $lien + [
-          // Du plus récent au plus ancien.
-          'concerts' => array_values(array_replace($dates, $noms)),
-          'modifier' => $oeuvres[$id]->toUrl('edit-form')->toString(),
+        $seules[] = $lien + [
+          'modifier' => $oeuvres[$id]->toUrl('edit-form', $retour)->toString(),
+          'visible' => Concerts::visibleSeule($oeuvres[$id]),
         ];
       }
+      $toutes = $this->formBuilder->getForm(OeuvresForm::class);
     }
 
     return [
@@ -89,11 +84,11 @@ final class ConcertsController implements ContainerInjectionInterface {
 {% if seules %}
   <section class="concert concert--seules">
     <h2>Œuvres sans concert</h2>
-    <p class="description">Les musiciens ne les voient pas. Ajoutez-les au programme d’un concert.</p>
-    <ul>{% for o in seules %}<li><a href="{{ o.url }}">{{ o.titre }}</a> <a class="action" href="{{ o.modifier }}" aria-label="Choisir les concerts de {{ o.titre }}">Choisir un concert</a></li>{% endfor %}</ul>
+    <p class="description">Les musiciens ne les voient pas, sauf celles rendues visibles. Ajoutez-les au programme d’un concert, ou rendez-les visibles dans le tableau en bas de page.</p>
+    <ul>{% for o in seules %}<li><a href="{{ o.url }}">{{ o.titre }}</a>{% if o.visible %} <span class="etat">visible</span>{% endif %} <a class="action" href="{{ o.modifier }}" aria-label="Choisir les concerts de {{ o.titre }}">Choisir un concert</a></li>{% endfor %}</ul>
   </section>
 {% endif %}
-{% if toutes %}<p><a href="#oeuvres">Toutes les œuvres ({{ toutes|length }})</a></p>{% endif %}
+{% if toutes %}<p><a href="#oeuvres">Toutes les œuvres, à modifier par lot</a></p>{% endif %}
 {% if not venir and not permanents and not passes %}<p>Aucun concert pour le moment.</p>{% endif %}
 {% for groupe in [{titre: '', liste: venir}, {titre: '', liste: permanents}, {titre: 'Concerts passés', liste: passes}] %}
   {% if groupe.titre and groupe.liste %}<h2>{{ groupe.titre }}</h2>{% endif %}
@@ -110,20 +105,15 @@ final class ConcertsController implements ContainerInjectionInterface {
     </article>
   {% endfor %}
 {% endfor %}
-{% if toutes %}
-  <h2 id="oeuvres">Toutes les œuvres</h2>
-  <table>
-    <thead><tr><th data-tri aria-sort="ascending">Titre</th><th>Concerts</th><th>Action</th></tr></thead>
-    <tbody>
-      {% for o in toutes %}
-        <tr><td><a href="{{ o.url }}">{{ o.titre }}</a></td><td>{{ o.concerts ? o.concerts|join(', ') : '–' }}</td><td><a href="{{ o.modifier }}" aria-label="Modifier {{ o.titre }}">Modifier</a></td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+{% if autres %}
+  <section class="concert concert--autres">
+    <h2>Autres œuvres disponibles</h2>
+    <ul>{% for o in autres %}<li><a href="{{ o.url }}">{{ o.titre }}</a></li>{% endfor %}</ul>
+  </section>
 {% endif %}
+{{ toutes }}
 TWIG,
-      '#context' => ['venir' => $venir, 'permanents' => $permanents, 'passes' => $passes, 'seules' => $seules, 'toutes' => $toutes],
-      '#attached' => ['library' => $toutes ? ['partotheque/tri'] : []],
+      '#context' => ['venir' => $venir, 'permanents' => $permanents, 'passes' => $passes, 'seules' => $seules, 'autres' => $autres, 'toutes' => $toutes],
       '#cache' => ['max-age' => 0],
     ];
   }

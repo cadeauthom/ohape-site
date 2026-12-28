@@ -68,9 +68,24 @@ final class Concerts {
   }
 
   /**
-   * Les musiciens voient les œuvres au programme d'un concert activé.
+   * Les musiciens voient les œuvres au programme d'un concert activé, et
+   * celles rendues visibles à part (field_visible).
    */
   public static function visible(?NodeInterface $oeuvre): bool {
+    return self::visibleSeule($oeuvre) || self::auProgramme($oeuvre);
+  }
+
+  /**
+   * Rendue visible même sans concert.
+   */
+  public static function visibleSeule(?NodeInterface $oeuvre): bool {
+    return (bool) ($oeuvre?->hasField('field_visible') && $oeuvre->get('field_visible')->value);
+  }
+
+  /**
+   * Au programme d'un concert activé.
+   */
+  public static function auProgramme(?NodeInterface $oeuvre): bool {
     foreach ($oeuvre?->get('field_concerts')->referencedEntities() ?? [] as $concert) {
       if (self::actif($concert)) {
         return TRUE;
@@ -84,7 +99,7 @@ final class Concerts {
    */
   public static function avertissement(array $titres): MarkupInterface {
     return Markup::create('Pas encore visible par les musiciens : ' . Html::escape(implode(', ', $titres))
-      . '. Pour cela, <a href="' . Url::fromRoute('partotheque.concerts')->toString() . '">ajoutez-le au programme d’un concert activé</a>.');
+      . '. Pour cela, <a href="' . Url::fromRoute('partotheque.concerts')->toString() . '">ajoutez-le au programme d’un concert activé ou rendez-le visible</a>.');
   }
 
   /**
@@ -107,6 +122,18 @@ final class Concerts {
     $storage = $this->entityTypeManager->getStorage('node');
     return $storage->loadMultiple($storage->getQuery()->accessCheck(FALSE)
       ->condition('type', 'oeuvre')->notExists('field_concerts')->execute());
+  }
+
+  /**
+   * Œuvres rendues visibles qui ne sont au programme d'aucun concert activé.
+   *
+   * @return \Drupal\node\NodeInterface[]
+   */
+  public function visiblesSansConcert(): array {
+    $storage = $this->entityTypeManager->getStorage('node');
+    $oeuvres = $storage->loadMultiple($storage->getQuery()->accessCheck(FALSE)
+      ->condition('type', 'oeuvre')->condition('field_visible', 1)->execute());
+    return array_filter($oeuvres, static fn($oeuvre) => !self::auProgramme($oeuvre));
   }
 
   /**

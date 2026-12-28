@@ -66,6 +66,10 @@ final class AideController implements ContainerInjectionInterface {
   <h2>Activer ou désactiver un concert</h2>
   <p>Les musiciens voient seulement le programme des concerts activés. Après un concert, décochez « Activé » : il disparaît de leur liste, mais rien n’est supprimé. Vous le voyez toujours. Une œuvre jouée aussi à un autre concert activé reste visible.</p>
 
+  <h2>Œuvre visible sans concert</h2>
+  <p>Une œuvre au programme d’aucun concert activé est cachée aux musiciens. Pour la leur montrer quand même (répertoire, lecture à vue…), cochez-la dans le tableau « Toutes les œuvres » en bas de <a href="{{ concerts }}">Concerts et œuvres</a> et choisissez « Rendre visible sans concert ». Les musiciens la trouvent dans « Autres œuvres disponibles ». « Cacher » la retire, sauf si elle est au programme d’un concert activé.</p>
+  <p>Ce même tableau ajoute ou retire d’un concert plusieurs œuvres d’un coup : cochez-les (Maj + clic pour une plage), choisissez l’action et le concert, puis « Appliquer ».</p>
+
   <p>Un concert sans date est permanent : il n’est jamais rangé dans les concerts passés (les cérémonies, par exemple).</p>
 
   <h2>Corriger ou supprimer</h2>

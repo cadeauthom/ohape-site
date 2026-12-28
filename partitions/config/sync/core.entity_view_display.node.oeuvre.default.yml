@@ -5,6 +5,7 @@ dependencies:
   config:
     - field.field.node.oeuvre.field_concerts
     - field.field.node.oeuvre.field_noms_fichiers
+    - field.field.node.oeuvre.field_visible
     - node.type.oeuvre
   module:
     - user
@@ -23,5 +24,6 @@ content:
     region: content
 hidden:
   field_noms_fichiers: true
+  field_visible: true
   langcode: true
   links: true

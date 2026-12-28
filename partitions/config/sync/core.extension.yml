@@ -21,9 +21,9 @@ module:
   menu_ui: 0
   mysql: 0
   node: 0
-  partotheque: 0
   options: 0
   page_cache: 0
+  partotheque: 0
   path: 0
   path_alias: 0
   system: 0

@@ -85,7 +85,8 @@ Deux usages, **deux points d'entrée séparés** :
   Basses/Euphoniums (tuba, basse, contrebasse, euphonium, saxhorn, baryton), Percussions, Piano, **Conducteur**, **Autre**.
   (Conducteur séparé de Autre : c'est la partie la plus cherchée.)
 - Vocabulaire **Concert** : nom + date (vide = **permanent**, ex. « Cérémonies ») + **activé** (`field_actif`) ; programme coché dans le formulaire du concert
-  (enregistré dans `field_concerts` de l'œuvre). **Les musiciens ne voient que les œuvres d'un concert activé**, PDF compris.
+  (enregistré dans `field_concerts` de l'œuvre). **Les musiciens ne voient que les œuvres d'un concert activé ou marquées visibles** (`field_visible`, « Visible sans concert »),
+  PDF compris ; l'archiviste et l'admin voient tout.
 - Type de contenu **Œuvre** : titre,
   **Concerts** (référence multiple vers termes Concert).
   Une œuvre rejouée à un autre concert : on ajoute le concert à l'œuvre, toutes ses parties suivent.
@@ -103,7 +104,7 @@ Deux usages, **deux points d'entrée séparés** :
 ### Vue musicien (Views)
 - Une page (page d'accueil de la partothèque) listant les médias Partition.
 - **Page Concerts et œuvres** (`/concerts`, pour tous) : nom, date et programme de chaque concert, à venir puis passés ; les musiciens ne voient
-  que les concerts activés ; l'archiviste a en plus l'état, « Modifier », les **œuvres sans concert** et le tableau de toutes les œuvres, triable par titre (il n'y a plus de page Œuvres séparée).
+  que les concerts activés ; l'archiviste a en plus l'état, « Modifier », les **œuvres sans concert** et le tableau de toutes les œuvres, triable par titre (il n'y a plus de page Œuvres séparée) ; ce tableau modifie plusieurs œuvres à la fois (ajouter à / retirer d'un concert, rendre visible, cacher) et les musiciens ont une section « Autres œuvres disponibles ».
 - Filtres exposés : **Concert** (via la relation Partition → Œuvre → Concerts ; défaut : prochain concert,
   option « tous ») et **Pupitre** (défaut : tous, inclut Autre et Conducteur).
 - Un seul tableau (une colonne déjà choisie dans un filtre n'est pas répétée) : titre, pupitre, **nom du fichier tel quel** (aucun libellé interprété) ; tri par titre puis pupitre.

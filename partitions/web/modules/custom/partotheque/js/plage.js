@@ -5,13 +5,13 @@
  */
 (() => {
   let last = null;
-  const boxesOf = (table) => [...table.querySelectorAll('tbody input[type="checkbox"]:not([data-cocher])')]
+  const boxesOf = (table) => [...table.querySelectorAll('tbody input[type="checkbox"]:not([data-cocher]):not([data-nouveau] input)')]
     // Lignes masquées par un filtre : pas touchées.
     .filter((box) => box.closest('tr').offsetParent !== null);
 
   document.addEventListener('click', (event) => {
     const box = event.target;
-    if (!(box instanceof HTMLInputElement) || box.type !== 'checkbox' || box.dataset.cocher !== undefined) return;
+    if (!(box instanceof HTMLInputElement) || box.type !== 'checkbox' || box.dataset.cocher !== undefined || box.closest('[data-nouveau]')) return;
     const table = box.closest('table');
     if (!table || !box.closest('tbody')) return;
     const range = event.shiftKey || event.metaKey || event.ctrlKey;

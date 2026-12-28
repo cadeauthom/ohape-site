@@ -120,6 +120,10 @@ final class PupitreGuesser {
     $first = $chosen;
     // Début de la partie dans le morceau $first.
     $cut = $start;
+    // « LEGACY_HAUTBOIS-BASSON » : mots liés par « _ », sans espace ; le
+    // tiret entre deux instruments les relie, il ne sépare pas le titre.
+    $nom = preg_replace('/\.pdf$/i', '', $filename);
+    $colle = !str_contains($nom, ' ') && str_contains($nom, '_');
     while ($first > 0 && $start === 0 && isset($found[$first - 1])) {
       $previous = $found[$first - 1];
       if ($previous['seul'] && $first > 1) {
@@ -129,8 +133,9 @@ final class PupitreGuesser {
         $pupitres = array_merge($previous['pupitres'], $pupitres);
         continue;
       }
-      if ($previous['finit'] && $previous['debut'] > 0) {
-        // « Danzon 2 Flute 1-2 - Piccolo » : la partie commence au morceau d'avant.
+      if ($previous['debut'] > 0 && ($previous['finit'] || ($colle && $previous['auBout']))) {
+        // « Danzon 2 Flute 1-2 - Piccolo », « Legacy Hautbois - Basson » : la
+        // partie commence au morceau d'avant.
         $first--;
         $cut = $previous['debut'];
         $pupitres = array_merge($previous['pupitres'], $pupitres);
@@ -280,6 +285,7 @@ final class PupitreGuesser {
         // Finit le morceau, avec des indications : « Flute 1-2 », pas
         // « Concerto pour clarinette ».
         'finit' => $end > $brut && trim(substr($fold, $end)) === '',
+        'auBout' => trim(substr($fold, $end)) === '',
         'pupitres' => $pupitres,
       ];
     }

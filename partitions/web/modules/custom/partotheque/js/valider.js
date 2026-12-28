@@ -1,5 +1,6 @@
 /**
- * « À valider » : saisies « + Nouveau… » et changements sur les lignes cochées.
+ * « À valider » : saisies « + Nouveau titre… », « + Plusieurs pupitres… » et
+ * changements sur les lignes cochées.
  */
 (() => {
   document.addEventListener('DOMContentLoaded', () => {
@@ -7,14 +8,29 @@
     const bar = form && form.querySelector('[data-lot-barre]');
     if (!bar) return;
     const rows = [...form.querySelectorAll('tr[data-ligne]')];
-    const box = (row) => row.querySelector('input[type="checkbox"]');
+    const box = (row) => row.querySelector('td:first-child input[type="checkbox"]');
     const field = (row, name) => row.querySelector(`select[data-champ="${name}"]`);
     const checked = () => rows.filter((row) => box(row).checked);
 
-    // Affiche la saisie libre du titre.
+    // Affiche la saisie libre du titre, les cases des pupitres.
     const refresh = (row) => {
-      row.querySelector('[data-nouveau="titre"]').hidden = field(row, 'titre').value !== 'nouveau';
+      row.querySelectorAll('[data-nouveau]').forEach((extra) => {
+        extra.hidden = field(row, extra.dataset.nouveau).value !== extra.dataset.si;
+      });
     };
+    // Recopie une saisie de la barre (texte ou case) sur les lignes cochées.
+    const copy = (name, extra) => checked().forEach((row) => {
+      const own = [...row.querySelectorAll(`[data-nouveau="${name}"] input`)];
+      extra.querySelectorAll('input').forEach((input, i) => {
+        if (!own[i]) return;
+        if (input.type === 'checkbox') own[i].checked = input.checked;
+        else own[i].value = input.value;
+      });
+    });
+    const empty = (extra) => extra.querySelectorAll('input').forEach((input) => {
+      if (input.type === 'checkbox') input.checked = false;
+      else input.value = '';
+    });
 
     const boxes = [...form.querySelectorAll('[data-cocher]')];
     const members = (b) => rows.filter((row) => b.dataset.cocher === 'tout' || row.dataset.ligne === b.dataset.cocher);
@@ -42,29 +58,28 @@
       const name = select.dataset.lot;
       select.append(new Option('Ne pas changer', '-'));
       [...field(rows[0], name).children].forEach((child) => {
-        // Le titre lu et les pupitres doubles (« 9-10 ») sont propres à une ligne.
-        const own = name === 'pupitre' ? (!child.value || child.value.includes('-')) : (child.value || '').startsWith('t:');
+        // « – Choisir – » et le titre lu dans le fichier sont propres à une ligne.
+        const own = name === 'pupitre' ? !child.value : (child.value || '').startsWith('t:');
         if (!own) select.append(child.cloneNode(true));
       });
       select.value = '-';
-      const extra = name === 'pupitre' ? null : rows[0].querySelector(`[data-nouveau="${name}"]`).cloneNode(true);
-      if (extra) {
-        extra.hidden = true;
-        extra.querySelectorAll('[id], [name], [for]').forEach((e) => ['id', 'name', 'for', 'data-drupal-selector'].forEach((a) => e.removeAttribute(a)));
-        extra.querySelectorAll('input').forEach((input, i) => {
-          input.value = '';
-          input.setAttribute('aria-label', 'Nouveau titre');
-          input.placeholder = 'Nouveau titre';
-          input.addEventListener('input', () => checked().forEach((row) => {
-            row.querySelectorAll(`[data-nouveau="${name}"] input`)[i].value = input.value;
-          }));
-        });
-        select.closest('label').after(extra);
-      }
+      const extra = rows[0].querySelector(`[data-nouveau="${name}"]`).cloneNode(true);
+      extra.hidden = true;
+      extra.querySelectorAll('[id], [name], [for]').forEach((e) => ['id', 'name', 'for', 'data-drupal-selector'].forEach((a) => e.removeAttribute(a)));
+      empty(extra);
+      extra.querySelectorAll('input[type="text"]').forEach((input) => {
+        input.setAttribute('aria-label', 'Nouveau titre');
+        input.placeholder = 'Nouveau titre';
+      });
+      extra.querySelectorAll('input').forEach((input) => {
+        input.addEventListener(input.type === 'checkbox' ? 'change' : 'input', () => copy(name, extra));
+      });
+      select.closest('label').after(extra);
       select.addEventListener('change', () => {
-        if (extra) extra.hidden = select.value !== 'nouveau';
+        extra.hidden = select.value !== extra.dataset.si;
         if (select.value === '-') return;
         checked().forEach((row) => { field(row, name).value = select.value; refresh(row); });
+        if (select.value === extra.dataset.si) copy(name, extra);
       });
     });
 
@@ -75,14 +90,14 @@
       bar.querySelectorAll('select[data-lot]').forEach((select) => { select.value = '-'; });
       bar.querySelectorAll('[data-nouveau]').forEach((extra) => {
         extra.hidden = true;
-        extra.querySelectorAll('input').forEach((input) => { input.value = ''; });
+        empty(extra);
       });
     };
 
     form.addEventListener('change', (event) => {
       const row = event.target.closest('tr[data-ligne]');
       if (row) refresh(row);
-      if (event.target.matches('input[type="checkbox"]') && !bar.contains(event.target)) resetBar();
+      if (event.target.matches('input[type="checkbox"]') && !event.target.closest('[data-nouveau]') && !bar.contains(event.target)) resetBar();
       count();
     });
     form.addEventListener('click', (event) => {

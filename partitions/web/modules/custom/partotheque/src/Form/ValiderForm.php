@@ -150,13 +150,9 @@ final class ValiderForm extends FormBase {
   private function row(MediaInterface $media, string $title, array $titles, array $pupitres): array {
     $file = $media->get('field_media_document')->entity;
     $ids = array_column($media->get('field_pupitres')->getValue(), 'target_id');
-    $current = implode('-', $ids);
-    if (!$ids) {
-      $pupitres = ['' => '– Choisir –'] + $pupitres;
-    }
-    if (count($ids) > 1) {
-      $pupitres = [$current => implode(' + ', array_intersect_key($pupitres, array_flip($ids)))] + $pupitres;
-    }
+    // Plusieurs pupitres : « Plusieurs pupitres… » et des cases à cocher.
+    $current = match (count($ids)) {0 => '', 1 => (string) reset($ids), default => 'plusieurs'};
+    $choix = ($ids ? [] : ['' => '– Choisir –']) + $pupitres + ['plusieurs' => '+ Plusieurs pupitres…'];
     if (str_starts_with($title, 't:')) {
       // Seulement le titre lu dans ce fichier, pas ceux des autres.
       $titles = [$title => substr($title, 2) . ' (nouveau)'] + $titles;
@@ -176,11 +172,17 @@ final class ValiderForm extends FormBase {
       'titre' => [
         'choix' => ['#type' => 'select', '#title' => 'Titre', '#options' => $titles, '#default_value' => $title, '#attributes' => ['data-champ' => 'titre']] + $hidden,
         'nouveau' => [
-          '#type' => 'container', '#attributes' => ['data-nouveau' => 'titre'],
+          '#type' => 'container', '#attributes' => ['data-nouveau' => 'titre', 'data-si' => 'nouveau'],
           'nom' => ['#type' => 'textfield', '#title' => 'Nouveau titre', '#maxlength' => 255, '#size' => 20],
         ],
       ],
-      'pupitre' => ['#type' => 'select', '#title' => 'Pupitre', '#options' => $pupitres, '#default_value' => $current, '#attributes' => ['data-champ' => 'pupitre']] + $hidden,
+      'pupitre' => [
+        'choix' => ['#type' => 'select', '#title' => 'Pupitre', '#options' => $choix, '#default_value' => $current, '#attributes' => ['data-champ' => 'pupitre']] + $hidden,
+        'plusieurs' => [
+          '#type' => 'container', '#attributes' => ['data-nouveau' => 'pupitre', 'data-si' => 'plusieurs', 'class' => ['plusieurs']],
+          'cases' => ['#type' => 'checkboxes', '#title' => 'Pupitres', '#options' => $pupitres, '#default_value' => count($ids) > 1 ? $ids : []] + $hidden,
+        ],
+      ],
       'valider' => ['#type' => 'submit', '#value' => 'Valider', '#name' => 'valider_' . $media->id(), '#action' => 'valider', '#ligne' => $media->id()],
     ];
   }
@@ -202,8 +204,9 @@ final class ValiderForm extends FormBase {
       if ($row['titre']['choix'] === 'nouveau' && PupitreGuesser::key($row['titre']['nouveau']['nom']) === '') {
         $form_state->setErrorByName("lignes][$id][titre][nouveau][nom", 'Écrivez le nouveau titre.');
       }
-      if ($row['pupitre'] === '') {
-        $form_state->setErrorByName("lignes][$id][pupitre", 'Choisissez le pupitre.');
+      if (!self::pupitres($row)) {
+        $champ = $row['pupitre']['choix'] === 'plusieurs' ? 'pupitre][plusieurs][cases' : 'pupitre][choix';
+        $form_state->setErrorByName("lignes][$id][$champ", $row['pupitre']['choix'] === 'plusieurs' ? 'Cochez au moins un pupitre.' : 'Choisissez le pupitre.');
       }
     }
   }
@@ -255,10 +258,23 @@ final class ValiderForm extends FormBase {
   }
 
   /**
+   * Pupitres choisis sur une ligne : un seul, ou les cases cochées.
+   *
+   * @return string[]
+   */
+  private static function pupitres(array $row): array {
+    $choix = (string) $row['pupitre']['choix'];
+    if ($choix === 'plusieurs') {
+      return array_values(array_map('strval', array_filter($row['pupitre']['plusieurs']['cases'] ?? [])));
+    }
+    return $choix === '' ? [] : [$choix];
+  }
+
+  /**
    * Recopie les choix d'une ligne dans le brouillon.
    */
   private function fill(MediaInterface $media, array $row): void {
-    $media->set('field_pupitres', array_filter(explode('-', (string) $row['pupitre'])));
+    $media->set('field_pupitres', self::pupitres($row));
 
     $new = trim($row['titre']['nouveau']['nom']);
     [$oeuvre, $title] = match (TRUE) {

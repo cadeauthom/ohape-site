@@ -11,12 +11,13 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\partotheque\Brouillons;
 use Drupal\partotheque\Instruments;
 use Drupal\partotheque\PupitreGuesser;
+use Drupal\partotheque\PupitresFichier;
 
 /**
  * Pupitres et instruments reconnus dans les noms de fichiers.
  *
- * Les pupitres et leurs instruments de base viennent de pupitres.yml
- * (versionné, voir partitions/README.md). On peut ajouter ici d'autres noms
+ * Les pupitres et leurs instruments viennent du fichier des pupitres choisi à
+ * l'installation (voir partitions/README.md). On peut ajouter ici d'autres noms
  * d'instruments, gardés en base (field_alias_site).
  */
 final class InstrumentsForm extends FormBase {
@@ -39,13 +40,13 @@ final class InstrumentsForm extends FormBase {
       '#markup' => '<p>Quand un PDF est envoyé, le site cherche un nom d’instrument dans le nom du fichier pour choisir le pupitre.</p>'
         . '<p>Un nom manque ? Ajoutez-le dans la colonne « Ajoutés sur le site », séparé des autres par une virgule. Exemple : « tambour, tambourin » sur la ligne Percussions, et « Carmen - Tambour 1.pdf » ira dans Percussions. '
         . 'Inutile d’écrire les pluriels en « s », les majuscules ou les accents. Après l’enregistrement, les fichiers « À valider » sans pupitre sont relus ; les partitions déjà classées ne changent pas.</p>'
-        . '<p>Les pupitres eux-mêmes et les autres colonnes viennent du fichier des pupitres (<code>pupitres.yml</code>) : pour ajouter un pupitre, voir l’administrateur du site.</p>',
+        . '<p>Les pupitres eux-mêmes et les autres colonnes viennent du fichier des pupitres choisi à l’installation : pour ajouter ou changer un pupitre, voir l’administrateur du site.</p>',
     ];
     $form['pupitres'] = [
       '#type' => 'table',
       '#tree' => TRUE,
       '#header' => ['Pupitre', 'Clé', 'Reconnus d’office', 'Ajouts du fichier', 'Ajoutés sur le site', 'Partitions'],
-      '#empty' => 'Aucun pupitre : videz les caches pour appliquer pupitres.yml.',
+      '#empty' => 'Aucun pupitre : videz les caches pour appliquer la liste des pupitres.',
     ];
     foreach ($this->instruments->reconnus() as $id => $ligne) {
       $form['pupitres'][$id] = [
@@ -94,7 +95,7 @@ final class InstrumentsForm extends FormBase {
         }
         $mots[$simple] = $ligne['nom'];
         // « other » est un fourre-tout : on peut en sortir la harpe.
-        $deja = array_diff(PupitreGuesser::parse($mot)['pupitres'], [PupitreGuesser::AUTRE]);
+        $deja = PupitresFichier::dejaReconnu($mot, $this->instruments->carte());
         if ($deja) {
           $noms = array_map(fn($cle) => $this->nom($lignes, $cle), $deja);
           $form_state->setErrorByName($champ, "« $mot » est déjà reconnu dans " . implode(', ', $noms) . '.');

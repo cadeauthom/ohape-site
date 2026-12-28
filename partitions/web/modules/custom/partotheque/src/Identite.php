@@ -16,7 +16,7 @@ use Drupal\Core\Site\Settings;
  *   'couleur' => '#ff9632',
  *   'logo' => 'sites/default/files/logo.png',
  *   'hebergeur' => 'OVHcloud',
- *   'pupitres' => '../pupitres.yml',
+ *   'pupitres' => 'harmonie',
  * ];
  * @endcode
  *
@@ -104,19 +104,25 @@ final class Identite {
   }
 
   /**
-   * Liste des pupitres propre à l'orchestre, ou NULL (celle du module).
+   * Fichier des pupitres choisi, ou NULL (harmonie).
    *
-   * Chemin absolu, ou relatif au dossier du projet (celui de composer.json).
+   * Nom d'une liste fournie (pupitres/NOM.yml du module), ou chemin d'un
+   * fichier propre : absolu, ou relatif au dossier du projet (composer.json).
    */
   public static function pupitres(): ?string {
     $chemin = self::reglage('pupitres');
     if ($chemin === '') {
       return NULL;
     }
+    // Liste fournie : « harmonie », « orchestre-symphonique », « brass-band ».
+    if (preg_match('/^[a-z0-9-]+$/', $chemin)) {
+      return dirname(__DIR__) . '/pupitres/' . $chemin . '.yml';
+    }
     if (!str_starts_with($chemin, '/')) {
       $chemin = dirname(__DIR__, 5) . '/' . $chemin;
     }
     return $chemin;
   }
+
 
 }

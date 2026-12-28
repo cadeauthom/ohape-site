@@ -6,35 +6,57 @@ namespace Drupal\partotheque;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Messenger\MessengerInterface;
+use Drupal\Core\State\StateInterface;
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * Pupitres et instruments ajoutés, lus dans pupitres.yml.
+ * Pupitres, et instruments qui y vont, lus dans le fichier des pupitres.
  *
- * Le fichier est la seule source : les termes du vocabulaire « Pupitre »
- * sont alignés dessus à chaque vidage des caches. Chaque pupitre a une clé
- * fixe (field_cle) et un nom affiché libre.
+ * Le fichier (pupitres/harmonie.yml, orchestre-symphonique.yml, brass-band.yml
+ * ou celui de l'orchestre) est choisi à l'installation et reste la seule
+ * source : les termes du vocabulaire « Pupitre » sont alignés dessus à chaque
+ * vidage des caches. Chaque pupitre a une clé fixe (field_cle), un nom affiché
+ * libre, les instruments qui y vont et des noms ajoutés.
  */
 final class PupitresFichier {
+
+  /**
+   * Pupitre de chaque instrument, gardé à l'alignement (fichier valide).
+   */
+  public const ETAT_CARTE = 'partotheque.carte';
 
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly Instruments $instruments,
     private readonly Brouillons $brouillons,
     private readonly MessengerInterface $messenger,
+    private readonly StateInterface $state,
   ) {}
 
   /**
-   * Liste propre à l'orchestre (settings.local.php), sinon celle du module.
+   * Liste choisie dans settings.local.php, sinon l'harmonie.
    */
   public static function chemin(): string {
-    return Identite::pupitres() ?? dirname(__DIR__) . '/pupitres.yml';
+    return Identite::pupitres() ?? dirname(__DIR__) . '/pupitres/harmonie.yml';
   }
 
   /**
-   * Lit le fichier, dans son ordre : clé => ['nom' => …, 'ajouts' => […]].
+   * Listes fournies avec le module : nom => chemin.
    *
-   * @return array<string, array{nom: string, ajouts: string[]}>
+   * @return array<string, string>
+   */
+  public static function fournis(): array {
+    $listes = [];
+    foreach (glob(dirname(__DIR__) . '/pupitres/*.yml') ?: [] as $chemin) {
+      $listes[basename($chemin, '.yml')] = $chemin;
+    }
+    return $listes;
+  }
+
+  /**
+   * Lit le fichier, dans son ordre : clé => [nom, instruments, ajouts].
+   *
+   * @return array<string, array{nom: string, instruments: string[], ajouts: string[]}>
    */
   public static function lire(?string $chemin = NULL): array {
     $chemin ??= self::chemin();
@@ -49,18 +71,27 @@ final class PupitresFichier {
     foreach ($data as $cle => $valeurs) {
       $cle = trim((string) $cle);
       if (!is_array($valeurs)) {
-        throw new \UnexpectedValueException("« $cle » : il manque « nom: » et « ajouts: » en dessous (avec deux espaces devant).");
+        throw new \UnexpectedValueException("« $cle » : il manque « nom: », « instruments: » et « ajouts: » en dessous (avec deux espaces devant).");
       }
-      $ajouts = $valeurs['ajouts'] ?? [];
-      if (!is_array($ajouts)) {
-        throw new \UnexpectedValueException("« $cle » : « ajouts » doit être une liste entre crochets, par ex. [tambour, tambourin].");
+      foreach (['instruments', 'ajouts'] as $champ) {
+        if (!is_array($valeurs[$champ] ?? [])) {
+          throw new \UnexpectedValueException("« $cle » : « $champ » doit être une liste entre crochets, par ex. [tambour, tambourin].");
+        }
       }
       $liste[$cle] = [
         'nom' => trim((string) ($valeurs['nom'] ?? '')),
-        'ajouts' => array_values(array_filter(array_map(static fn($mot) => trim((string) $mot), $ajouts), static fn($mot) => $mot !== '')),
+        'instruments' => self::mots($valeurs['instruments'] ?? []),
+        'ajouts' => self::mots($valeurs['ajouts'] ?? []),
       ];
     }
     return $liste;
+  }
+
+  /**
+   * @return string[]
+   */
+  private static function mots(array $liste): array {
+    return array_values(array_filter(array_map(static fn($mot) => trim((string) $mot), $liste), static fn($mot) => $mot !== ''));
   }
 
   /**
@@ -73,16 +104,31 @@ final class PupitresFichier {
   }
 
   /**
+   * Pupitre de chaque instrument (pour PupitreGuesser::parse).
+   *
+   * @return array<string, string>
+   */
+  public static function carte(array $liste): array {
+    $carte = [];
+    foreach ($liste as $cle => ['instruments' => $instruments]) {
+      foreach ($instruments as $instrument) {
+        $carte[$instrument] = $cle;
+      }
+    }
+    return $carte;
+  }
+
+  /**
    * Erreurs de la liste.
    *
-   * @param array<string, array{nom: string, ajouts: string[]}> $liste
+   * @param array<string, array{nom: string, instruments: string[], ajouts: string[]}> $liste
    *
    * @return string[]
    */
   public static function erreurs(array $liste): array {
     $erreurs = [];
-    $noms = [];
-    foreach ($liste as $cle => ['nom' => $nom]) {
+    $noms = $places = [];
+    foreach ($liste as $cle => ['nom' => $nom, 'instruments' => $instruments]) {
       if (!preg_match('/^[a-z][a-z0-9_]*$/', $cle)) {
         $erreurs[] = "La clé « $cle » doit être en minuscules sans accent (lettres, chiffres, _), commencer par une lettre.";
       }
@@ -94,15 +140,20 @@ final class PupitresFichier {
         $erreurs[] = "Le nom « $nom » est donné à deux pupitres ({$noms[$simple]} et $cle).";
       }
       $noms[$simple] = $cle;
-    }
-    foreach (array_keys(PupitreGuesser::BASE) as $base) {
-      if (!array_key_exists($base, $liste)) {
-        $erreurs[] = "Le pupitre « $base » est reconnu d’office : il doit rester dans la liste, avec cette clé exacte.";
+      foreach ($instruments as $instrument) {
+        if (!isset(PupitreGuesser::INSTRUMENTS[$instrument])) {
+          $erreurs[] = "$cle : l’instrument « $instrument » n’existe pas (clés possibles : " . implode(', ', array_keys(PupitreGuesser::INSTRUMENTS)) . ').';
+        }
+        elseif (isset($places[$instrument])) {
+          $erreurs[] = "L’instrument « $instrument » est dans deux pupitres ({$places[$instrument]} et $cle).";
+        }
+        $places[$instrument] = $cle;
       }
     }
-    if (array_slice(array_keys($liste), -2) !== [PupitreGuesser::CONDUCTEUR, PupitreGuesser::AUTRE]) {
-      $erreurs[] = PupitreGuesser::CONDUCTEUR . ' puis ' . PupitreGuesser::AUTRE . ' doivent être les deux derniers pupitres.';
+    if (array_key_last($liste) !== PupitreGuesser::AUTRE) {
+      $erreurs[] = 'Le pupitre « ' . PupitreGuesser::AUTRE . ' » (fourre-tout) est obligatoire et doit être le dernier.';
     }
+    $carte = self::carte($liste);
     $mots = [];
     foreach ($liste as $cle => ['ajouts' => $ajouts]) {
       foreach ($ajouts as $mot) {
@@ -115,14 +166,24 @@ final class PupitresFichier {
           $erreurs[] = "$cle : « $mot » est écrit deux fois ({$mots[$simple]} et $cle).";
         }
         $mots[$simple] = $cle;
-        // « other » est un fourre-tout : on peut en sortir la harpe.
-        $deja = array_diff(PupitreGuesser::parse($mot)['pupitres'], [PupitreGuesser::AUTRE]);
-        if ($deja) {
+        if ($deja = self::dejaReconnu($mot, $carte)) {
           $erreurs[] = "$cle : « $mot » est déjà reconnu dans " . implode(', ', $deja) . '.';
         }
       }
     }
     return $erreurs;
+  }
+
+  /**
+   * Pupitres où ce nom va déjà, sauf le fourre-tout « other ».
+   *
+   * Un instrument que la liste ne range nulle part, ou dans « other »,
+   * peut être ajouté ailleurs : les ajouts passent avant.
+   *
+   * @return string[]
+   */
+  public static function dejaReconnu(string $mot, array $carte): array {
+    return array_values(array_diff(PupitreGuesser::parse($mot, [], $carte)['pupitres'], [PupitreGuesser::AUTRE]));
   }
 
   /**
@@ -162,7 +223,9 @@ final class PupitresFichier {
       }
     }
 
-    $ajoutsChanges = FALSE;
+    $carte = self::carte($liste);
+    $relire = $this->state->get(self::ETAT_CARTE) !== $carte;
+    $this->state->set(self::ETAT_CARTE, $carte);
     $poids = 0;
     foreach ($liste as $cle => ['nom' => $nom, 'ajouts' => $ajouts]) {
       $terme = $parCle[$cle] ?? $parNom[$nom] ?? $storage->create(['vid' => 'pupitre']);
@@ -170,7 +233,7 @@ final class PupitresFichier {
       $texte = implode(', ', $ajouts) ?: NULL;
       $avant = $terme->get('field_instruments')->value ?: NULL;
       if ($terme->isNew() || $terme->get('field_cle')->value !== $cle || $terme->label() !== $nom || $terme->getWeight() !== $poids || $avant !== $texte) {
-        $ajoutsChanges = $ajoutsChanges || $avant !== $texte;
+        $relire = $relire || $avant !== $texte;
         $terme->set('field_cle', $cle);
         $terme->setName($nom);
         $terme->setWeight($poids);
@@ -196,7 +259,7 @@ final class PupitresFichier {
       $poids++;
     }
 
-    if ($ajoutsChanges) {
+    if ($relire) {
       $this->brouillons->relire();
     }
   }

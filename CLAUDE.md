@@ -129,13 +129,16 @@ Deux usages, **deux points d'entrée séparés** :
   le déduire du nom de fichier via une table d'alias
   (« clar », « cl. », « clarinette » → Clarinettes ; « tuba », « euph », « saxhorn » → Basses/Euphoniums ;
   « cond », « conducteur », « score » → Conducteur…). Harpe, violoncelle, guitare… → **Autre**.
-  **Pupitres et instruments ajoutés : fichier versionné `partotheque/pupitres.yml`** (clé fixe en anglais → `field_cle`,
-  `nom` affiché libre, `ajouts`), seule source ; un autre fichier possible via le réglage `pupitres` de `settings.local.php`. Le site aligne
-  les termes Pupitre (ordre, `field_instruments`) dessus à chaque vidage des caches et après chaque import de config
-  (`PupitresFichier`) ; un fichier en erreur ne change rien ; un pupitre retiré n'est supprimé que s'il est inutilisé.
-  Sur `/gestion/instruments`, l'admin peut ajouter d'autres noms d'instruments à un pupitre (`field_alias_site`, en base,
-  jamais touché par l'alignement ; un nom repris ensuite dans `pupitres.yml` y est ignoré). Vérifier le fichier avec `tests/pupitres.php` (et la lecture des
-  noms avec `tests/guesser.php`) avant chaque déploiement.
+  **Pupitres : fichier choisi à l'installation** (réglage `pupitres` de `settings.local.php`) parmi
+  `partotheque/pupitres/harmonie.yml` (défaut, OHAPE), `orchestre-symphonique.yml`, `brass-band.yml`, ou un fichier propre.
+  Le code ne connaît que des **instruments** (`PupitreGuesser::INSTRUMENTS`, clés anglaises : flute, cornet, viola…) ; chaque
+  pupitre du fichier a une clé fixe (`field_cle`), un `nom` affiché, ses `instruments` et des `ajouts`. Seul `other` est
+  obligatoire (dernier). Un instrument rangé nulle part est repéré (titre bien coupé) mais laisse le pupitre à choisir.
+  Le site aligne les termes Pupitre dessus à chaque vidage des caches et après chaque import de config (`PupitresFichier`,
+  carte instrument → pupitre gardée dans l'état `partotheque.carte`) ; un fichier en erreur ne change rien ; un pupitre
+  retiré n'est supprimé que s'il est inutilisé. Sur `/gestion/instruments`, l'admin peut ajouter d'autres noms
+  d'instruments à un pupitre (`field_alias_site`, en base, jamais touché par l'alignement). Vérifier les fichiers avec
+  `tests/pupitres.php` (et la lecture des noms avec `tests/guesser.php`) avant chaque déploiement.
   Une abréviation d'une ou deux lettres collée à l'instrument sans « + », « & », « / » ou « et » est une indication de la
   partie, pas un 2e instrument (« 0343-Bass Flut-cb-1-Arpege » → Flûtes, titre « Arpege »).
   Non reconnu → **vide** : la partition reste (ou revient) dans « À valider » tant qu'elle n'a pas de pupitre. Le pupitre est
@@ -255,6 +258,8 @@ ohape/
 - **DDEV** (Docker) : un projet DDEV par dossier (`new/`, `partitions/`).
 - `partitions/.ddev/homeadditions/.drush/drush.yml` : drush accepte le certificat auto-signé de la base DDEV
   (client MariaDB 11.8 du conteneur web) ; sans lui `drush sql:*` et `site:install` échouent.
+- Projet DDEV `partotheque` (http://partotheque.ddev.site:30000). Emails locaux : jamais envoyés, interceptés par
+  **Mailpit** (`ddev mailpit`, http://partotheque.ddev.site:8025), toutes adresses acceptées.
 - Messages de commit : une ligne, en français, sans `Co-Authored-By`.
 
 ### Déploiement (synchronisation FileZilla)
@@ -269,7 +274,7 @@ ohape/
 
 ## 6. Prochaines étapes
 1. ✅ Offre vérifiée (Perso, PHP 8.5, pas de SSH, 3/5 bases), multisites créés (SSL).
-2. ✅ Partothèque construite (modèle, envoi, À valider, comptes, zip, thème OHAPE, pupitres dans `pupitres.yml`).
+2. ✅ Partothèque construite (modèle, envoi, À valider, comptes, zip, thème, pupitres choisis à l'installation).
 3. Partothèque : corriger les points de la revue de sécurité, tests en local sur une copie de la base,
    puis première mise en ligne (`partitions/README.md`, `OVH.md` §1.9).
 4. Site public : contenus, plan interactif, contact, mentions légales.

@@ -44,9 +44,10 @@ $settings['partotheque'] = [
   'logo' => 'sites/default/files/logo.png',
   // Hébergeur, cité dans la note sur les données.
   'hebergeur' => 'OVHcloud',
-  // Liste des pupitres propre à l'orchestre (facultatif ; sinon celle du
-  // module) : chemin depuis le dossier du projet, hors de web/.
-  // 'pupitres' => 'pupitres.yml',
+  // Pupitres : 'harmonie' (par défaut), 'orchestre-symphonique', 'brass-band',
+  // ou le chemin d'un fichier propre depuis le dossier du projet, hors de web/
+  // (par exemple 'pupitres.yml'). À choisir avant d'ajouter des partitions.
+  'pupitres' => 'harmonie',
 ];
 // Nom du site (titre des pages et des emails) et adresse d'envoi des emails.
 $config['system.site']['name'] = 'Partothèque A_REMPLIR';

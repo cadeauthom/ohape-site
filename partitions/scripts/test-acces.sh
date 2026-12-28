@@ -11,7 +11,7 @@ set -u
 cd "$(dirname "$0")/.."
 
 B=$(ddev describe -j 2>/dev/null | grep -o '"primary_url": *"[^"]*"' | head -1 | cut -d'"' -f4)
-B=${B:-http://ohape-partitions.ddev.site:30000}
+B=${B:-http://partotheque.ddev.site:30000}
 TMP=private/tmp/test-acces
 SNAP=test-acces-$(date +%s)
 PASS='Zz-test-acces-9'

@@ -1,0 +1,79 @@
+# Pupitres d'un orchestre d'harmonie.
+#
+# Liste choisie à l'installation (réglage 'pupitres' de settings.local.php) et
+# appliquée au site à chaque vidage des caches. Format et règles :
+# partitions/README.md, « Pupitres et instruments ». Vérifier avant déploiement :
+#   ddev exec php web/modules/custom/partotheque/tests/pupitres.php
+#
+# Pour chaque pupitre, dans l'ordre d'affichage :
+#   CLÉ:            identifiant fixe (minuscules, chiffres, _) ; ne plus la changer
+#     nom:          nom affiché aux musiciens, libre
+#     instruments:  instruments reconnus dans les noms de fichiers qui vont dans
+#                   ce pupitre (clés : voir le README) ; chacun dans un seul pupitre
+#     ajouts:       autres noms à reconnaître, propres à l'orchestre
+# Le pupitre « other » est obligatoire et vient en dernier.
+
+flutes:
+  nom: Flûtes
+  instruments: [flute]
+  ajouts: []
+
+oboes:
+  nom: Hautbois
+  instruments: [oboe]
+  ajouts: []
+
+bassoons:
+  nom: Basson
+  instruments: [bassoon]
+  ajouts: []
+
+clarinets:
+  nom: Clarinettes
+  instruments: [clarinet]
+  ajouts: []
+
+saxophones:
+  nom: Saxophones
+  instruments: [saxophone]
+  ajouts: []
+
+trumpets:
+  nom: Trompettes
+  instruments: [trumpet, cornet, flugelhorn]
+  ajouts: []
+
+horns:
+  nom: Cors
+  instruments: [horn]
+  ajouts: []
+
+trombones:
+  nom: Trombones
+  instruments: [trombone]
+  ajouts: []
+
+low_brass:
+  nom: Basses/Euphoniums
+  instruments: [tuba, euphonium, baritone, alto_horn, double_bass, bass_guitar]
+  ajouts: []
+
+percussion:
+  nom: Percussions
+  instruments: [percussion]
+  ajouts: []
+
+piano:
+  nom: Piano
+  instruments: [piano]
+  ajouts: []
+
+score:
+  nom: Conducteur
+  instruments: [score]
+  ajouts: []
+
+other:
+  nom: Autre
+  instruments: [harp, keyboard, cello, guitar, voice, extra_parts]
+  ajouts: []

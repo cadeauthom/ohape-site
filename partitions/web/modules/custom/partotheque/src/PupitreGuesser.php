@@ -10,55 +10,80 @@ namespace Drupal\partotheque;
 final class PupitreGuesser {
 
   /**
-   * Clés fixes des pupitres « fourre-tout » et « conducteur ».
+   * Clé fixe du pupitre « fourre-tout », obligatoire dans pupitres.yml.
    */
   public const AUTRE = 'other';
 
-  public const CONDUCTEUR = 'score';
-
   /**
-   * Pupitres reconnus d'office (clé fixe => noms que ALIASES reconnaît).
+   * Instruments reconnus (clé fixe => noms reconnus, affichés dans l'aide).
    *
-   * Les clés sont celles de pupitres.yml ; le nom affiché y est libre.
+   * Le fichier des pupitres range ces instruments dans ses pupitres.
    */
-  public const BASE = [
-    'flutes' => 'flûte, flûte alto, flûte basse, flute, alto flute, bass flute, flute bass, flut, fl, piccolo, picc',
-    'oboes' => 'hautbois, htb, oboe, cor anglais, english horn',
-    'bassoons' => 'basson, contrebasson, bassoon, contrabassoon',
-    'clarinets' => 'clarinette, clarinette alto, clarinette basse, clarinette contrebasse, clarinet, bass clarinet, clarinet bass, alto clarinet, clar, cl, cor de basset',
-    'saxophones' => 'saxophone, sax, sax soprano, sax alto, sax ténor, sax baryton, sax basse, sax bass, alto sax, tenor sax, baritone sax',
-    'trumpets' => 'trompette, trumpet, tpt, trp, cornet, bugle, flugelhorn',
-    'horns' => 'cor, horn, french horn',
-    'trombones' => 'trombone, trombone alto, trombone ténor, trombone basse, bass trombone, tb, tbn',
-    'low_brass' => 'tuba, basse, contrebasse, basse électrique, guitare basse, bass guitar, cb, bass, string bass, euphonium, euph, saxhorn, saxhorn basse, baryton, bariton, baritone, sousaphone',
+  public const INSTRUMENTS = [
+    'score' => 'conducteur, cond, direction, score, full score',
+    'flute' => 'flûte, flûte alto, flûte basse, flute, alto flute, bass flute, flute bass, flut, fl, piccolo, picc',
+    'oboe' => 'hautbois, htb, oboe, cor anglais, english horn',
+    'clarinet' => 'clarinette, clarinette alto, clarinette basse, clarinette contrebasse, clarinet, bass clarinet, clarinet bass, alto clarinet, clar, cl, cor de basset',
+    'bassoon' => 'basson, contrebasson, bassoon, contrabassoon',
+    'saxophone' => 'saxophone, sax, sax soprano, sax alto, sax ténor, sax baryton, sax basse, sax bass, alto sax, tenor sax, baritone sax',
+    'cornet' => 'cornet, cornet soprano',
+    'flugelhorn' => 'bugle, flugelhorn',
+    'trumpet' => 'trompette, trumpet, tpt, trp',
+    'horn' => 'cor, horn, french horn',
+    'alto_horn' => 'saxhorn alto, alto horn, tenor horn',
+    'baritone' => 'baryton, bariton, baritone, saxhorn baryton',
+    'euphonium' => 'euphonium, euph, saxhorn, saxhorn basse',
+    'trombone' => 'trombone, trombone alto, trombone ténor, trombone basse, bass trombone, tb, tbn',
+    'tuba' => 'tuba, basse, bass, sousaphone',
+    'double_bass' => 'contrebasse, contrebasse à cordes, cb, string bass, double bass',
+    'bass_guitar' => 'basse électrique, guitare basse, bass guitar, electric bass',
     'percussion' => 'percussions, percu, percus, perc, batterie, drums, drum set, bass drum, timbales, timpani, xylophone, xylo, glockenspiel, glock, vibraphone, marimba, mallets, caisse claire, grosse caisse, cymbales, tambour, tambourin, tambourine, conga, bongo, triangle, claves, maracas, shaker, wood block, temple block, cloches, tubular bells',
     'piano' => 'piano, pno',
-    self::CONDUCTEUR => 'conducteur, cond, direction, score, full score',
-    self::AUTRE => 'harpe, harp, célesta, violoncelle, cello, guitare, chœur, choeur, chorale, chorus, chor, choir, voix, orgue, parties additionnelles, parties supplémentaires, additional parts, extra parts',
+    'keyboard' => 'célesta, orgue, organ',
+    'harp' => 'harpe, harp',
+    'violin' => 'violon, violin',
+    'viola' => 'alto, viola',
+    'cello' => 'violoncelle, cello',
+    'guitar' => 'guitare, guitar',
+    'voice' => 'chœur, choeur, chorale, chorus, chor, choir, voix',
+    'extra_parts' => 'parties additionnelles, parties supplémentaires, additional parts, extra parts',
   ];
 
   /**
-   * Motifs par pupitre, du plus précis au plus général.
+   * Motifs par instrument, du plus précis au plus général.
    *
    * Le texte reconnu est retiré avant de tester les motifs suivants :
-   * « clarinette basse » ne donne donc pas aussi « Basses/Euphoniums ».
+   * « clarinette basse » ne donne donc pas aussi « tuba ».
    */
   private const ALIASES = [
-    [self::CONDUCTEUR, 'conducteur|cond|full score|score|direction'],
-    ['low_brass', 'sax ?horns?(?: (?:basses?|bar[iy]tons?|altos?))?|euph(?:onium)?s?|guitares? basses?|(?:electric )?bass guitars?'],
-    ['clarinets', 'cl(?:ar(?:inet(?:te)?)?)?s? (?:contr[ae] ?(?:bass(?:es?)?|altos?)|b(?:ass(?:es?)?)?|altos?)|(?:contra ?)?(?:bass|alto) cl(?:arinets?)?|cors? de basset|clarinettes?|clarinets?|clars?|cl'],
-    ['saxophones', 'sax(?:o(?:phone)?)?s? (?:sopran(?:ino|o)s?|altos?|tenors?|bar(?:y(?:tons?)?|itones?|itons?)?|bass(?:es?)?)|(?:soprano|alto|tenor|baritone|bass)s? sax(?:o(?:phone)?)?s?|sax(?:o(?:phone)?)?s?'],
-    ['oboes', 'hautbois|htb|oboes?|cors? anglais|english horns?'],
-    ['bassoons', '(?:contre ?)?bassons?|(?:contra ?)?bassoons?'],
-    ['trumpets', 'trompettes?|trumpets?|tpt?e?s?|trps?|cornets?|bugles?|flugel ?horns?'],
-    ['horns', 'cors?|(?:french )?horns?'],
-    ['trombones', '(?:trombones?|tbn?s?)(?: (?:bass(?:es?)?|altos?|tenors?))?|bass trombones?'],
-    ['flutes', '(?:(?:altos?|bass(?:es?)?) )?(?:flutes?|fluts?|fl)(?: (?:altos?|bass(?:es?)?))?|piccolos?|picc'],
+    ['score', 'conducteur|cond|full score|score|direction'],
+    ['alto_horn', 'sax ?horns? altos?|(?:alto|tenor) horns?'],
+    ['baritone', 'sax ?horns? bar[iy]tons?'],
+    ['euphonium', 'sax ?horns?(?: basses?)?|euph(?:onium)?s?'],
+    ['bass_guitar', 'guitares? basses?|(?:electric )?bass guitars?|basses? electriques?|electric bass(?:es)?'],
+    ['clarinet', 'cl(?:ar(?:inet(?:te)?)?)?s? (?:contr[ae] ?(?:bass(?:es?)?|altos?)|b(?:ass(?:es?)?)?|altos?)|(?:contra ?)?(?:bass|alto) cl(?:arinets?)?|cors? de basset|clarinettes?|clarinets?|clars?|cl'],
+    ['saxophone', 'sax(?:o(?:phone)?)?s? (?:sopran(?:ino|o)s?|altos?|tenors?|bar(?:y(?:tons?)?|itones?|itons?)?|bass(?:es?)?)|(?:soprano|alto|tenor|baritone|bass)s? sax(?:o(?:phone)?)?s?|sax(?:o(?:phone)?)?s?'],
+    ['oboe', 'hautbois|htb|oboes?|cors? anglais|english horns?'],
+    ['bassoon', '(?:contre ?)?bassons?|(?:contra ?)?bassoons?'],
+    ['cornet', '(?:soprano )?cornets?(?: soprano)?'],
+    ['flugelhorn', 'bugles?|flugel ?horns?'],
+    ['trumpet', 'trompettes?|trumpets?|tpt?e?s?|trps?'],
+    ['horn', 'cors?|(?:french )?horns?'],
+    ['trombone', '(?:trombones?|tbn?s?)(?: (?:bass(?:es?)?|altos?|tenors?))?|bass trombones?'],
+    ['flute', '(?:(?:altos?|bass(?:es?)?) )?(?:flutes?|fluts?|fl)(?: (?:altos?|bass(?:es?)?))?|piccolos?|picc'],
     ['percussion', 'perc(?:u(?:s(?:sions?)?)?|s)?|batterie|drums?(?: ?set)?|bass drums?|timbales|timpani|xylo(?:phone)?|glock(?:enspiel)?|vibraphones?|marimbas?|mallets?|caisses? claires?|grosses? caisses?|cymbales?|tambour(?:in(?:e)?)?s?|congas?|bongos?|triangles?|claves|maracas|shakers?|(?:wood|temple) ?blocks?|cloches|tubular bells'],
-    ['low_brass', 'tubas?|(?:contre ?)?basses?(?: (?:a cordes?|cordes?|electriques?))?|cb|(?:(?:string|double|electric) )?bass|sousaphones?'],
-    ['low_brass', 'bar[iy]tons?|baritones?'],
+    ['double_bass', '(?:contre ?basses?|cb)(?: (?:a )?cordes?)?|(?:string|double) bass(?:es)?'],
+    ['tuba', 'tubas?|basses?|bass|sousaphones?'],
+    ['baritone', 'bar[iy]tons?|baritones?'],
     ['piano', 'pianos?|pno'],
-    [self::AUTRE, 'harpes?|harps?|celesta|violoncelles?|cellos?|guitares?|chours?|choeurs?|chorales?|chorus|chor|choirs?|voix|orgues?|parties? (?:additionnelles?|supplementaires?)|(?:additional|extra) parts?'],
+    ['keyboard', 'celesta|orgues?|organs?'],
+    ['harp', 'harpes?|harps?'],
+    ['cello', 'violoncelles?|cellos?'],
+    ['violin', 'violons?|violins?'],
+    ['viola', 'violas?|altos?'],
+    ['guitar', 'guitares?|guitars?'],
+    ['voice', 'chours?|choeurs?|chorales?|chorus|chor|choirs?|voix'],
+    ['extra_parts', 'parties? (?:additionnelles?|supplementaires?)|(?:additional|extra) parts?'],
   ];
 
   /**
@@ -86,12 +111,20 @@ final class PupitreGuesser {
    *
    * @param array<string, string[]> $ajouts
    *   Instruments ajoutés : clé du pupitre => mots.
+   * @param array<string, string>|null $carte
+   *   Pupitre de chaque instrument (clé de l'instrument => clé du pupitre),
+   *   lue dans le fichier des pupitres. NULL : les clés des instruments.
+   *   Un instrument absent de la carte est reconnu (le titre est bien coupé)
+   *   mais ne donne aucun pupitre.
    *
    * @return array{titre: string, partie: string, pupitres: string[]}
    *   « pupitres » : clés des pupitres, vide si aucun instrument n'est trouvé.
    */
-  public static function parse(string $filename, array $ajouts = []): array {
-    $aliases = array_merge(self::motifs($ajouts), self::ALIASES);
+  public static function parse(string $filename, array $ajouts = [], ?array $carte = NULL): array {
+    $aliases = self::motifs($ajouts);
+    foreach (self::ALIASES as [$instrument, $motif]) {
+      $aliases[] = [$carte === NULL ? $instrument : ($carte[$instrument] ?? ''), $motif];
+    }
     $segments = preg_split('/\s+-\s+/u', self::clean($filename), -1, PREG_SPLIT_NO_EMPTY);
     $found = [];
     foreach ($segments as $i => $segment) {
@@ -170,7 +203,7 @@ final class PupitreGuesser {
     return [
       'titre' => implode(' - ', $title),
       'partie' => mb_strtoupper(mb_substr($part, 0, 1)) . mb_substr($part, 1),
-      'pupitres' => array_values(array_unique($pupitres)),
+      'pupitres' => array_values(array_unique(array_filter($pupitres, static fn($cle) => $cle !== ''))),
     ];
   }
 

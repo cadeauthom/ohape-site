@@ -1,8 +1,9 @@
-# Partothèque — déploiement
+# Partothèque — installation et déploiement
 
-Site Drupal réservé aux musiciens (`partitions.ohape.fr`). Ce fichier résume **ce qu'il faut savoir avant
-de mettre en ligne**. Les manipulations détaillées dans l'espace client OVH et FileZilla sont dans
-[`../OVH.md`](../OVH.md) (§1.9 pour la première mise en ligne, §2 pour les suivantes).
+Site Drupal réservé aux musiciens d'un orchestre (par exemple `partitions.exemple.org`). Ce fichier résume
+**ce qu'il faut savoir avant de mettre en ligne**. Un exemple de procédure pas à pas sur un hébergement
+mutualisé OVHcloud (espace client, FileZilla) est dans [`../OVH.md`](../OVH.md) (§1.9 pour la première mise
+en ligne, §2 pour les suivantes).
 
 ---
 
@@ -13,120 +14,144 @@ s'il n'est pas sauvegardé.
 
 | Quoi | Où | Dans git ? |
 |---|---|---|
-| Code (module `partotheque`, thème `ohape`) | `web/modules/custom/`, `web/themes/custom/` | oui |
+| Code (module `partotheque`, thème `partotheque_theme`) | `web/modules/custom/`, `web/themes/custom/` | oui |
 | Configuration (types de contenu, champs, vues, rôles…) | `config/sync/` | oui |
-| **Liste des pupitres et instruments ajoutés** | [`web/modules/custom/partotheque/pupitres.yml`](web/modules/custom/partotheque/pupitres.yml) | **oui** |
-| Concerts, œuvres, partitions (fiches), comptes des musiciens | base de données | non |
+| **Listes de pupitres fournies** (§2) | [`web/modules/custom/partotheque/pupitres/`](web/modules/custom/partotheque/pupitres/) | **oui** |
+| Concerts, œuvres, partitions (fiches), comptes, noms d'instruments ajoutés sur le site | base de données | non |
 | PDF des partitions | `private/` | non (jamais) |
 | Identifiants de la base de prod, `hash_salt` | `web/sites/default/settings.local.php` (sur le serveur) | non (jamais) |
-| Identité de l'orchestre : nom, contact, couleur, logo (§1 bis) | `settings.local.php` ; logo dans `web/sites/default/files/` | non (jamais) |
+| Identité de l'orchestre : nom, contact, couleur, logo, pupitres (§1 bis) | `settings.local.php` ; logo dans `web/sites/default/files/` | non (jamais) |
 
 Après la première mise en ligne, **la base et `private/` de prod sont la référence** : ne plus jamais les
-écraser avec la version locale. Seuls le code, la configuration et `pupitres.yml` descendent vers la prod.
+écraser avec la version locale. Seuls le code et la configuration descendent vers la prod.
 
 ## 1 bis. Identité de l'orchestre
 
 Le code partagé ne contient ni nom d'orchestre, ni logo, ni couleur, ni adresse : sans réglage, le site
-est neutre (gris, sans logo). Chaque orchestre les règle dans **`settings.local.php`** (modèle :
-[`scaffold/settings.local.exemple.php`](scaffold/settings.local.exemple.php), fin du fichier) :
+est neutre (gris, sans logo). Chaque orchestre les règle à l'installation dans **`settings.local.php`**
+(modèle : [`scaffold/settings.local.exemple.php`](scaffold/settings.local.exemple.php), fin du fichier) :
 
 ```php
 $settings['partotheque'] = [
-  'orchestre' => 'OHAPE',                          // bandeau, note sur les données
-  'contact' => 'ohape91@gmail.com',                // page de connexion, aide, emails
-  'couleur' => '#ff9632',                          // les autres teintes en sont déduites
+  'orchestre' => 'Harmonie de Exemple-sur-Loire',  // bandeau, note sur les données, mot de passe
+  'contact' => 'contact@exemple.org',              // page de connexion, aide, emails
+  'couleur' => '#2a6f97',                          // les autres teintes en sont déduites
   'logo' => 'sites/default/files/logo.png',        // depuis web/
   'hebergeur' => 'OVHcloud',                       // note sur les données
-  // 'pupitres' => 'pupitres.yml',                 // liste propre (§2), depuis partitions/
+  'pupitres' => 'harmonie',                        // §2 : harmonie, orchestre-symphonique, brass-band
 ];
-$config['system.site']['name'] = 'Partothèque OHAPE';           // titre des pages et des emails
-$config['system.site']['mail'] = 'contact@ohape.fr';            // adresse d'envoi des emails
-$config['update.settings']['notification']['emails'] = ['ohape91@gmail.com'];  // alertes de sécurité
+$config['system.site']['name'] = 'Partothèque Harmonie de Exemple';   // titre des pages et des emails
+$config['system.site']['mail'] = 'site@exemple.org';                  // adresse d'envoi des emails
+$config['update.settings']['notification']['emails'] = ['admin@exemple.org'];  // alertes de sécurité
 ```
 
 - Le **logo** se dépose **une fois** par FileZilla dans `web/sites/default/files/` (dossier jamais écrasé
   par la synchronisation). PNG, JPG, SVG ou WebP ; affiché sur 52 px de haut.
 - Les emails envoyés aux musiciens utilisent `[site:name]` et `[partotheque:contact]` : rien à modifier
   dans la configuration.
+- Le mot de passe des musiciens ne peut pas contenir le nom de l'orchestre.
 - En local, la même chose dans `web/sites/default/settings.local.php` (ignoré par git).
 
 ---
 
-## 2. Pupitres et instruments : `pupitres.yml`
+## 2. Pupitres et instruments
 
-### Pourquoi un fichier
-Les pupitres sont des termes de taxonomie, donc stockés en base : à la réinstallation du site local, ils
-avaient tous disparu, avec les instruments ajoutés sur la page Instruments. Ils sont désormais décrits
-dans un fichier versionné, qui est la **seule source** :
+### Choisir la liste à l'installation
+Le réglage `'pupitres'` (§1 bis) choisit la liste des pupitres de l'orchestre :
 
-- le site s'aligne sur le fichier **à chaque vidage des caches** (`/update.php`,
-  « Configuration > Performance > Vider les caches », `ddev drush cr`) **et après chaque import de
-  configuration** (installation depuis le dépôt, « Importer tout », `ddev drush cim`) ;
-- la page **Gestion > Instruments** montre la liste ; on peut y **ajouter des noms d'instruments** à un pupitre
-  (colonne « Ajoutés sur le site »), gardés en base et jamais effacés par l'alignement. Pour les rendre
-  permanents (réinstallation, autre orchestre), les recopier dans `ajouts:` du fichier : le site ignore alors
-  le doublon ;
-- une base neuve retrouve automatiquement tous les pupitres.
+| Réglage | Fichier | Pupitres |
+|---|---|---|
+| `harmonie` (par défaut) | [`pupitres/harmonie.yml`](web/modules/custom/partotheque/pupitres/harmonie.yml) | Flûtes, Hautbois, Basson, Clarinettes, Saxophones, Trompettes, Cors, Trombones, Basses/Euphoniums, Percussions, Piano, Conducteur, Autre |
+| `orchestre-symphonique` | [`pupitres/orchestre-symphonique.yml`](web/modules/custom/partotheque/pupitres/orchestre-symphonique.yml) | Violons, Altos, Violoncelles, Contrebasses, Flûtes, Hautbois, Clarinettes, Bassons, Cuivres, Percussions, Conducteur, Autre |
+| `brass-band` | [`pupitres/brass-band.yml`](web/modules/custom/partotheque/pupitres/brass-band.yml) | Cornets, Bugle, Saxhorns, Euphoniums, Trombones, Tubas, Percussions, Conducteur, Autre |
+| chemin d'un fichier, par ex. `pupitres.yml` | fichier propre, dans le dossier du projet (hors de `web/`), même format | au choix |
 
-### Ce que contient le fichier
+Le site s'aligne sur la liste choisie **à chaque vidage des caches** (`/update.php`, « Configuration >
+Performance > Vider les caches », `ddev drush cr`) **et après chaque import de configuration**. Une base
+neuve retrouve donc tous les pupitres. Choisir la liste **avant d'ajouter des partitions** : en changer
+ensuite garde les anciens pupitres qui ont des partitions ou des musiciens (avec un avertissement), le
+temps de les reclasser.
+
+### Format d'un fichier
 Pour chaque pupitre, dans l'ordre d'affichage du site :
 
 ```yaml
-percussion:
-  nom: Percussions
-  # Reconnus d'office : percussions, perc, batterie, … (fixés dans le code)
-  ajouts: [tambour, tambourin]
+low_brass:
+  nom: Basses/Euphoniums
+  instruments: [tuba, euphonium, baritone, alto_horn, double_bass, bass_guitar]
+  ajouts: [hélicon]
 ```
 
-- **La clé** (`percussion:`) : identifiant interne, en minuscules sans accent. Elle ne change jamais
-  (elle relie le code, la base et le fichier).
+- **La clé** (`low_brass:`) : identifiant interne, en minuscules sans accent. Ne plus la changer une fois
+  le site en service (elle relie la base et le fichier).
 - **`nom`** : le nom affiché aux musiciens, libre (changer de langue ou d'orthographe = changer `nom:`).
-- **Le commentaire « Reconnus d'office »** : les noms d'instruments déjà reconnus par le code
-  (`PupitreGuesser`). Ne pas le modifier : le script de vérification le compare au code.
-- **`ajouts`** : les noms d'instruments à reconnaître **en plus** dans les noms de fichiers.
+- **`instruments`** : les instruments reconnus dans les noms de fichiers qui vont dans ce pupitre (clés
+  ci-dessous). Un instrument absent de la liste est quand même repéré (le titre est bien coupé), mais le
+  pupitre reste à choisir à la main dans « À valider ».
+- **`ajouts`** : d'autres noms à reconnaître dans les noms de fichiers, propres à l'orchestre.
+- Le pupitre **`other`** (fourre-tout) est obligatoire et vient en dernier.
 
-Un autre orchestre peut garder son propre fichier hors du module : réglage `'pupitres'` de
-`settings.local.php` (§1 bis), vérifié par `tests/pupitres.php chemin/du/fichier.yml`.
+Instruments reconnus (clé : noms reconnus dans les fichiers, sans tenir compte des majuscules, des
+accents ni des pluriels) :
 
-### Modifier la liste
-1. Éditer `pupitres.yml` :
-   - **ajouter un instrument** : compléter `ajouts: [...]` dans le bloc du bon pupitre ;
-   - **ajouter un pupitre** : un nouveau bloc, avant `score` ;
-     ```yaml
-     accordions:
-       nom: Accordéons
-       ajouts: [accordéon, accordion, bandonéon]
-     ```
-   - **renommer un pupitre** : changer seulement `nom:` (partitions et musiciens suivent) ;
-   - **changer l'ordre** : déplacer le bloc ;
-   - **retirer un pupitre ajouté** : supprimer son bloc. Il est supprimé du site s'il n'a ni partition ni
-     musicien ; sinon il est gardé (en fin de liste) avec un avertissement, le temps de reclasser.
-2. Règles (contrôlées par le script) :
-   - les 13 clés reconnues d'office (`flutes` … `other`) restent : le code les utilise ;
-   - `score` (Conducteur) puis `other` (Autre) restent les deux derniers ;
-   - clé en minuscules (`a-z`, chiffres, `_`), nom non vide et unique ;
-   - pas de nom d'instrument déjà reconnu ailleurs, ni écrit deux fois, ni d'une seule lettre ;
-   - inutile d'écrire les pluriels en « s », les majuscules ou les accents.
-3. Vérifier (dans `partitions/`) :
+| Clé | Noms reconnus |
+|---|---|
+| `score` | conducteur, cond, direction, score, full score |
+| `flute` | flûte, flûte alto, flûte basse, piccolo… |
+| `oboe` | hautbois, htb, cor anglais… |
+| `clarinet` | clarinette (alto, basse, contrebasse), cl, clar, cor de basset… |
+| `bassoon` | basson, contrebasson… |
+| `saxophone` | saxophone, sax (soprano, alto, ténor, baryton, basse)… |
+| `cornet` | cornet, cornet soprano |
+| `flugelhorn` | bugle, flugelhorn |
+| `trumpet` | trompette, tpt, trp |
+| `horn` | cor, horn, french horn |
+| `alto_horn` | saxhorn alto, alto horn, tenor horn |
+| `baritone` | baryton, bariton, baritone, saxhorn baryton |
+| `euphonium` | euphonium, euph, saxhorn, saxhorn basse |
+| `trombone` | trombone (alto, ténor, basse), tb, tbn |
+| `tuba` | tuba, basse, bass, sousaphone |
+| `double_bass` | contrebasse (à cordes), cb, string bass, double bass |
+| `bass_guitar` | basse électrique, guitare basse, bass guitar |
+| `percussion` | percussions, batterie, timbales, xylophone, caisse claire… |
+| `piano` | piano, pno |
+| `keyboard` | célesta, orgue |
+| `harp` | harpe |
+| `violin` | violon |
+| `viola` | alto (seul), viola |
+| `cello` | violoncelle, cello |
+| `guitar` | guitare |
+| `voice` | chœur, chorale, voix… |
+| `extra_parts` | parties additionnelles, parties supplémentaires |
+
+La liste complète est sur la page **Gestion > Instruments** du site et dans
+[`PupitreGuesser.php`](web/modules/custom/partotheque/src/PupitreGuesser.php) (`INSTRUMENTS`).
+
+### Ajouter des noms d'instruments
+- **Sur le site**, page **Gestion > Instruments**, colonne « Ajoutés sur le site » : effet immédiat, gardé en
+  base (jamais effacé par l'alignement), propre à ce site.
+- **Dans le fichier**, `ajouts: [...]` du bon pupitre : versionné, partagé, retrouvé après une
+  réinstallation. Un nom ajouté sur le site puis recopié dans le fichier n'est pas compté deux fois.
+
+Dans les deux cas : inutile d'écrire les pluriels en « s », les majuscules ou les accents ; un nom déjà
+reconnu dans un autre pupitre, écrit deux fois ou d'une seule lettre est refusé. Les partitions « À valider »
+encore sans pupitre sont relues aussitôt ; les partitions déjà classées ne changent pas.
+
+### Modifier ou créer un fichier
+1. Partir de la liste fournie la plus proche, copiée dans le dossier du projet (par ex. `pupitres.yml`),
+   et la désigner dans le réglage `'pupitres'`. Ajouter un pupitre = un nouveau bloc avant `other` ;
+   changer l'ordre = déplacer le bloc ; retirer un pupitre = supprimer son bloc (il est supprimé du site
+   s'il n'a ni partition ni musicien, sinon gardé en fin de liste avec un avertissement).
+2. Vérifier (dans `partitions/`) :
    ```
-   ddev exec php web/modules/custom/partotheque/tests/pupitres.php
+   ddev exec php web/modules/custom/partotheque/tests/pupitres.php pupitres.yml
    ```
-   Doit finir par `… : OK`. Sinon, chaque ligne `KO` dit quoi corriger.
-4. Appliquer en local : `ddev drush cr`, puis regarder Gestion > Instruments.
-5. Commit, puis déploiement (§3) : la prod s'aligne au passage par `/update.php`, l'import de la
-   configuration ou le vidage des caches.
+   Sans argument, le script vérifie les trois listes fournies. Chaque ligne `KO` dit quoi corriger ; il
+   signale aussi les instruments rangés nulle part.
+3. Appliquer : `ddev drush cr` en local, puis regarder Gestion > Instruments ; en prod, vider les caches.
 
 Si le fichier contient une erreur, le site **ne change rien** aux pupitres et affiche un avertissement
 (au vidage des caches ou à l'import) : une faute de frappe ne peut pas effacer la liste.
-
-Base existante sans clés (avant le champ `field_cle`) : l'import de la configuration crée le champ, puis
-l'alignement retrouve chaque pupitre par son nom et lui attribue sa clé ; rien n'est recréé.
-
-**Renommer** un pupitre ajouté revient à en créer un nouveau : l'ancien est gardé tant qu'il a des
-partitions. Reclasser ses partitions (page À valider / Modifier), puis vider les caches.
-
-Après un ajout d'instrument, les partitions « À valider » encore sans pupitre sont relues
-automatiquement ; les partitions déjà classées ne changent pas.
 
 ---
 
@@ -135,7 +160,7 @@ automatiquement ; les partitions déjà classées ne changent pas.
 ### Avant chaque déploiement
 ```
 cd partitions
-ddev exec php web/modules/custom/partotheque/tests/pupitres.php   # liste des pupitres
+ddev exec php web/modules/custom/partotheque/tests/pupitres.php   # listes des pupitres
 ddev exec php web/modules/custom/partotheque/tests/guesser.php    # lecture des noms de fichiers
 ddev drush config:status                                               # « No differences »
 ddev composer install --no-dev
@@ -148,16 +173,16 @@ Suivre [`OVH.md` §1.9](../OVH.md). En résumé : base locale nettoyée et expor
 `settings.local.php` de prod préparé depuis [`scaffold/settings.local.exemple.php`](scaffold/settings.local.exemple.php)
 (identité de l'orchestre comprise, §1 bis) et logo déposé dans `web/sites/default/files/`,
 envoi FileZilla de `config/`, `private/`, `vendor/`, `web/`, `composer.json`, `composer.lock`, import de la base,
-vérifications. Les pupitres partent avec la base et sont réalignés sur `pupitres.yml` au premier vidage des caches.
+vérifications. Les pupitres partent avec la base et sont réalignés sur la liste choisie au premier vidage des caches.
 
 ### Mises en ligne suivantes
 Suivre [`OVH.md` §2](../OVH.md) : maintenance → FileZilla (**sans** `private/`, `settings.local.php`,
 `web/sites/default/files/`, `.ddev/`) → `/update.php` → import de la configuration → vider les caches →
-fin de maintenance. L'import et le vidage des caches appliquent `pupitres.yml` : vérifier ensuite
+fin de maintenance. L'import et le vidage des caches appliquent la liste des pupitres : vérifier ensuite
 Gestion > Instruments.
 
 ### Après le déploiement
-- Gestion > Instruments : la liste correspond à `pupitres.yml`, sans avertissement.
+- Gestion > Instruments : la liste correspond au fichier choisi, sans avertissement.
 - Un PDF envoyé avec un nom contenant un instrument ajouté arrive dans le bon pupitre.
 
 ---
@@ -175,4 +200,11 @@ ddev drush config:import -y      # l'installeur modifie un affichage du compte, 
 ddev drush uli                   # lien de connexion admin
 ```
 
-Site local : http://ohape-partitions.ddev.site:30000
+Site local : http://partotheque.ddev.site:30000 (le port dépend de la configuration DDEV de la machine ;
+`ddev describe` donne les adresses).
+
+### Emails en local
+En local, **aucun email ne part** : DDEV les intercepte tous dans **Mailpit**, consultable dans le navigateur
+avec `ddev mailpit` (ou http://partotheque.ddev.site:8025). Toutes les adresses marchent, même inventées
+(`marie@example.org`) : c'est là qu'on lit les liens de connexion envoyés aux comptes créés, les emails de
+mot de passe, etc. L'adresse d'envoi est celle de `$config['system.site']['mail']` (§1 bis).

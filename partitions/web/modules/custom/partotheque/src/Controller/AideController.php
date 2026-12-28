@@ -37,10 +37,7 @@ final class AideController implements ContainerInjectionInterface {
   <table>
     <thead><tr><th>Nom du fichier</th><th>Titre lu</th><th>Pupitre</th></tr></thead>
     <tbody>
-      <tr><td>Marche slave - Clarinette 1.pdf</td><td>Marche slave</td><td>Clarinettes</td></tr>
-      <tr><td>Marche slave - Bariton BC clé Fa.pdf</td><td>Marche slave</td><td>Basses/Euphoniums</td></tr>
-      <tr><td>Marche slave - Flûte + Hautbois.pdf</td><td>Marche slave</td><td>Flûtes et Hautbois</td></tr>
-      <tr><td>Marche slave - Conducteur.pdf</td><td>Marche slave</td><td>Conducteur</td></tr>
+      {% for e in exemples %}<tr><td>{{ e.fichier }}</td><td>{{ e.titre }}</td><td>{{ e.pupitres ?: '– à choisir –' }}</td></tr>{% endfor %}
     </tbody>
   </table>
   <p>Le titre est tout ce qui précède l’instrument. Le nom du fichier est montré tel quel aux musiciens : gardez-y les précisions utiles (Sib, Ut, BC, TC, clé de Fa, « au choix »…).</p>
@@ -85,6 +82,7 @@ TWIG,
       '#context' => [
         'max' => EnvoiController::MAX,
         'instruments' => $this->instruments->reconnus(),
+        'exemples' => $this->exemples(),
         'contact' => Identite::contact(),
         'envoi' => $url('partotheque.envoi'),
         'valider' => $url('partotheque.valider'),
@@ -93,6 +91,26 @@ TWIG,
       ],
       '#cache' => ['max-age' => 0],
     ];
+  }
+
+  /**
+   * Noms de fichiers d'exemple, lus avec les pupitres de cet orchestre.
+   */
+  private function exemples(): array {
+    $noms = [];
+    foreach ($this->instruments->pupitres() as $pupitre) {
+      $noms[(string) $pupitre->get('field_cle')->value] = (string) $pupitre->label();
+    }
+    $exemples = [];
+    foreach (['Marche slave - Clarinette 1.pdf', 'Marche slave - Trompette 2 en Sib.pdf', 'Marche slave - Flûte + Hautbois.pdf', 'Marche slave - Violon 1.pdf', 'Marche slave - Conducteur.pdf'] as $fichier) {
+      $lu = $this->instruments->lire($fichier);
+      $exemples[] = [
+        'fichier' => $fichier,
+        'titre' => $lu['titre'],
+        'pupitres' => implode(' et ', array_map(static fn($cle) => $noms[$cle] ?? $cle, $lu['pupitres'])),
+      ];
+    }
+    return $exemples;
   }
 
 }

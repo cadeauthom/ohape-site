@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\partotheque;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\State\StateInterface;
 use Drupal\taxonomy\TermInterface;
 
 /**
@@ -16,7 +17,19 @@ use Drupal\taxonomy\TermInterface;
  */
 final class Instruments {
 
-  public function __construct(private readonly EntityTypeManagerInterface $entityTypeManager) {}
+  public function __construct(
+    private readonly EntityTypeManagerInterface $entityTypeManager,
+    private readonly StateInterface $state,
+  ) {}
+
+  /**
+   * Pupitre de chaque instrument, d'après le fichier des pupitres.
+   *
+   * @return array<string, string>
+   */
+  public function carte(): array {
+    return (array) $this->state->get(PupitresFichier::ETAT_CARTE, []);
+  }
 
   /**
    * @return \Drupal\taxonomy\TermInterface[]
@@ -38,19 +51,24 @@ final class Instruments {
         $ajouts[$cle] = [...self::liste((string) $pupitre->get('field_instruments')->value), ...self::site($pupitre)];
       }
     }
-    return PupitreGuesser::parse($filename, array_filter($ajouts));
+    return PupitreGuesser::parse($filename, array_filter($ajouts), $this->carte());
   }
 
   /**
    * Tous les noms reconnus : id => ['nom', 'cle', 'base', 'ajouts', 'site'].
    */
   public function reconnus(): array {
+    $base = [];
+    foreach ($this->carte() as $instrument => $cle) {
+      $base[$cle][] = PupitreGuesser::INSTRUMENTS[$instrument] ?? '';
+    }
     $noms = [];
     foreach ($this->pupitres() as $id => $pupitre) {
+      $cle = (string) $pupitre->get('field_cle')->value;
       $noms[$id] = [
         'nom' => (string) $pupitre->label(),
-        'cle' => (string) $pupitre->get('field_cle')->value,
-        'base' => PupitreGuesser::BASE[(string) $pupitre->get('field_cle')->value] ?? '',
+        'cle' => $cle,
+        'base' => implode(', ', array_filter($base[$cle] ?? [])),
         'ajouts' => implode(', ', self::liste((string) $pupitre->get('field_instruments')->value)),
         'site' => implode(', ', self::site($pupitre)),
       ];

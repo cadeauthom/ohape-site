@@ -161,7 +161,7 @@ Prérequis : base créée (§1.2) et multisite sur `partitions/web` avec SSL (§
    - `https://partitions.ohape.fr/core/install.php` répond « Forbidden » ;
    - en `admin` : `/admin/reports/status` sans erreur (dossier privé, fichiers temporaires, hôtes de confiance) ;
    - en navigation privée : le lien d'un PDF est refusé ;
-   - Gestion > Instruments : les pupitres et ajouts correspondent à `pupitres.yml` (sinon : vider les caches) ;
+   - Gestion > Instruments : les pupitres et ajouts correspondent au fichier choisi (harmonie) (sinon : vider les caches) ;
    - envoi d'un PDF lourd, puis téléchargement d'un zip ;
    - création d'un compte avec sa propre adresse : l'email arrive (regarder les indésirables), vient de
      `contact@ohape.fr` et son lien commence par `https://partitions.ohape.fr`.
@@ -185,7 +185,7 @@ Après cette mise en ligne, ne plus réimporter la base locale : les données vi
    (FileZilla : Affichage > Filtres de noms de fichiers, à créer une fois.)
 4. Aller sur `/update.php` (mises à jour de base).
 5. **Importer la configuration** : `/admin/config/development/configuration` > Importer tout.
-   Partitions : l'import applique aussi `pupitres.yml` ; vérifier ensuite Gestion > Instruments.
+   Partitions : l'import applique aussi la liste des pupitres ; vérifier ensuite Gestion > Instruments.
 6. Vider les caches : `/admin/config/development/performance`.
 7. Sortir du mode maintenance, vérifier le rapport d'état.
 

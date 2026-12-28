@@ -90,7 +90,7 @@ ddev exec vendor/bin/phpcbf             # corrige automatiquement la mise en for
 1. `bash scripts/test-acces.sh` ne suffit pas à tout trouver : ZAP essaie des injections et des
    contournements sur toutes les pages.
 2. Sur une **copie** de la base (`ddev snapshot` avant, `restore` après) : créer un compte Musicien de test.
-3. ZAP > Automated Scan sur `http://ohape-partitions.ddev.site:30000`, avec une session connectée
+3. ZAP > Automated Scan sur `http://partotheque.ddev.site:30000`, avec une session connectée
    (Manual Explore puis Active Scan) ; refaire avec un compte Archiviste.
 4. Ne jamais lancer de scan actif sur la production (il crée et supprime des données).
 

@@ -1,7 +1,13 @@
 <?php
-// Test rapide, sans Drupal : php tests/guesser.php
-require __DIR__ . '/../src/PupitreGuesser.php';
+// Test rapide, sans Drupal : ddev exec php web/modules/custom/partotheque/tests/guesser.php
+// Pupitres de l'harmonie (pupitres/harmonie.yml), sauf les cas des autres listes en fin de fichier.
+require __DIR__ . '/../../../../../vendor/autoload.php';
+require_once __DIR__ . '/../src/Identite.php';
+require_once __DIR__ . '/../src/PupitreGuesser.php';
+require_once __DIR__ . '/../src/PupitresFichier.php';
 use Drupal\partotheque\PupitreGuesser as G;
+use Drupal\partotheque\PupitresFichier as F;
+$carte = F::carte(F::lire(__DIR__ . '/../pupitres/harmonie.yml'));
 $C = ['clarinets'];
 // Fichier => [titre, partie, pupitres].
 $cases = [
@@ -86,14 +92,30 @@ foreach (['Clarinette basse' => 'clarinets', 'Cl. basse' => 'clarinets', 'Bass C
   'Contrebasson' => 'bassoons', 'Baryton' => 'low_brass', 'Bariton' => 'low_brass', 'Sax bariton' => 'saxophones', 'Harpe' => 'other', 'Accord' => ''] as $f => $p) { $cases["$f.pdf"] = [NULL, NULL, $p ? [$p] : []]; }
 $ko = 0;
 foreach ($cases as $f => [$title, $part, $want]) {
-  $got = G::parse($f); $p = $got['pupitres']; sort($p); sort($want);
+  $got = G::parse($f, [], $carte); $p = $got['pupitres']; sort($p); sort($want);
   if ($p !== $want || ($title !== NULL && [$got['titre'], $got['partie']] !== [$title, $part])) { $ko++; echo "KO $f : ", json_encode($got, JSON_UNESCAPED_UNICODE), "\n"; }
 }
 // Tout ce qui est affiché comme reconnu doit l'être.
-foreach (G::BASE as $pupitre => $noms) {
+foreach (G::INSTRUMENTS as $instrument => $noms) {
   foreach (explode(', ', $noms) as $nom) {
     $cases["=$nom"] = 1;
-    if (G::parse("Marche slave - $nom.pdf")['pupitres'] !== [$pupitre]) { $ko++; echo "KO affiché $nom ($pupitre)\n"; }
+    if (G::parse("Marche slave - $nom.pdf")['pupitres'] !== [$instrument]) { $ko++; echo "KO affiché $nom ($instrument)\n"; }
+  }
+}
+// Autres listes fournies.
+foreach (['orchestre-symphonique' => ['Danse - Violon 1.pdf' => ['Danse', 'Violon 1', ['violins']], 'Danse - Alto.pdf' => ['Danse', 'Alto', ['violas']],
+    'Danse - Violoncelle 2.pdf' => ['Danse', 'Violoncelle 2', ['cellos']], 'Danse - Contrebasse.pdf' => ['Danse', 'Contrebasse', ['double_basses']],
+    'Danse - Cor 3 en Fa.pdf' => ['Danse', 'Cor 3 en Fa', ['brass']], 'Danse - Sax alto.pdf' => ['Danse', 'Sax alto', ['other']], 'Danse - Clarinette alto.pdf' => ['Danse', 'Clarinette alto', ['clarinets']]],
+  'brass-band' => ['Fanfare - Cornet Sib 1.pdf' => ['Fanfare', 'Cornet Sib 1', ['cornets']], 'Fanfare - Soprano Cornet Mib.pdf' => ['Fanfare', 'Soprano Cornet Mib', ['cornets']],
+    'Fanfare - Bugle.pdf' => ['Fanfare', 'Bugle', ['flugelhorn']], 'Fanfare - Saxhorn alto Mib 1.pdf' => ['Fanfare', 'Saxhorn alto Mib 1', ['saxhorns']],
+    'Fanfare - Saxhorn baryton Sib.pdf' => ['Fanfare', 'Saxhorn baryton Sib', ['saxhorns']], 'Fanfare - Euphonium.pdf' => ['Fanfare', 'Euphonium', ['euphoniums']],
+    'Fanfare - Basse Mib.pdf' => ['Fanfare', 'Basse Mib', ['tubas']], 'Fanfare - Tenor Horn 2.pdf' => ['Fanfare', 'Tenor Horn 2', ['saxhorns']]],
+] as $liste => $fichiers) {
+  $autre = F::carte(F::lire(__DIR__ . "/../pupitres/$liste.yml"));
+  foreach ($fichiers as $f => [$titre, $partie, $want]) {
+    $got = G::parse($f, [], $autre);
+    $cases["$liste:$f"] = 1;
+    if ([$got['titre'], $got['partie'], $got['pupitres']] !== [$titre, $partie, $want]) { $ko++; echo "KO $liste $f : ", json_encode($got, JSON_UNESCAPED_UNICODE), "\n"; }
   }
 }
 // Instruments ajoutés par l'administrateur.
@@ -101,7 +123,7 @@ $ajouts = ['accordions' => ['Accordéon', 'accordion'], 'harps' => ['harpe'], 'f
 foreach (['Carmen - Accordéons 1.pdf' => ['Carmen', ['accordions']], 'Carmen_ACCORDION_2.pdf' => ['Carmen', ['accordions']], 'Carmen - Accordéon basse.pdf' => ['Carmen', ['accordions']],
   'Carmen - Harpe.pdf' => ['Carmen', ['harps']], 'Carmen - Flûtes à bec.pdf' => ['Carmen', ['flutes']], 'Carmen - Tin whistle.pdf' => ['Carmen - Tin', ['flutes']],
   'Accord parfait - Clarinette basse.pdf' => ['Accord parfait', ['clarinets']]] as $f => [$titre, $want]) {
-  $got = G::parse($f, $ajouts);
+  $got = G::parse($f, $ajouts, $carte);
   $cases["+$f"] = 1;
   if ([$got['titre'], $got['pupitres']] !== [$titre, $want]) { $ko++; echo "KO ajout $f : ", json_encode($got, JSON_UNESCAPED_UNICODE), "\n"; }
 }

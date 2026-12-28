@@ -7,7 +7,7 @@ thème `ohape`, configuration `config/sync`), pour préparer une traduction. Che
 Seulement les textes visibles sur le site (et dans les deux emails envoyés aux musiciens). Hors liste : les textes
 du cœur de Drupal (déjà traduits par le paquet de langue), ceux qui n’apparaissent qu’en coulisses (descriptions de
 modules, de tables, de champs sans formulaire), les commentaires du code, les scripts de test, les noms d’instruments
-reconnus dans les noms de fichiers et les noms de pupitres de `pupitres.yml` (déjà modifiables via `nom:`).
+reconnus dans les noms de fichiers et les noms de pupitres des fichiers de pupitres (déjà modifiables via `nom:`).
 
 Pour traduire un jour : entourer ces textes de `t()` / `{% trans %}` / `Drupal.t()`, garder le français comme
 langue source ou passer le code en anglais, et fournir un fichier `.po` par langue.

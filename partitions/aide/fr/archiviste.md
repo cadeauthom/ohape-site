@@ -5,11 +5,11 @@ Mode d'emploi de la partothèque pour les archivistes et les administrateurs.
 ## Ajouter des partitions
 
 1. Nommez les PDF avec le **titre**, un tiret, puis l’**instrument**.
-2. Dans l'onglet « Nouveaux PDF », glissez les fichiers dans la zone d’envoi en haut de la page (ou choisissez-les).
+2. Dans l'onglet « Import », glissez les fichiers dans la zone d’envoi en haut de la page (ou choisissez-les).
    Ils s’affichent ensuite dans le tableau, par pages de 50 lignes (liens de pages en haut du tableau ; les PDF d’une
    même œuvre restent sur la même page). La pastille de l’onglet indique combien de partitions attendent.
 3. Vérifiez le titre et le pupitre proposés, puis validez.
-4. Dans l'onglet « Concerts et œuvres », créez ou modifiez le concert et cochez les œuvres de son programme. Les
+4. Dans l'onglet « Programmes », créez ou modifiez le concert et cochez les œuvres de son programme. Les
    musiciens les voient à ce moment-là. Les œuvres sans concert sont affichées en haut de cette page.
 
 ## Bien nommer les fichiers
@@ -29,18 +29,19 @@ précisions utiles (Sib, Ut, BC, TC, clé de Fa, « au choix »…).
 
 Les abréviations courantes et les noms anglais sont reconnus (« cl. », « sax alto », « horn »…). Si l’instrument
 n’est pas reconnu, le pupitre reste à choisir avant de valider. L’administrateur peut ajouter des instruments et des
-pupitres. Une partition sans pupitre revient toujours dans « Nouveaux PDF ». Si vous corrigez un titre, il est
+pupitres. Une partition sans pupitre revient toujours dans « Import ». Si vous corrigez un titre, il est
 retenu pour les prochains envois du même morceau.
 
-Noms d’instruments reconnus, liste complète : page Instruments du site. L’administrateur y ajoute des noms
+Noms d’instruments reconnus, liste complète : page Pupitres du site. L’administrateur y ajoute des noms
 (« + Ajouter », clic sur un nom pour le modifier, croix pour le retirer) ; un nom ajouté passe avant les noms par
-défaut, et un clic sur un nom par défaut le neutralise (le pupitre sera à choisir).
+défaut (la case indique « remplace … »), et un clic sur un nom par défaut le neutralise : il est barré, le pupitre
+sera à choisir. Remplacer, neutraliser ou rétablir un nom par défaut depuis « Personnalisés » demande de confirmer.
 
 ## Valider plusieurs lignes d’un coup
 
 Cochez les lignes, ou le titre du groupe pour toutes les prendre. Une barre apparaît : le titre ou le pupitre
 choisi s’applique à toutes les lignes cochées. Utilisez ensuite le bouton de validation des lignes cochées. Ce que
-vous ne validez pas reste dans « Nouveaux PDF ».
+vous ne validez pas reste dans « Import ».
 
 ## Plusieurs écritures d’une même œuvre
 
@@ -53,11 +54,11 @@ valider. Si ce n’est pas la même œuvre, ignorez la proposition.
 ## Beaucoup de fichiers à la fois
 
 L’administrateur peut déposer les PDF par FTP (FileZilla…) dans le dossier `private/partitions/`. Dans
-« Nouveaux PDF », cliquez ensuite sur « Chercher des PDF déposés dans le dossier » pour les ajouter.
+« Import », cliquez ensuite sur « Chercher des PDF déposés dans le dossier » pour les ajouter.
 
 ## Rejouer une œuvre à un autre concert
 
-N’envoyez pas les PDF une deuxième fois. Dans l'onglet « Concerts et œuvres », cochez l’œuvre dans le programme du
+N’envoyez pas les PDF une deuxième fois. Dans l'onglet « Programmes », cochez l’œuvre dans le programme du
 nouveau concert : toutes ses partitions suivent.
 
 ## Activer ou désactiver un concert
@@ -81,10 +82,10 @@ choisissez le concert, puis « Ajouter au concert » ou « Retirer du concert »
 
 ## Vue musicien et édition
 
-Dans les onglets « Partitions » et « Concerts et œuvres », vous voyez d’abord le site comme un musicien : seulement
+Dans les onglets « Partitions » et « Programmes », vous voyez d’abord le site comme un musicien : seulement
 les concerts activés et les œuvres visibles, sans les liens de modification. « Passer en édition », dans le
 bandeau, montre tout : œuvres cachées, concerts désactivés, liens « Modifier », tableau de toutes les œuvres. Ce
-choix ne vaut que pour vous et jusqu’à la déconnexion. Les pages de gestion (« Nouveaux PDF », « Liens de
+choix ne vaut que pour vous et jusqu’à la déconnexion. Les pages de gestion (« Import », « Liens de
 partage »…) montrent toujours tout.
 
 ## Liens de partage
@@ -93,7 +94,7 @@ Pour donner des partitions à quelqu’un qui n’a pas de compte (chef invité,
 « Partitions », cochez-les ou filtrez la liste, puis « Créer un lien de partage ». Choisissez la durée (8 jours par
 défaut, jusqu’à minuit du dernier jour) et le nombre de téléchargements (2 par défaut), puis envoyez le lien. Toute personne qui a le lien peut télécharger le zip, sans se connecter.
 
-La liste des liens est dans l'onglet « Liens de partage », avec le contenu de chacun (taille et liste des PDF) :
+La liste des liens est dans l'onglet « Partages », avec le contenu de chacun (taille et liste des PDF) :
 « Copier » met le lien dans le presse-papiers. Cochez des liens, puis dans la barre du haut : « Prolonger » leur
 redonne le nombre de jours choisi (15 au plus) à partir d’aujourd’hui, « Autoriser » le nombre de téléchargements
 choisi en plus de ceux déjà faits (un lien épuisé repart), « Supprimer » les efface. Les liens expirés ou épuisés sont effacés
@@ -106,9 +107,9 @@ compte, dans l'onglet « Musiciens »).
 - **Une partition :** liens « Modifier » et « Supprimer » dans l'onglet « Partitions ». Pour en traiter plusieurs,
   cochez-les puis « Modifier la sélection » (titre, pupitres) ou « Supprimer la sélection ». Le PDF est effacé
   aussi, définitivement. Une œuvre qui perd sa dernière partition est supprimée, donc retirée des programmes.
-- **Une œuvre :** dans le tableau en bas de l'onglet « Concerts et œuvres », « Modifier ». La supprimer efface
+- **Une œuvre :** dans le tableau en bas de l'onglet « Programmes », « Modifier ». La supprimer efface
   aussi toutes ses partitions et leurs PDF, définitivement.
-- **Un concert :** dans l'onglet « Concerts et œuvres ». Au moment de le supprimer, vous choisissez de garder son
+- **Un concert :** dans l'onglet « Programmes ». Au moment de le supprimer, vous choisissez de garder son
   programme ou de supprimer aussi les œuvres et leurs PDF. Une œuvre jouée à un autre concert est toujours gardée.
 
 Un problème ? Écrivez à l'administrateur du site.

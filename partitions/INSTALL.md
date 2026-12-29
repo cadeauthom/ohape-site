@@ -58,7 +58,7 @@ et fonctionnement courant : [`CONFIGURATION.md`](CONFIGURATION.md). Sécurité e
    - la page d'accueil affiche la connexion, avec le logo, le nom et la couleur ; `http://` renvoie vers `https://` ;
    - `/core/install.php` répond « Forbidden » (l'installeur est bloqué par `.htaccess`) ;
    - `/admin/reports/status` : pas d'erreur (dossier privé, fichiers temporaires, hôtes de confiance) ;
-   - Gestion > Instruments : la liste des pupitres choisie (sinon vider les caches) ;
+   - Gestion > Pupitres : la liste des pupitres choisie (sinon vider les caches) ;
    - envoi d'un PDF, validation, téléchargement d'un zip ; en navigation privée, l'adresse du PDF est refusée ;
    - création d'un compte avec sa propre adresse : l'email arrive ([`CONFIGURATION.md`](CONFIGURATION.md) §4) et
      son lien commence par la bonne adresse ;
@@ -97,7 +97,7 @@ Les deux scripts doivent répondre `OK`. Audits de sécurité à lancer aussi : 
    `555` et `444`).
 3. `/update.php` (crée les nouvelles tables, par ex. celle des liens de partage), import de la configuration
    (Configuration > Développement > Synchronisation), vider les caches, fin de la maintenance.
-   L'import et le vidage des caches appliquent la liste des pupitres : vérifier ensuite Gestion > Instruments.
+   L'import et le vidage des caches appliquent la liste des pupitres : vérifier ensuite Gestion > Pupitres.
 
 Sans lftp, FileZilla à la main : synchroniser les mêmes dossiers en excluant `private/` et `web/sites/default/`
 (Affichage > Filtres de noms de fichiers) ; FileZilla ne supprime pas en ligne ce qui a disparu en local.

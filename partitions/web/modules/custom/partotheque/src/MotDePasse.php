@@ -21,8 +21,8 @@ final class MotDePasse {
    */
   public static function regles(): string {
     $orchestre = Identite::orchestre();
-    return 'Au moins ' . self::MIN . ' caractères, avec une minuscule, une majuscule et un chiffre, sans votre prénom, votre nom, votre identifiant'
-      . ($orchestre !== '' ? ' ni « ' . $orchestre . ' »' : '') . '. Évitez un mot de passe déjà utilisé ailleurs.';
+    return self::MIN . ' caractères minimum, dont a-z, A-Z et 0-9. Ni prénom, ni nom, ni identifiant'
+      . ($orchestre !== '' ? ', ni « ' . $orchestre . ' »' : '') . '. Pas un mot de passe déjà utilisé ailleurs.';
   }
 
   /**

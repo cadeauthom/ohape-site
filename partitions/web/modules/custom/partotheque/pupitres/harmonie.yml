@@ -75,5 +75,5 @@ score:
 
 other:
   nom: Autre
-  instruments: [harp, cello, guitar, voice, extra_parts]
+  instruments: [harp, organ, cello, guitar, voice, extra_parts]
   ajouts: []

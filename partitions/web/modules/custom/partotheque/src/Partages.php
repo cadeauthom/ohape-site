@@ -58,7 +58,7 @@ final class Partages {
     $occupe = $this->place();
     $place = self::placeMax();
     if ($occupe >= $place) {
-      return [NULL, 'Les liens de partage occupent déjà toute la place prévue (' . self::go($place) . ') : supprimez-en dans « Liens de partage ».'];
+      return [NULL, 'Les liens de partage occupent déjà toute la place prévue (' . self::go($place) . ') : supprimez-en dans « Partages ».'];
     }
     $jeton = Crypt::randomBytesBase64(32);
     $uri = self::DOSSIER . '/' . $jeton . '.zip';
@@ -72,7 +72,7 @@ final class Partages {
     }
     if ($occupe + $taille > $place) {
       unlink($chemin);
-      return [NULL, 'Ce zip dépasserait la place prévue pour les liens de partage (' . self::go($place) . ') : supprimez des liens dans « Liens de partage » ou partagez moins de partitions.'];
+      return [NULL, 'Ce zip dépasserait la place prévue pour les liens de partage (' . self::go($place) . ') : supprimez des liens dans « Partages » ou partagez moins de partitions.'];
     }
     $maintenant = $this->time->getRequestTime();
     $this->database->insert(self::TABLE)->fields([

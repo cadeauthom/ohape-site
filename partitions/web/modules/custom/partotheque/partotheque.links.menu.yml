@@ -5,13 +5,13 @@ partotheque.partitions:
   route_name: view.partitions.page
   weight: 0
 partotheque.concerts:
-  title: 'Concerts et œuvres'
+  title: 'Programmes'
   menu_name: main
   route_name: partotheque.concerts
   weight: 2
 # Pastille : nombre de partitions à valider (MenuHooks).
 partotheque.verifier:
-  title: 'Nouveaux PDF'
+  title: 'Import'
   menu_name: main
   route_name: partotheque.valider
   weight: 4
@@ -21,12 +21,12 @@ partotheque.musiciens:
   route_name: view.musiciens.page
   weight: 5
 partotheque.partages:
-  title: 'Liens de partage'
+  title: 'Partages'
   menu_name: main
   route_name: partotheque.partages
   weight: 6
 partotheque.instruments:
-  title: 'Instruments'
+  title: 'Pupitres'
   menu_name: main
   route_name: partotheque.instruments
   weight: 7

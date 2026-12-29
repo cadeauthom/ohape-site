@@ -58,9 +58,9 @@ final class ValiderForm extends FormBase {
       '#title' => 'Chercher des PDF déposés dans le dossier',
       '#url' => Url::fromRoute('partotheque.dossier'),
       '#access' => $this->currentUser()->hasPermission('create partition media'),
-      '#prefix' => '<p>',
+      '#prefix' => '<p class="dossier">',
       '#suffix' => '</p>',
-      '#weight' => 100,
+      '#weight' => -99,
     ];
     $drafts = $this->drafts();
     if (!$drafts) {
@@ -123,24 +123,7 @@ final class ValiderForm extends FormBase {
       '#template' => '<div class="lot" data-lot-barre hidden><span data-lot-compte></span><label>Titre <select data-lot="titre"></select></label><label>Pupitre <select data-lot="pupitre"></select></label></div>',
     ];
     if (count($pages) > 1) {
-      $liens = [];
-      foreach ($pages as $n => $lignes) {
-        $premier = reset($lignes)[1] ?: 'Sans titre';
-        $dernier = end($lignes)[1] ?: 'Sans titre';
-        $liens[] = [
-          'n' => $n + 1,
-          'url' => Url::fromRoute('partotheque.valider', [], ['query' => $n ? ['page' => $n] : []])->toString(),
-          'titres' => mb_strimwidth($premier, 0, 18, '…') . ($premier !== $dernier ? ' – ' . mb_strimwidth($dernier, 0, 18, '…') : ''),
-          'nombre' => count($lignes),
-          'actuelle' => $n === $page,
-        ];
-      }
-      $form['reste'] = [
-        '#type' => 'inline_template',
-        '#template' => '<nav class="pages" aria-label="Pages"><span>{{ total }} partitions à valider :</span>{% for l in liens %}{% if l.actuelle %}<strong aria-current="page" title="{{ l.titres }} ({{ l.nombre }})">{{ l.n }}</strong>{% else %}<a href="{{ l.url }}" title="{{ l.titres }} ({{ l.nombre }})">{{ l.n }}</a>{% endif %}{% endfor %}</nav>',
-        '#context' => ['total' => $total, 'liens' => $liens],
-        '#weight' => -50,
-      ];
+      $form['pages_haut'] = $this->navigation($pages, $page, $total);
     }
 
     $form['lignes'] = [
@@ -207,7 +190,51 @@ final class ValiderForm extends FormBase {
       }
       $form['lignes'][$id] = $this->row($drafts[$id], $value, $titles, $pupitres) + ['#attributes' => ['data-ligne' => $groupId]];
     }
+    if (count($pages) > 1) {
+      $form['pages_bas'] = $this->navigation($pages, $page);
+      $form['pages_bas']['#weight'] = 90;
+    }
     return $form;
+  }
+
+  /**
+   * Liens vers les pages : « ‹ 1 2 3 … 8 › », centrés ; le total en petit.
+   */
+  private function navigation(array $pages, int $page, ?int $total = NULL): array {
+    $dernier = count($pages) - 1;
+    $voisins = array_unique([0, $page - 1, $page, $page + 1, $dernier]);
+    $voisins = array_filter($voisins, static fn($n) => $n >= 0 && $n <= $dernier);
+    sort($voisins);
+    $url = static fn(int $n) => Url::fromRoute('partotheque.valider', [], ['query' => $n ? ['page' => $n] : []])->toString();
+    $debuts = [];
+    $compte = 0;
+    foreach ($pages as $n => $lignes) {
+      $debuts[$n] = [$compte + 1, $compte + count($lignes)];
+      $compte += count($lignes);
+    }
+    $liens = [];
+    $avant = -1;
+    foreach ($voisins as $n) {
+      if ($n > $avant + 1) {
+        $liens[] = ['ellipse' => TRUE];
+      }
+      $liens[] = ['n' => $n + 1, 'url' => $url($n), 'actuelle' => $n === $page, 'plage' => $debuts[$n][0] . '–' . $debuts[$n][1]];
+      $avant = $n;
+    }
+    return [
+      '#type' => 'inline_template',
+      '#template' => '<nav class="pages" aria-label="Pages">'
+        . '{% if precedent %}<a href="{{ precedent }}" rel="prev" aria-label="Page précédente">‹</a>{% else %}<span class="inactif" aria-hidden="true">‹</span>{% endif %}'
+        . '{% for l in liens %}{% if l.ellipse %}<span class="ellipse">…</span>{% elseif l.actuelle %}<strong aria-current="page" title="{{ l.plage }}">{{ l.n }}</strong>{% else %}<a href="{{ l.url }}" title="{{ l.plage }}">{{ l.n }}</a>{% endif %}{% endfor %}'
+        . '{% if suivant %}<a href="{{ suivant }}" rel="next" aria-label="Page suivante">›</a>{% else %}<span class="inactif" aria-hidden="true">›</span>{% endif %}'
+        . '{% if total %}<small class="pages-total">{{ total }} partitions à valider</small>{% endif %}</nav>',
+      '#context' => [
+        'liens' => $liens,
+        'precedent' => $page > 0 ? $url($page - 1) : NULL,
+        'suivant' => $page < $dernier ? $url($page + 1) : NULL,
+        'total' => $total,
+      ],
+    ];
   }
 
   /**

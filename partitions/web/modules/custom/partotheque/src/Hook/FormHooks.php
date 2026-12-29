@@ -8,6 +8,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Password\PasswordGeneratorInterface;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Url;
 use Drupal\partotheque\Comptes;
 use Drupal\partotheque\Concerts;
 use Drupal\partotheque\MotDePasse;
@@ -73,7 +74,7 @@ final class FormHooks {
       '#title' => 'Titre',
       '#options' => $this->titres->options(),
       '#default_value' => $media->get('field_oeuvre')->entity?->id() ?? 'nouveau',
-      '#description' => 'Change l’œuvre de cette partition seulement. Pour renommer l’œuvre, passez par la page Concerts et œuvres.',
+      '#description' => 'Change l’œuvre de cette partition seulement. Pour renommer l’œuvre, passez par la page Programmes.',
       '#weight' => 2,
     ];
     $form['nouveau_titre'] = [
@@ -201,13 +202,16 @@ final class FormHooks {
     $account = $form_state->getFormObject()->getEntity();
     // Un ancien compte à plusieurs rôles garde le plus élevé.
     $this->roleUnique($form, array_values(array_intersect(array_keys(self::ROLES), $account->getRoles()))[0] ?? NULL, $account->hasRole('partage'));
+    $this->ordre($form);
     if ($account->id() == $this->currentUser->id()) {
+      // L'identifiant n'est affiché qu'une fois : pas en titre de page.
+      $form['#title'] = 'Mon compte';
       if (empty($form['account']['name']['#access'])) {
-        $form['identifiant'] = [
+        $form['account']['identifiant'] = [
           '#type' => 'item',
           '#title' => 'Identifiant',
           '#plain_text' => $account->getAccountName(),
-          '#weight' => -30,
+          '#weight' => -10,
         ];
       }
       $form['apparence'] = [
@@ -228,6 +232,57 @@ final class FormHooks {
         '#weight' => 6,
       ];
     }
+  }
+
+  /**
+   * Ordre du compte : identifiant ; cadre email et mot de passe (le mot de
+   * passe actuel ne sert qu'à ce cadre) ; statut et rôle ; prénom, nom, pupitre.
+   */
+  private function ordre(array &$form): void {
+    // L'affichage du formulaire repose les poids après les « alter ».
+    $form['#after_build'][] = [self::class, 'ordreApres'];
+    $account = &$form['account'];
+    if (isset($account['name'])) {
+      $account['name']['#title'] = 'Identifiant';
+      $account['name']['#weight'] = -10;
+      $account['name']['#description'] = 'Caractères autorisés : a-z A-Z 0-9 à-ÿ . - \' _ @ + et l’espace.';
+    }
+    $account['mail']['#title'] = 'Adresse email';
+    $poids = ['current_pass' => -5, 'mail' => -4, 'pass' => -3];
+    $cadre = [];
+    foreach ($poids as $cle => $p) {
+      if (isset($account[$cle])) {
+        $account[$cle]['#weight'] = $p;
+        if ($account[$cle]['#access'] ?? TRUE) {
+          $cadre[] = $cle;
+        }
+      }
+    }
+    if (isset($account['current_pass'])) {
+      $account['current_pass']['#description'] = 'Oublié ? <a href="' . Url::fromRoute('user.pass')->toString() . '">Recevoir un lien par email</a>.';
+    }
+    if ($cadre) {
+      $titre = in_array('pass', $cadre, TRUE) ? 'Email et mot de passe' : 'Email';
+      $intro = in_array('current_pass', $cadre, TRUE) ? '<p class="description">Votre mot de passe actuel est demandé pour changer ces champs.</p>' : '';
+      // Pas de <fieldset> : le filtre des #prefix ne le laisse pas passer.
+      $account[$cadre[0]]['#prefix'] = '<div class="cadre" role="group" aria-labelledby="cadre-titre"><p class="cadre-titre" id="cadre-titre">' . $titre . '</p>' . $intro . ($account[$cadre[0]]['#prefix'] ?? '');
+      $dernier = end($cadre);
+      $account[$dernier]['#suffix'] = ($account[$dernier]['#suffix'] ?? '') . '</div>';
+    }
+  }
+
+  /**
+   * Compte d'abord, puis prénom, nom et pupitre.
+   */
+  public static function ordreApres(array $form): array {
+    $form['account']['#weight'] = -50;
+    foreach (['field_prenom' => -40, 'field_nom' => -39, 'field_pupitre' => -38] as $champ => $poids) {
+      if (isset($form[$champ])) {
+        $form[$champ]['#weight'] = $poids;
+      }
+    }
+    $form['#sorted'] = FALSE;
+    return $form;
   }
 
   /**

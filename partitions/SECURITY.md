@@ -22,7 +22,7 @@ Signaler une faille : à l'administrateur du site qui l'héberge, ou à l'auteur
 | HTTPS forcé, HSTS, `Referrer-Policy`, `noindex`, installeur bloqué | `scaffold/htaccess-*.txt` → `web/.htaccess` |
 | Zips temporaires dans `private/tmp`, pas dans le `/tmp` du mutualisé | `settings.php` (`file_temp_path`) |
 | Pas de journal en base (`dblog` absent), pas de suivi par personne | `config/sync/core.extension.yml` |
-| **Liens de partage** (seule exception au site fermé) : jeton aléatoire de 256 bits, durée (90 jours max) et nombre de téléchargements limités, compteur mis à jour en une requête (pas de dépassement), page puis bouton POST (les aperçus des messageries ne consomment rien), zip hors de tout accès Drupal (`private://partage`, refusé même à l'admin), effacé par le cron à l'expiration ; création réservée à la permission « Créer des liens de partage » (Administrateur, Archiviste) | `Partages`, `PartageController`, `CronHooks` |
+| **Liens de partage** (seule exception au site fermé) : jeton aléatoire de 256 bits, durée (15 jours max) et nombre de téléchargements limités, compteur mis à jour en une requête (pas de dépassement), page puis bouton POST (les aperçus des messageries ne consomment rien), zip hors de tout accès Drupal (`private://partage`, refusé même à l'admin), effacé par le cron à l'expiration ; création réservée à la permission « Créer des liens de partage » (Administrateur, Archiviste) | `Partages`, `PartageController`, `CronHooks` |
 
 Rôles : **Musicien** (lecture), **Archiviste** (partitions, œuvres, concerts, liens de partage ; pas les comptes),
 **Administrateur** (tout). Seul « administer users » permet de créer des comptes ou de changer un rôle.

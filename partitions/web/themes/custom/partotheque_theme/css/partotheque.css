@@ -314,12 +314,14 @@ main form.partages .form-wrapper { max-width: none; }
 .barre--partages .button--danger { margin-left: auto; }
 .partages tr.ferme td { color: var(--muted); }
 .partage form { margin: 1rem 0; }
-/* Pages de « Nouveaux PDF » : 50 lignes au plus, une œuvre n'est pas coupée. */
-.pages { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; margin: .75rem 0; }
-.pages > span { color: var(--muted); margin-right: .3rem; }
-.pages a, .pages strong { padding: .2rem .6rem; border: 1px solid var(--line); border-radius: .3rem; text-decoration: none; }
+/* Pages de « Import » : 50 lignes au plus, une œuvre n'est pas coupée. */
+.pages { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: .3rem; margin: .75rem 0; }
+.pages a, .pages strong, .pages .inactif { min-width: 2rem; padding: .2rem .5rem; border: 1px solid var(--line); border-radius: .3rem; text-align: center; text-decoration: none; }
 .pages strong { border-color: var(--couleur); background: var(--couleur); color: var(--sur-couleur, #111); }
-.pages small { font-weight: 400; opacity: .8; }
+.pages .inactif { opacity: .35; }
+.pages .ellipse { padding: 0 .2rem; color: var(--muted); }
+.pages .pages-total { flex-basis: 100%; text-align: center; font-size: .8rem; color: var(--muted); }
+.dossier { margin-top: -.25rem; font-size: .9rem; }
 /* Instruments : noms reconnus puis personnalisés, sur deux lignes. */
 .instruments .defaut { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-bottom: .4rem; }
 .instruments .intitule, .instruments td .form-item label { font-weight: 600; color: var(--text); font-size: .9rem; }
@@ -342,3 +344,7 @@ main form.partages .form-wrapper { max-width: none; }
 .instruments .case-ajout { width: 8rem; min-height: 0; padding: .1rem .5rem; border: 1px dashed var(--line); border-radius: 1rem; font-size: .85rem; }
 .instruments .note-instrument { flex-basis: 100%; font-size: .85rem; color: var(--muted); }
 .instruments .note-instrument:empty { display: none; }
+/* Compte : email et mot de passe dans un cadre (le mot de passe actuel ne sert qu'à lui). */
+.cadre { max-width: 40rem; margin: 1.25rem 0; padding: .75rem 1rem 1rem; border: 1px solid var(--line); border-radius: .4rem; }
+.cadre-titre { margin: 0 0 .25rem; font-weight: 600; }
+.cadre > .description { margin-top: 0; }

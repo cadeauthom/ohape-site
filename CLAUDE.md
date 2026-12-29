@@ -60,6 +60,9 @@ Deux usages, **deux points d'entrée séparés** :
 - **Mot de passe** (`MotDePasse.php`, imposé par le serveur) : 8 caractères minimum avec minuscule, majuscule et chiffre, ni prénom, nom, identifiant ou nom de l'orchestre,
   ni mot trop courant. Drupal bloque déjà les essais (5 erreurs par compte en 6 h).
 - Données par compte : prénom, nom, pupitre, identifiant, email (reset mot de passe), mot de passe haché.
+- Page « Mon compte » (`FormHooks::ordre`) : identifiant (une seule fois, titre de page « Mon compte »), cadre « Email et mot de passe »
+  (mot de passe actuel, email, nouveau mot de passe), rôle, puis prénom, nom, pupitre.
+- Onglets de gestion, des noms courts : Partitions · Programmes · Import · Musiciens · Partages · Pupitres (URL inchangées).
 - Drupal garde aussi la date de **dernière visite** (`access`) : mentionnée dans la note RGPD.
 - **Date de dernière connexion CONSERVÉE** (choix explicite, Drupal la stocke par défaut) :
   vérifier que les comptes sont utilisés, purger les inactifs. À mentionner dans la note RGPD.
@@ -109,7 +112,7 @@ Deux usages, **deux points d'entrée séparés** :
 
 ### Vue musicien (Views)
 - Une page (page d'accueil de la partothèque) listant les médias Partition.
-- **Page Concerts et œuvres** (`/concerts`, pour tous) : nom, date et programme de chaque concert, à venir puis passés ; les musiciens ne voient
+- **Page Programmes** (`/concerts`, pour tous) : nom, date et programme de chaque concert, à venir puis passés ; les musiciens ne voient
   que les concerts activés ; l'archiviste a en plus l'état, « Modifier », les **œuvres sans concert** et le tableau de toutes les œuvres, triable par titre (il n'y a plus de page Œuvres séparée) ; ce tableau modifie plusieurs œuvres à la fois (ajouter à / retirer d'un concert, rendre visible, cacher) et les musiciens ont une section « Autres œuvres disponibles ».
 - Filtres exposés : **Concert** (via la relation Partition → Œuvre → Concerts ; défaut : prochain concert,
   option « tous ») et **Pupitre** (défaut : tous, inclut Autre et Conducteur).
@@ -128,16 +131,16 @@ Deux usages, **deux points d'entrée séparés** :
 
 ### Saisie archiviste
 - Créer l'œuvre (et le terme Concert si nouveau), cocher les concerts.
-- **Envoi des PDF** (en haut de « Nouveaux PDF » ; `/gestion/envoyer` y redirige ; module `partotheque`, sans module contrib, sans limite de nombre, un fichier par requête ; tableau par pages de 50 lignes navigables, sans couper une œuvre sauf si elle dépasse 50) : chaque fichier devient une
+- **Envoi des PDF** (en haut de « Import » ; `/gestion/envoyer` y redirige ; module `partotheque`, sans module contrib, sans limite de nombre, un fichier par requête ; tableau par pages de 50 (navigation « ‹ 1 2 … 8 › » centrée, avant et après le tableau) lignes navigables, sans couper une œuvre sauf si elle dépasse 50) : chaque fichier devient une
   Partition **non publiée**, invisible pour les musiciens. Titre, partie et pupitre sont lus dans le nom du fichier.
-- **Nouveaux PDF** (`/gestion/valider`, onglet avec une pastille : nombre de partitions à valider) : tableau prérempli (titre, pupitre ; pas de concert à cette étape), modifiable et validable par ligne ou
+- **Import** (`/gestion/valider`, onglet avec une pastille : nombre de partitions à valider) : tableau prérempli (titre, pupitre ; pas de concert à cette étape), modifiable et validable par ligne ou
   par lot. Un nouveau titre très proche d'une œuvre ou d'un autre nouveau titre (`PupitreGuesser::proches` : sans numéros ni articles,
   l'un contenant l'autre, ou une ou deux lettres d'écart) affiche « Même œuvre que … ? », « Rattacher à … » et l'inverse « Garder … » (renomme l'œuvre existante, ou range l'autre groupe sous ce titre). Valider publie et crée l'œuvre si besoin ; elle devient visible une fois au programme d'un concert activé.
   Le lien nom de fichier → œuvre est gardé dans l'œuvre (`field_noms_fichiers`) et réutilisé aux envois suivants.
-- **PDF du dossier absents de la base** (`/gestion/dossier`, lien dans « Nouveaux PDF » ; le dossier n'est lu qu'à ce moment) : à ajouter ou supprimer ; permet de déposer
+- **PDF du dossier absents de la base** (`/gestion/dossier`, lien dans « Import » ; le dossier n'est lu qu'à ce moment) : à ajouter ou supprimer ; permet de déposer
   un gros lot par FTP dans `private/partitions/`.
 - **Modifier la sélection** (`/gestion/partitions/modifier`) : change l'œuvre et/ou les pupitres des partitions cochées ;
-  mêmes règles que « Nouveaux PDF » (œuvre existante ou nouveau titre, `Titres::rattacher`).
+  mêmes règles que « Import » (œuvre existante ou nouveau titre, `Titres::rattacher`).
 - **Suppressions** : supprimer une partition (lien par ligne ou sélection, dans la liste) supprime son PDF ;
   une œuvre qui perd sa dernière partition est supprimée ; supprimer une œuvre supprime ses partitions (la confirmation
   annonce le nombre de PDF) ; supprimer un compte ne supprime jamais de partitions ; supprimer un concert propose de supprimer
@@ -156,13 +159,14 @@ Deux usages, **deux points d'entrée séparés** :
   retiré n'est supprimé que s'il est inutilisé. Sur `/gestion/instruments`, l'admin peut ajouter d'autres noms
   d'instruments à un pupitre (« Personnalisés », en cases, `field_alias_site`, en base, jamais touché par l'alignement) ;
   ils passent avant les noms par défaut (avertissement, nom par défaut barré « → pupitre ») ; « -nom » (clic sur un nom par défaut)
-  le neutralise (instrument repéré, pupitre à choisir). Vérifier les fichiers avec
+  le neutralise (instrument repéré, pupitre à choisir ; nom par défaut seulement barré, pas de case). Remplacer, neutraliser ou
+  rétablir un défaut depuis « Personnalisés » demande une confirmation dans la ligne. Orgue et célesta (`organ`) restent dans Autre, clavier/synthé (`keyboard`) en Percussions. Vérifier les fichiers avec
   `tests/pupitres.php` (et la lecture des noms avec `tests/guesser.php`) avant chaque déploiement.
   Titre sans arrangeur ni compositeur repérables (`PupitreGuesser::sansAuteurs` : morceau commençant par « Arr », « Orch »,
   « Transcr », « Adapt » retiré avec la suite et le nom de personne juste avant ; nom en initiales « A.VIVALDI » retiré).
   Une abréviation d'une ou deux lettres collée à l'instrument sans « + », « & », « / » ou « et » est une indication de la
   partie, pas un 2e instrument (« 0343-Bass Flut-cb-1-Arpege » → Flûtes, titre « Arpege »).
-  Non reconnu → **vide** : la partition reste (ou revient) dans « Nouveaux PDF » tant qu'elle n'a pas de pupitre. Le pupitre est
+  Non reconnu → **vide** : la partition reste (ou revient) dans « Import » tant qu'elle n'a pas de pupitre. Le pupitre est
   obligatoire pour valider et dans « Modifier ».
 
 ### Modules (partothèque)
@@ -174,7 +178,7 @@ Deux usages, **deux points d'entrée séparés** :
 - Pas d'onglet Aide : l'aide de l'archiviste est dans `partitions/aide/fr/archiviste.md` (un dossier par langue) ; la liste des
   textes français du code dans `partitions/traduction/textes-fr.md`. Doc : `partitions/README.md`, `INSTALL.md`, `CONFIGURATION.md`, `SECURITY.md`.
 - Menu de gestion (`MenuHooks`) : onglet de la page ouverte en surbrillance (pastille de la couleur de l'orchestre) (sous-pages comprises), titre de page masqué
-  visuellement quand il répète l'onglet, pastille sur « Nouveaux PDF ».
+  visuellement quand il répète l'onglet, pastille sur « Import ».
 - Administration : barre **Navigation** (couleurs sombres en thème sombre, variables `--drupal-admin-color-*` du thème) et thème **Default Admin** (remplacent Toolbar et Claro, obsolètes en 11.5) ;
   `enable_html5_validation = FALSE` (futur défaut de Drupal 12) ; `settings.php`/`settings.local.php` en 444, `web/sites/default` en 555.
 

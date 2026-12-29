@@ -84,6 +84,7 @@ $cases = [
   'CONCERTO EN UT_A.VIVALDI_Score Vivaldi.pdf' => ['CONCERTO EN UT', 'Score Vivaldi', ['score']],
   'Marche slave - Tuba - Arr. Dupont.pdf' => ['Marche slave', 'Tuba', ['low_brass']],
   'Adagio Albinoni Clavier.pdf' => ['Adagio Albinoni', 'Clavier', ['percussion']],
+  'Adagio - Orgue.pdf' => ['Adagio', 'Orgue', ['other']],
   '9-BEAUTY_AND_THE_BEAST-PERCUSSIONS.pdf' => ['BEAUTY AND THE BEAST', 'PERCUSSIONS', ['percussion']],
   '10a-BEAUTY_AND_THE_BEAST-ELECTRIC_BASS.pdf' => ['BEAUTY AND THE BEAST', 'ELECTRIC BASS', ['low_brass']],
   '10c-BEAUTY_AND_THE_BEAST-FLUGEL-HORN1_2.pdf' => ['BEAUTY AND THE BEAST', 'FLUGELHORN1 2', ['trumpets']],

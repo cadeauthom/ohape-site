@@ -40,7 +40,7 @@ final class InstrumentsForm extends FormBase {
       '#markup' => '<p>Quand un PDF est envoyé, le site cherche un nom d’instrument dans le nom du fichier pour choisir le pupitre.</p>'
         . '<p>Un nom manque ? Ajoutez-le dans « Personnalisés » de son pupitre. Exemple : « tambour » sur la ligne Percussions, et « Carmen - Tambour 1.pdf » ira dans Percussions. '
         . 'Inutile d’écrire les pluriels en « s », les majuscules ou les accents. Un nom personnalisé passe avant les noms par défaut : écrit sur une autre ligne, il y déplace l’instrument (le nom par défaut apparaît alors barré). '
-        . 'Cliquer sur un nom par défaut le neutralise (« -nom » dans les personnalisés) : l’instrument est repéré mais le pupitre est à choisir dans « Nouveaux PDF » ; cliquer à nouveau le rétablit.</p>'
+        . 'Cliquer sur un nom par défaut le neutralise (« -nom » dans les personnalisés) : l’instrument est repéré mais le pupitre est à choisir dans « Import » ; cliquer à nouveau le rétablit.</p>'
         . '<p>Après l’enregistrement, les nouveaux PDF sans pupitre sont relus ; les partitions déjà classées ne changent pas. '
         . 'Les pupitres et les noms par défaut viennent du fichier des pupitres choisi à l’installation : pour ajouter ou changer un pupitre, voir l’administrateur du site.</p>',
     ];
@@ -72,7 +72,7 @@ final class InstrumentsForm extends FormBase {
           'texte' => $mot,
           'mot' => $simple,
           'etat' => isset($neutres[$simple]) ? 'neutre' : ($ailleurs ? 'remplace' : ''),
-          'note' => isset($neutres[$simple]) ? 'neutralisé' : ($ailleurs ? '→ ' . $ailleurs : ''),
+          'note' => !isset($neutres[$simple]) && $ailleurs ? '→ ' . $ailleurs : '',
         ];
       }
       $form['pupitres'][$id] = [
@@ -155,7 +155,7 @@ final class InstrumentsForm extends FormBase {
         $nu = ltrim($mot, '- ');
         $cles = array_unique([...($parDefaut[$simple] ?? []), ...PupitreGuesser::parse($nu, [], $this->instruments->carte())['pupitres']]);
         if (str_starts_with($mot, '-')) {
-          $avertissements[] = "« $nu » ne donne plus de pupitre : il sera à choisir dans « Nouveaux PDF ».";
+          $avertissements[] = "« $nu » ne donne plus de pupitre : il sera à choisir dans « Import ».";
         }
         elseif ($autres = array_diff($cles, [$cle])) {
           $noms = array_map(fn($c) => $this->nom($lignes, $c), $autres);

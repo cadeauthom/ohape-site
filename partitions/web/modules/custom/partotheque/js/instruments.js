@@ -3,7 +3,9 @@
  *
  * Le champ texte (noms séparés par des virgules) reste la référence : il est
  * caché et tenu à jour. Une case se modifie d'un clic, la croix la retire.
- * Un clic sur un nom par défaut le neutralise (« -nom ») ou le rétablit.
+ * Un clic sur un nom par défaut le neutralise (« -nom », nom barré) ou le
+ * rétablit. Un personnalisé qui remplace, neutralise ou rétablit un nom par
+ * défaut demande une confirmation, dans la ligne.
  */
 document.addEventListener('DOMContentLoaded', () => {
   const form = document.querySelector('form.instruments');
@@ -25,89 +27,165 @@ document.addEventListener('DOMContentLoaded', () => {
   }));
   const defauts = lignes.flatMap((l) => l.defauts.map((bouton) => ({ bouton, ligne: l })));
 
+  // Pupitre où ce nom est reconnu par défaut, hors de cette ligne.
+  const defautAilleurs = (ligne, m) => defauts.find((d) => d.ligne !== ligne && d.bouton.dataset.mot === m)?.ligne;
+  const estNeutralise = (m) => lignes.some((l) => l.mots.some((x) => neutre(x) && mot(x) === m));
+  const personnaliseAilleurs = (ligne, m) => lignes.find((l) => l !== ligne && l.mots.some((x) => !neutre(x) && mot(x) === m));
+  const retirerNeutre = (m) => lignes.forEach((l) => { l.mots = l.mots.filter((x) => !(neutre(x) && mot(x) === m)); });
+
   const dire = (ligne, texte) => {
-    ligne.note.textContent = texte;
+    ligne.note.replaceChildren(texte);
+  };
+
+  // Question dans la ligne : « Confirmer » applique, « Annuler » ne change rien.
+  const demander = (ligne, question, oui, non = () => {}) => {
+    const confirmer = document.createElement('button');
+    confirmer.type = 'button';
+    confirmer.className = 'button button--small button--primary';
+    confirmer.textContent = 'Confirmer';
+    const annuler = document.createElement('button');
+    annuler.type = 'button';
+    annuler.className = 'button button--small';
+    annuler.textContent = 'Annuler';
+    confirmer.addEventListener('click', () => { dire(ligne, ''); oui(); });
+    annuler.addEventListener('click', () => { dire(ligne, ''); non(); });
+    ligne.note.replaceChildren(question, ' ', confirmer, ' ', annuler);
+    confirmer.focus();
   };
 
   const recalculer = () => {
     const places = {};
-    const neutres = new Set();
     lignes.forEach((l) => l.mots.forEach((m) => {
-      if (neutre(m)) neutres.add(mot(m));
-      else places[mot(m)] = l.pupitre;
+      if (!neutre(m)) places[mot(m)] = l.pupitre;
     }));
     defauts.forEach(({ bouton, ligne }) => {
       const m = bouton.dataset.mot;
+      const neutralise = estNeutralise(m);
       const ailleurs = places[m] && places[m] !== ligne.pupitre ? places[m] : null;
-      bouton.classList.toggle('case--neutre', neutres.has(m));
-      bouton.classList.toggle('case--remplace', !neutres.has(m) && !!ailleurs);
-      let small = bouton.querySelector('small');
-      const note = neutres.has(m) ? 'neutralisé' : (ailleurs ? `→ ${ailleurs}` : '');
-      if (!small && note) {
-        small = document.createElement('small');
+      bouton.classList.toggle('case--neutre', neutralise);
+      bouton.classList.toggle('case--remplace', !neutralise && !!ailleurs);
+      bouton.setAttribute('aria-pressed', neutralise ? 'true' : 'false');
+      bouton.title = neutralise ? 'Neutralisé : cliquer pour le rétablir' : 'Cliquer pour neutraliser';
+      bouton.querySelector('small')?.remove();
+      if (!neutralise && ailleurs) {
+        const small = document.createElement('small');
+        small.textContent = `→ ${ailleurs}`;
         bouton.append(small);
       }
-      if (small) small.textContent = note;
-      bouton.setAttribute('aria-pressed', neutres.has(m) ? 'true' : 'false');
     });
   };
 
-  // Avertit (sans bloquer) quand un nom est déjà connu ailleurs.
-  const verifier = (ligne, texte) => {
-    if (neutre(texte)) return;
-    const m = mot(texte);
-    const autre = lignes.find((l) => l !== ligne && l.mots.some((x) => !neutre(x) && mot(x) === m));
-    if (autre) {
-      dire(ligne, `« ${texte} » est déjà personnalisé dans ${autre.pupitre} : retirez-le de l’une des deux lignes.`);
-      return;
-    }
-    const defaut = defauts.find(({ bouton, ligne: l }) => l !== ligne && bouton.dataset.mot === m);
-    if (defaut) {
-      dire(ligne, `« ${texte} » est reconnu par défaut dans ${defaut.ligne.pupitre} : il ira désormais dans ${ligne.pupitre}.`);
-      return;
-    }
-    dire(ligne, '');
-  };
-
-  const enregistrer = (ligne) => {
-    ligne.input.value = ligne.mots.join(', ');
-    afficher(ligne);
+  const tout = () => {
+    lignes.forEach((l) => {
+      l.input.value = l.mots.join(', ');
+      afficher(l);
+    });
     recalculer();
   };
 
+  // Les neutralisés ne sont pas des cases : seul le nom par défaut est barré.
   const afficher = (ligne) => {
     ligne.cases.replaceChildren();
     ligne.mots.forEach((m, i) => {
+      if (neutre(m)) return;
       const caseEl = document.createElement('span');
-      caseEl.className = 'case case--perso' + (neutre(m) ? ' case--neutre' : '');
+      caseEl.className = 'case case--perso';
       const texte = document.createElement('button');
       texte.type = 'button';
       texte.className = 'case__texte';
+      texte.title = 'Cliquer pour modifier';
       const motEl = document.createElement('span');
       motEl.className = 'case__mot';
-      motEl.textContent = nu(m);
+      motEl.textContent = m;
       texte.append(motEl);
-      texte.title = 'Cliquer pour modifier';
-      if (neutre(m)) {
+      const remplace = defautAilleurs(ligne, mot(m));
+      if (remplace) {
         const small = document.createElement('small');
-        small.textContent = 'neutralisé';
+        small.textContent = `remplace ${remplace.pupitre}`;
         texte.append(small);
       }
       const retirer = document.createElement('button');
       retirer.type = 'button';
       retirer.className = 'case__retirer';
       retirer.textContent = '×';
-      retirer.setAttribute('aria-label', `Retirer ${nu(m)}`);
+      retirer.setAttribute('aria-label', `Retirer ${m}`);
       retirer.addEventListener('click', () => {
-        ligne.mots.splice(i, 1);
-        dire(ligne, '');
-        enregistrer(ligne);
+        const enlever = () => { ligne.mots.splice(i, 1); tout(); };
+        if (remplace) {
+          demander(ligne, `Retirer « ${m} » : il ira de nouveau dans ${remplace.pupitre} ?`, enlever);
+        }
+        else {
+          dire(ligne, '');
+          enlever();
+        }
       });
       texte.addEventListener('click', () => modifier(ligne, i, caseEl));
       caseEl.append(texte, retirer);
       ligne.cases.append(caseEl);
     });
     ligne.cases.append(ligne.ajout);
+  };
+
+  /**
+   * Ajoute un nom (ou « -nom ») à la ligne, en demandant confirmation s'il
+   * touche un nom par défaut. $avant : nom remplacé (modification d'une case).
+   */
+  const proposer = (ligne, valeur, avant = null) => {
+    const remettre = () => {
+      if (avant !== null) ligne.mots.splice(avant.i, 0, avant.mot);
+      tout();
+    };
+    if (avant !== null) ligne.mots.splice(avant.i, 1);
+    const m = mot(valeur);
+    if (m.length < 2) {
+      dire(ligne, `« ${nu(valeur)} » est trop court pour être reconnu.`);
+      remettre();
+      return;
+    }
+    const autre = personnaliseAilleurs(ligne, m);
+    if (autre) {
+      dire(ligne, `« ${nu(valeur)} » est déjà personnalisé dans ${autre.pupitre} : retirez-le de là-bas d’abord.`);
+      remettre();
+      return;
+    }
+    const ancien = avant !== null && !neutre(avant.mot) ? defautAilleurs(ligne, mot(avant.mot)) : null;
+    const rappel = ancien && mot(avant.mot) !== m ? ` « ${avant.mot} » ira de nouveau dans ${ancien.pupitre}.` : '';
+    if (neutre(valeur)) {
+      if (estNeutralise(m)) {
+        dire(ligne, `« ${nu(valeur)} » est déjà neutralisé.`);
+        remettre();
+        return;
+      }
+      demander(ligne, `Neutraliser « ${nu(valeur)} » ? L’instrument sera repéré, le pupitre à choisir.${rappel}`, () => {
+        ligne.mots.push(`-${nu(valeur)}`);
+        tout();
+      }, remettre);
+      return;
+    }
+    if (ligne.mots.some((x) => !neutre(x) && mot(x) === m)) {
+      remettre();
+      return;
+    }
+    const ajouter = () => {
+      retirerNeutre(m);
+      if (avant !== null) ligne.mots.splice(avant.i, 0, valeur);
+      else ligne.mots.push(valeur);
+      tout();
+    };
+    const defaut = defautAilleurs(ligne, m);
+    if (estNeutralise(m)) {
+      demander(ligne, `« ${valeur} » est neutralisé : le reconnaître désormais dans ${ligne.pupitre} ?${rappel}`, ajouter, remettre);
+    }
+    else if (defaut) {
+      demander(ligne, `« ${valeur} » est reconnu par défaut dans ${defaut.pupitre} : le reconnaître désormais dans ${ligne.pupitre} ?${rappel}`, ajouter, remettre);
+    }
+    else if (rappel) {
+      demander(ligne, `Remplacer « ${avant.mot} » par « ${valeur} » ?${rappel}`, ajouter, remettre);
+    }
+    else {
+      dire(ligne, '');
+      ajouter();
+    }
   };
 
   // Champ de saisie dans une case : Entrée ou sortie du champ valide, Échap annule.
@@ -138,17 +216,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const modifier = (ligne, i, caseEl) => {
     const avant = ligne.mots[i];
-    const input = saisie(nu(avant), (valeur) => {
-      if (valeur === null) {
-        afficher(ligne);
-        return;
+    const input = saisie(avant, (valeur) => {
+      if (valeur === null || valeur === avant) {
+        tout();
       }
-      if (valeur === '') ligne.mots.splice(i, 1);
+      else if (valeur === '') {
+        caseEl.querySelector('.case__retirer')?.click();
+        tout();
+      }
       else {
-        ligne.mots[i] = neutre(avant) ? `-${valeur}` : valeur;
-        verifier(ligne, ligne.mots[i]);
+        proposer(ligne, valeur, { i, mot: avant });
       }
-      enregistrer(ligne);
     });
     caseEl.replaceChildren(input);
     input.focus();
@@ -168,17 +246,9 @@ document.addEventListener('DOMContentLoaded', () => {
     ligne.ajout.placeholder = '+ Ajouter';
     ligne.ajout.setAttribute('aria-label', `Ajouter un nom personnalisé : ${ligne.pupitre}`);
     const ajouter = () => {
-      const valeurs = liste(ligne.ajout.value);
+      const valeur = liste(ligne.ajout.value)[0];
       ligne.ajout.value = '';
-      if (!valeurs.length) return;
-      valeurs.forEach((v) => {
-        if (!ligne.mots.some((m) => mot(m) === mot(v) && neutre(m) === neutre(v))) {
-          verifier(ligne, v);
-          ligne.mots.push(v);
-        }
-      });
-      enregistrer(ligne);
-      ligne.ajout.focus();
+      if (valeur) proposer(ligne, valeur);
     };
     ligne.ajout.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ',') {
@@ -190,35 +260,26 @@ document.addEventListener('DOMContentLoaded', () => {
       if (ligne.ajout.value.trim()) ajouter();
     });
     ligne.input.after(ligne.cases, ligne.note);
-    afficher(ligne);
 
+    // Clic sur un nom par défaut : neutralise ou rétablit, sans confirmation.
     ligne.defauts.forEach((bouton) => {
       bouton.addEventListener('click', () => {
         const m = bouton.dataset.mot;
-        const i = ligne.mots.findIndex((x) => neutre(x) && mot(x) === m);
-        if (i >= 0) {
-          ligne.mots.splice(i, 1);
+        if (estNeutralise(m)) {
+          retirerNeutre(m);
           dire(ligne, `« ${bouton.dataset.defaut} » est rétabli.`);
         }
         else if (bouton.classList.contains('case--remplace')) {
-          dire(ligne, `« ${bouton.dataset.defaut} » est personnalisé sur une autre ligne : retirez-le de là-bas d’abord.`);
+          dire(ligne, `« ${bouton.dataset.defaut} » est personnalisé dans un autre pupitre : retirez-le de là-bas d’abord.`);
           return;
         }
         else {
-          // Neutralisé sur une autre ligne ? On le rétablit là-bas.
-          const autre = lignes.find((l) => l.mots.some((x) => neutre(x) && mot(x) === m));
-          if (autre) {
-            autre.mots = autre.mots.filter((x) => !(neutre(x) && mot(x) === m));
-            enregistrer(autre);
-            dire(ligne, `« ${bouton.dataset.defaut} » est rétabli.`);
-            return;
-          }
           ligne.mots.push(`-${bouton.dataset.defaut}`);
-          dire(ligne, `« ${bouton.dataset.defaut} » est neutralisé : l’instrument sera repéré, le pupitre à choisir.`);
+          dire(ligne, '');
         }
-        enregistrer(ligne);
+        tout();
       });
     });
   });
-  recalculer();
+  tout();
 });

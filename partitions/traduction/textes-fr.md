@@ -1,13 +1,20 @@
-# Partothèque : textes en français écrits dans le code
+# Partothèque : textes français écrits dans le code
 
-Liste des phrases affichées par la partothèque qui sont écrites en dur en français (module `partotheque`,
-thème `partotheque_theme`, configuration `config/sync`), pour préparer une traduction. Chemins relatifs à `partitions/`,
-`L` = numéro de ligne au moment de l’extraction (29/12/2026, commit a4469d8, à revérifier si le code a changé).
+Ce fichier est simplement **la liste des textes français écrits dans le code de la partothèque**, c'est-à-dire
+dans ce qui a été ajouté à Drupal pour ce site : module `partotheque`, thème `partotheque_theme` et configuration
+`config/sync`. Drupal lui-même n'est pas concerné : ses textes sont traduits par ses paquets de langue.
+
+À quoi sert la liste : **préparer une traduction** du site. Elle dit quels textes il faudra rendre traduisibles et
+où les trouver, sans avoir à relire tout le code.
+
+Chemins relatifs à `partitions/`, `L` = numéro de ligne au moment de l’extraction (29/12/2026, commit a4469d8, à
+revérifier si le code a changé).
 
 Seulement les textes visibles sur le site (et dans les deux emails envoyés aux musiciens). Hors liste : les textes
 du cœur de Drupal (déjà traduits par le paquet de langue), ceux qui n’apparaissent qu’en coulisses (descriptions de
 modules, de tables, de champs sans formulaire), les commentaires du code, les scripts de test, les noms d’instruments
 reconnus dans les noms de fichiers et les noms de pupitres des fichiers de pupitres (déjà modifiables via `nom:`).
+L'aide de l'archiviste se traduit à part, dans [`../aide/`](../aide/README.md).
 
 Pour traduire un jour : entourer ces textes de `t()` / `{% trans %}` / `Drupal.t()`, garder le français comme
 langue source ou passer le code en anglais, et fournir un fichier `.po` par langue.

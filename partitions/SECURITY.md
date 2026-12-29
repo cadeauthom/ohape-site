@@ -52,7 +52,7 @@ l'accès anonyme, musicien et archiviste (PDF, liste, zip avec et sans jeton, pa
 puis **restaure la base dans tous les cas**. Il faut au moins 2 partitions dans la base locale.
 
 Un `composer audit` qui signale une faille : `ddev composer update <paquet> -W`, relancer les audits,
-déployer (voir `README.md`).
+déployer (voir [`INSTALL.md`](INSTALL.md) §2).
 
 ### 2.2 Revue approfondie (avant la mise en ligne, puis une fois par an ou après un gros changement)
 
@@ -159,7 +159,7 @@ Ajouté depuis cette revue, **à relire à la prochaine** : liens de partage (ac
 1. **Qui** : un bénévole connaissant Drupal (réseau de l'association, communauté Drupal France) ou un petit
    audit payant (environ une journée). L'équipe sécurité de Drupal ne relit pas le code spécifique d'un site.
 2. **Quand** : maintenant que les correctifs du §4 sont faits, sur la copie locale, **avant** d'inviter les musiciens.
-3. **À lui fournir** : le dépôt, ce fichier, `README.md`, un accès DDEV ou un export de base **anonymisé**
+3. **À lui fournir** : le dépôt, ce fichier, `README.md`, `INSTALL.md`, `CONFIGURATION.md`, un accès DDEV ou un export de base **anonymisé**
    (noms et emails remplacés), quelques PDF de test (pas de partitions sous droits).
 4. **À lui demander** :
    - lire un PDF sans y avoir droit : anonyme, partition non validée, concert désactivé, URL directe, zip ;

@@ -3,7 +3,7 @@
 Ce qui se règle dans l'espace client OVHcloud (Web Cloud) pour les deux sites Drupal du dépôt : le site public
 (`new/`, en test sur `new.exemple.fr` puis basculé sur `www.exemple.fr`) et la partothèque (`partitions/`, sur
 `partitions.exemple.fr`). Remplacer `exemple.fr` par le domaine de l'orchestre. L'installation et les mises à
-jour du code (envoi FTP en ligne de commande) sont dans [`partitions/README.md`](partitions/README.md) §2 et §7.
+jour du code (envoi FTP en ligne de commande) sont dans [`partitions/INSTALL.md`](partitions/INSTALL.md) §1 et §2.
 Les noms d'onglets et de boutons peuvent varier selon les évolutions de l'interface OVH.
 **Aucun mot de passe dans ce fichier ni dans git** : les garder dans un gestionnaire de mots de passe.
 
@@ -94,7 +94,7 @@ Onglet **Informations générales** > Configuration > **Modifier la configuratio
 
 ### 1.8 Mise en ligne de la partothèque : la part d'OVH
 Les étapes complètes (préparation en local, envoi par `scripts/deploy-ftp.sh`, vérifications) sont dans
-[`partitions/README.md`](partitions/README.md) §2. Côté OVH :
+[`partitions/INSTALL.md`](partitions/INSTALL.md) §1. Côté OVH :
 1. Avant l'envoi : base créée (§1.2), multisite `partitions.exemple.fr` → `partitions/web` avec SSL (§1.3, §1.7),
    PHP (§1.4), accès FTP noté (§1.5).
 2. Le fichier de réglages de production (`settings.local.php`) reprend la base du §1.2 : `host` = serveur
@@ -111,8 +111,8 @@ Les étapes complètes (préparation en local, envoi par `scripts/deploy-ftp.sh`
 
 ## 2. Mises à jour du code
 
-Rien à faire dans l'espace client : la procédure (maintenance, `scripts/deploy-ftp.sh mise-a-jour`,
-`/update.php`, import de la configuration) est dans [`partitions/README.md`](partitions/README.md) §7.
+Rien à faire dans l'espace client : la procédure (maintenance, `scripts/deploy-ftp.sh update`,
+`/update.php`, import de la configuration) est dans [`partitions/INSTALL.md`](partitions/INSTALL.md) §2.
 Pendant la phase de test, on peut réimporter la base locale à volonté (§1.8, étape 3). **Après la mise en
 service**, ne plus jamais écraser la base de prod (le contenu vit en ligne) : seule la configuration descend.
 
@@ -135,7 +135,7 @@ service**, ne plus jamais écraser la base de prod (le contenu vit en ligne) : s
    données réelles.
 3. Local : `ddev composer update "drupal/core-*" --with-all-dependencies` (et modules contrib),
    `ddev drush updb`, `ddev drush cex`, tests, commit.
-4. Déployer (`partitions/README.md` §7 : maintenance → script d'envoi → update.php → import config → caches).
+4. Déployer (`partitions/INSTALL.md` §2 : maintenance → script d'envoi → update.php → import config → caches).
 5. Changement de version PHP chez OVH : d'abord changer la version dans DDEV et tester, puis §1.4.
 6. Montée de version majeure (Drupal 11 → 12) : prévoir une session dédiée, d'abord sur `new` en test.
 

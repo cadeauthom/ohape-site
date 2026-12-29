@@ -1,7 +1,7 @@
 # Sites Drupal d'un orchestre — site public et partothèque
 
 Contexte pour reprendre le projet (Claude Code / VS Code). Partothèque construite (`partitions/`, en test local) ;
-site public pas encore commencé (`new/`). Déploiement de la partothèque : `partitions/README.md`.
+site public pas encore commencé (`new/`). Déploiement de la partothèque : `partitions/INSTALL.md`.
 Le site public remplace un ancien site (WordPress, jugé trop chargé). L'orchestre : harmonie amateur, quelques dizaines de musiciens.
 Les fichiers commités sont **neutres** (`exemple.fr`, « l'orchestre ») : les informations propres à l'orchestre
 (adresses réelles, comptes, relevé OVH, avancement) sont dans `CLAUDE.local.md`, ignoré par git. Ne jamais les commiter.
@@ -284,9 +284,9 @@ vignettes répétées, navigation dupliquée).
 - Messages de commit : une ligne, en français, sans `Co-Authored-By`.
 
 ### Déploiement (FTP en ligne de commande)
-- `partitions/scripts/deploy-ftp.sh` (lftp) : `installation --reglages FICHIER` puis `mise-a-jour` (miroir avec suppression),
+- `partitions/scripts/deploy-ftp.sh` (lftp) : `install --settings FICHIER` puis `update` (miroir avec suppression ; `--with-settings` si `settings.php` a changé),
   `--dry-run` ; hôte, utilisateur et dossier dans `scripts/deploy-ftp.local.conf` (ignoré par git, `*.local.conf`), mot de passe demandé.
-  Procédure : `partitions/README.md` §2 et §7. FileZilla reste possible à la main.
+  Procédure : `partitions/INSTALL.md` §1 et §2. FileZilla reste possible à la main.
 - Avant envoi : `composer install --no-dev` en local (vendor et contrib doivent être envoyés, le mutualisé
   ne lance pas composer) ; le script refuse un `vendor/` avec les outils de développement.
 - **Ne jamais écraser** sur le serveur : `settings.local.php` de prod, `web/sites/default/files/`, `private/`

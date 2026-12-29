@@ -363,6 +363,8 @@ final class ImportForm extends FormBase {
           '#url' => $file ? $this->fileUrlGenerator->generate($file->getFileUri()) : Url::fromRoute('<nolink>'),
           '#attributes' => ['target' => '_blank'],
         ],
+        // Folder of a PDF dropped by FTP: may explain the title read.
+        'folder' => ($folder = Drafts::folderOf((string) $file?->getFileUri())) !== '' ? ['#plain_text' => $folder, '#prefix' => '<div class="description">Dossier : ', '#suffix' => '</div>'] : [],
         'published' => $media->isPublished() ? ['#markup' => '<div class="description">Déjà publiée, sans pupitre</div>'] : [],
       ],
       'title' => [

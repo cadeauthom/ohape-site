@@ -52,8 +52,13 @@ final class Zip {
         continue;
       }
       $path = $this->fileSystem->realpath((string) $media->get('field_media_document')->entity?->getFileUri());
-      $folder = $this->safeName((string) $media->get('field_piece')->entity?->label()) ?: 'Sans titre';
-      $base = $folder . '/' . ($this->safeName(preg_replace('/\.pdf$/i', '', (string) $media->label())) ?: 'Partition');
+      // All the PDFs at the top of the zip (no folder per piece); the title
+      // is put in front of a file name that does not contain it.
+      $title = $this->safeName((string) $media->get('field_piece')->entity?->label());
+      $base = $this->safeName(preg_replace('/\.pdf$/i', '', (string) $media->label())) ?: 'Partition';
+      if ($title !== '' && !str_contains(SectionGuesser::word($base), SectionGuesser::word($title))) {
+        $base = $title . ' - ' . $base;
+      }
       if (!$path || !is_file($path)) {
         return [[], 0, 'Le fichier de « ' . $base . ' » est introuvable. Prévenez l’archiviste.'];
       }

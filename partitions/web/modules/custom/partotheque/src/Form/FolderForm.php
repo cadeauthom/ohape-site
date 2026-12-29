@@ -42,7 +42,8 @@ final class FolderForm extends FormBase {
     foreach (array_slice($uris, 0, self::MAX) as $uri) {
       $problem = $this->drafts->problem($uri);
       $options[md5($uri)] = [
-        'file' => mb_scrub(substr($uri, strlen(Drafts::FOLDER) + 1)),
+        // The file name only: the folders are shown in « Import ».
+        'file' => mb_scrub(basename($uri)),
         'size' => ByteSizeMarkup::create((int) filesize($uri)),
         'state' => $problem ? 'Ne peut pas être ajouté : ' . $problem : 'Peut être ajouté',
       ];

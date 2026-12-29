@@ -132,6 +132,7 @@ Deux usages, **deux points d'entrée séparés** :
   le site comme un musicien ; « Passer en édition » (bandeau) montre tout, choix gardé dans la session jusqu'à la déconnexion
   (contexte de cache `partotheque_view_mode`). Les pages de gestion sont toujours en édition.
 - Téléchargement en zip de la sélection ou de toute la liste (200 partitions / 300 Mo max) ; compte +1 pour chaque partition du zip.
+  Zip à plat (pas de dossier par œuvre) : nom du fichier tel quel, précédé de « Titre - » s'il ne contient pas le titre ; doublons « (2) ».
   Zip fabriqué dans `private/tmp/`, effacé à la fin de la requête ; le cron efface ceux de plus d'une heure.
 - **Liens de partage** (`/manage/shares`, permission « Créer des liens de partage » : Administrateur, Archiviste, rôle `sharer`) : depuis la liste,
   « Créer un lien de partage » fabrique le zip une fois (`private/shares/`, 1 Go en tout par défaut, réglage `share_space_gb` en Go), lien `/share/{token}` ouvert **sans compte**, durée
@@ -148,7 +149,10 @@ Deux usages, **deux points d'entrée séparés** :
   l'un contenant l'autre, ou une ou deux lettres d'écart) affiche « Même œuvre que … ? », « Rattacher à … » et l'inverse « Garder … » (renomme l'œuvre existante, ou range l'autre groupe sous ce titre). Valider publie et crée l'œuvre si besoin ; elle devient visible une fois au programme d'un concert activé.
   Le lien nom de fichier → œuvre est gardé dans l'œuvre (`field_file_names`) et réutilisé aux envois suivants.
 - **PDF du dossier absents de la base** (`/manage/folder`, lien dans « Import » ; le dossier n'est lu qu'à ce moment) : à ajouter ou supprimer ; permet de déposer
-  un gros lot par FTP dans `private/sheets/`.
+  un gros lot par FTP dans `private/sheets/`, sous-dossiers compris (laissés en place ; la page n'affiche que le nom du fichier, « Import » montre le
+  dossier en gris). Nom de fichier sans titre (ou réduit à un numéro) : titre pris dans le dossier le plus proche qui en contient un, pupitre dans un
+  dossier si le nom n'en a pas (`Drafts::fromFolders`, dossiers génériques « PDF », « Parties séparées »… ignorés).
+  Doublon refusé = même nom et même taille, puis même empreinte SHA-256 (`Drafts::exists`).
 - **Modifier la sélection** (`/manage/sheets/edit`) : change l'œuvre et/ou les pupitres des partitions cochées ;
   mêmes règles que « Import » (œuvre existante ou nouveau titre, `Titles::attach`).
 - **Suppressions** : supprimer une partition (lien par ligne ou sélection, dans la liste) supprime son PDF ;

@@ -58,7 +58,10 @@ valider. Si ce n’est pas la même œuvre, ignorez la proposition.
 ## Beaucoup de fichiers à la fois
 
 L’administrateur peut déposer les PDF par FTP (FileZilla…) dans le dossier `private/sheets/`. Dans
-« Import », cliquez ensuite sur « Ajouter des PDF déposés par FTP ».
+« Import », cliquez ensuite sur « Ajouter des PDF déposés par FTP ». Les sous-dossiers sont lus et restent en place ;
+si le nom d’un fichier ne contient pas le titre (« Marche slave/Clarinette 1.pdf »), le titre est pris dans le nom du
+dossier, et le pupitre aussi si besoin (« Marche slave/Clarinettes/1.pdf »). Le dossier est rappelé sous le nom du fichier
+dans « Import ».
 
 ## Rejouer une œuvre à un autre concert
 

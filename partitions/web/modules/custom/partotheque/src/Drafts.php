@@ -42,6 +42,13 @@ final class Drafts {
 
   public function create(FileInterface $file): MediaInterface {
     $read = $this->sections->read($file->getFilename());
+    // Nothing in the file name: the folders give the title or the section
+    // ("Marche slave/Clarinette 1.pdf", "Marche slave/Clarinettes/1.pdf").
+    $folders = $this->fromFolders($file->getFileUri());
+    // A title without letters ("2.pdf": part number) is not a title.
+    if (SectionGuesser::word($read['title']) === '' && $folders['title'] !== '') {
+      $read['title'] = $folders['title'];
+    }
     $piece = $this->titles->find($read['title']);
     $media = $this->entityTypeManager->getStorage('media')->create([
       'bundle' => 'sheet',
@@ -52,8 +59,61 @@ final class Drafts {
       'field_piece' => $piece,
       'field_proposed_title' => $piece ? NULL : mb_substr(SectionGuesser::proposedTitle($read['title']), 0, 255),
     ]);
+    if (!$read['sections'] && $folders['sections']) {
+      $media->set('field_sections', array_values($this->entityTypeManager->getStorage('taxonomy_term')->getQuery()
+        ->accessCheck(FALSE)->condition('vid', 'section')->condition('field_key', $folders['sections'], 'IN')->sort('weight')->execute()));
+    }
     $media->save();
     return $media;
+  }
+
+  /**
+   * Folder names that are not titles ("PDF", "Parties séparées"...), as
+   * simplified by SectionGuesser::word() (no accents, no plural "s").
+   */
+  private const GENERIC = ['pdf', 'partie', 'partition', 'separee', 'part', 'scan', 'sheet', 'score', 'musique', 'fichier',
+    'file', 'dossier', 'diver', 'import', 'nouveau', 'nouveaux', 'new', 'a', 'trier', 'classer', 'materiel'];
+
+  /**
+   * Title and sections read in the folders of a file of the sheets folder,
+   * the nearest folder first.
+   *
+   * @return array{title: string, sections: string[]}
+   *   Title ('' if none), section keys.
+   */
+  public function fromFolders(string $uri): array {
+    $found = ['title' => '', 'sections' => []];
+    if (!str_starts_with($uri, self::FOLDER . '/')) {
+      return $found;
+    }
+    $folder = dirname(substr($uri, strlen(self::FOLDER) + 1));
+    $names = $folder === '.' ? [] : array_reverse(explode('/', $folder));
+    foreach ($names as $name) {
+      $read = $this->sections->read($name);
+      // Only generic words or numbers ("PDF", "2026"): not a title.
+      $words = array_filter(explode(' ', SectionGuesser::word($read['title'])));
+      if ($found['title'] === '' && $read['title'] !== '' && array_diff($words, self::GENERIC)) {
+        $found['title'] = $read['title'];
+      }
+      if (!$found['sections'] && $read['sections']) {
+        $found['sections'] = $read['sections'];
+      }
+      if ($found['title'] !== '' && $found['sections']) {
+        break;
+      }
+    }
+    return $found;
+  }
+
+  /**
+   * Folder of a file inside the sheets folder ('' at the top).
+   */
+  public static function folderOf(string $uri): string {
+    if (!str_starts_with($uri, self::FOLDER . '/')) {
+      return '';
+    }
+    $folder = dirname(substr($uri, strlen(self::FOLDER) + 1));
+    return $folder === '.' ? '' : mb_scrub($folder);
   }
 
   /**

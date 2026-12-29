@@ -55,7 +55,7 @@ final class ValiderForm extends FormBase {
     // Le dossier n'est lu que sur demande.
     $form['dossier'] = [
       '#type' => 'link',
-      '#title' => 'Chercher des PDF déposés dans le dossier',
+      '#title' => 'Ajouter des PDF déposés par FTP',
       '#url' => Url::fromRoute('partotheque.dossier'),
       '#access' => $this->currentUser()->hasPermission('create partition media'),
       '#prefix' => '<p class="dossier">',
@@ -191,16 +191,16 @@ final class ValiderForm extends FormBase {
       $form['lignes'][$id] = $this->row($drafts[$id], $value, $titles, $pupitres) + ['#attributes' => ['data-ligne' => $groupId]];
     }
     if (count($pages) > 1) {
-      $form['pages_bas'] = $this->navigation($pages, $page);
+      $form['pages_bas'] = $this->navigation($pages, $page, $total);
       $form['pages_bas']['#weight'] = 90;
     }
     return $form;
   }
 
   /**
-   * Liens vers les pages : « ‹ 1 2 3 … 8 › », centrés ; le total en petit.
+   * Liens vers les pages : « ‹ 1 2 3 … 8 › » centrés, « 1–50 / 101 » à gauche.
    */
-  private function navigation(array $pages, int $page, ?int $total = NULL): array {
+  private function navigation(array $pages, int $page, int $total): array {
     $dernier = count($pages) - 1;
     $voisins = array_unique([0, $page - 1, $page, $page + 1, $dernier]);
     $voisins = array_filter($voisins, static fn($n) => $n >= 0 && $n <= $dernier);
@@ -223,16 +223,17 @@ final class ValiderForm extends FormBase {
     }
     return [
       '#type' => 'inline_template',
-      '#template' => '<nav class="pages" aria-label="Pages">'
+      '#template' => '<nav class="pages" aria-label="Pages"><span class="pages-plage" title="Partitions affichées / partitions à valider">{{ plage }} / {{ total }}</span><span class="pages-liens">'
         . '{% if precedent %}<a href="{{ precedent }}" rel="prev" aria-label="Page précédente">‹</a>{% else %}<span class="inactif" aria-hidden="true">‹</span>{% endif %}'
         . '{% for l in liens %}{% if l.ellipse %}<span class="ellipse">…</span>{% elseif l.actuelle %}<strong aria-current="page" title="{{ l.plage }}">{{ l.n }}</strong>{% else %}<a href="{{ l.url }}" title="{{ l.plage }}">{{ l.n }}</a>{% endif %}{% endfor %}'
         . '{% if suivant %}<a href="{{ suivant }}" rel="next" aria-label="Page suivante">›</a>{% else %}<span class="inactif" aria-hidden="true">›</span>{% endif %}'
-        . '{% if total %}<small class="pages-total">{{ total }} partitions à valider</small>{% endif %}</nav>',
+        . '</span></nav>',
       '#context' => [
         'liens' => $liens,
         'precedent' => $page > 0 ? $url($page - 1) : NULL,
         'suivant' => $page < $dernier ? $url($page + 1) : NULL,
         'total' => $total,
+        'plage' => $debuts[$page][0] . '–' . $debuts[$page][1],
       ],
     ];
   }

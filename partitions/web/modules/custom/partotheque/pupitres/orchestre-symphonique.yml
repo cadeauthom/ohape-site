@@ -72,5 +72,5 @@ score:
 
 other:
   nom: Autre
-  instruments: [harp, piano, keyboard, organ, saxophone, guitar, bass_guitar, voice, extra_parts]
+  instruments: [harp, piano, synth, organ, saxophone, guitar, bass_guitar, voice, extra_parts]
   ajouts: []

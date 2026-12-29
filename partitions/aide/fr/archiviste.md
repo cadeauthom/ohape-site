@@ -34,8 +34,8 @@ retenu pour les prochains envois du même morceau.
 
 Noms d’instruments reconnus, liste complète : page Pupitres du site. L’administrateur y ajoute des noms
 (« + Ajouter », clic sur un nom pour le modifier, croix pour le retirer) ; un nom ajouté passe avant les noms par
-défaut (la case indique « remplace … »), et un clic sur un nom par défaut le neutralise : il est barré, le pupitre
-sera à choisir. Remplacer, neutraliser ou rétablir un nom par défaut depuis « Personnalisés » demande de confirmer.
+défaut (case bleue, le nom par défaut remplacé est barré en bleu), et un clic sur un nom par défaut le neutralise :
+il est barré en gris, le pupitre sera à choisir. Remplacer, neutraliser ou rétablir un nom par défaut depuis « Personnalisés » demande de confirmer.
 
 ## Valider plusieurs lignes d’un coup
 
@@ -54,7 +54,7 @@ valider. Si ce n’est pas la même œuvre, ignorez la proposition.
 ## Beaucoup de fichiers à la fois
 
 L’administrateur peut déposer les PDF par FTP (FileZilla…) dans le dossier `private/partitions/`. Dans
-« Import », cliquez ensuite sur « Chercher des PDF déposés dans le dossier » pour les ajouter.
+« Import », cliquez ensuite sur « Ajouter des PDF déposés par FTP ».
 
 ## Rejouer une œuvre à un autre concert
 

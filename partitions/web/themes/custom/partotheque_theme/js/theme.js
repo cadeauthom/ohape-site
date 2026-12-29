@@ -17,21 +17,37 @@
   };
   apply();
 
+  const save = () => {
+    try {
+      if (mode === 'auto') localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, mode);
+    } catch (e) { /* Non mémorisé. */ }
+    apply();
+  };
+
   document.addEventListener('DOMContentLoaded', () => {
+    // Mon compte : menu déroulant.
+    const select = document.querySelector('[data-theme-select]');
+    if (select) {
+      select.value = mode;
+      select.closest('.theme-choix').hidden = false;
+      select.addEventListener('change', () => {
+        mode = MODES[select.value] ? select.value : 'auto';
+        save();
+      });
+    }
+    // Page de connexion : bouton qui passe d'un mode au suivant.
     const button = document.querySelector('[data-theme-toggle]');
-    if (!button) return;
-    const label = () => { button.textContent = `Thème : ${MODES[mode]}`; };
-    label();
-    button.hidden = false;
-    button.addEventListener('click', () => {
-      const keys = Object.keys(MODES);
-      mode = keys[(keys.indexOf(mode) + 1) % keys.length];
-      try {
-        if (mode === 'auto') localStorage.removeItem(KEY);
-        else localStorage.setItem(KEY, mode);
-      } catch (e) { /* Non mémorisé. */ }
-      apply();
+    if (button) {
+      const label = () => { button.textContent = `Thème : ${MODES[mode]}`; };
       label();
-    });
+      button.hidden = false;
+      button.addEventListener('click', () => {
+        const keys = Object.keys(MODES);
+        mode = keys[(keys.indexOf(mode) + 1) % keys.length];
+        save();
+        label();
+      });
+    }
   });
 })();

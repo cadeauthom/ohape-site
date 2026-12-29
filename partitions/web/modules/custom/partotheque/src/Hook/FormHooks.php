@@ -214,9 +214,10 @@ final class FormHooks {
           '#weight' => -10,
         ];
       }
+      // Choix gardé dans le navigateur (theme.js), pas dans le compte.
       $form['apparence'] = [
         '#type' => 'inline_template',
-        '#template' => '<div class="form-item"><button type="button" class="theme-toggle" data-theme-toggle hidden></button></div>',
+        '#template' => '<div class="form-item theme-choix" hidden><label for="theme-choix">Thème</label><select id="theme-choix" data-theme-select><option value="auto">Auto (comme l’appareil)</option><option value="light">Clair</option><option value="dark">Sombre</option></select></div>',
         '#weight' => 50,
       ];
     }
@@ -258,6 +259,9 @@ final class FormHooks {
         }
       }
     }
+    if (isset($account['pass'])) {
+      $account['pass']['#after_build'][] = [self::class, 'nouveauMotDePasse'];
+    }
     if (isset($account['current_pass'])) {
       $account['current_pass']['#description'] = 'Oublié ? <a href="' . Url::fromRoute('user.pass')->toString() . '">Recevoir un lien par email</a>.';
     }
@@ -269,6 +273,20 @@ final class FormHooks {
       $dernier = end($cadre);
       $account[$dernier]['#suffix'] = ($account[$dernier]['#suffix'] ?? '') . '</div>';
     }
+  }
+
+  /**
+   * « Nouveau mot de passe » et message de concordance plus clair.
+   */
+  public static function nouveauMotDePasse(array $element): array {
+    if (isset($element['pass1'], $element['pass2'])) {
+      $element['pass1']['#title'] = 'Nouveau mot de passe';
+      $element['pass2']['#title'] = 'Confirmer le nouveau mot de passe';
+    }
+    $element['#attached']['drupalSettings']['password']['confirmTitle'] = '';
+    $element['#attached']['drupalSettings']['password']['confirmSuccess'] = 'Les deux mots de passe sont identiques.';
+    $element['#attached']['drupalSettings']['password']['confirmFailure'] = 'Les deux mots de passe sont différents.';
+    return $element;
   }
 
   /**
@@ -297,7 +315,7 @@ final class FormHooks {
     $erreur = MotDePasse::erreur($pass, [
       (string) ($form_state->getValue(['field_prenom', 0, 'value']) ?? $account->get('field_prenom')->value),
       (string) ($form_state->getValue(['field_nom', 0, 'value']) ?? $account->get('field_nom')->value),
-      (string) $account->getAccountName(),
+      (string) ($form_state->getValue('name') ?: $account->getAccountName()),
     ]);
     if ($erreur) {
       $form_state->setErrorByName('pass', $erreur);
@@ -325,7 +343,7 @@ final class FormHooks {
       return;
     }
     $form['account']['roles'] = [
-      '#type' => 'radios',
+      '#type' => 'select',
       '#title' => 'Rôle',
       '#options' => array_map(static fn($role) => $role[0], array_reverse(self::ROLES)),
       '#default_value' => $default,
@@ -333,13 +351,9 @@ final class FormHooks {
       '#access' => $form['account']['roles']['#access'] ?? TRUE,
       '#element_validate' => [[self::class, 'roleValue']],
     ];
-    foreach (self::ROLES as $id => $role) {
-      $form['account']['roles'][$id]['#description'] = $role[1];
-    }
     $form['account']['partage'] = [
       '#type' => 'checkbox',
       '#title' => 'Peut créer des liens de partage',
-      '#description' => 'Envoyer un zip de partitions à une personne sans compte (chef invité, remplaçant…). Déjà compris pour l’archiviste et l’administrateur.',
       '#default_value' => $partage,
       '#access' => $form['account']['roles']['#access'],
       '#weight' => ($form['account']['roles']['#weight'] ?? 0) + 0.1,

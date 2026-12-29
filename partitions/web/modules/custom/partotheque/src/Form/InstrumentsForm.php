@@ -72,7 +72,7 @@ final class InstrumentsForm extends FormBase {
           'texte' => $mot,
           'mot' => $simple,
           'etat' => isset($neutres[$simple]) ? 'neutre' : ($ailleurs ? 'remplace' : ''),
-          'note' => !isset($neutres[$simple]) && $ailleurs ? '→ ' . $ailleurs : '',
+          'note' => isset($neutres[$simple]) ? 'Neutralisé : cliquer pour le rétablir' : ($ailleurs ? 'Remplacé : va dans ' . $ailleurs : 'Cliquer pour neutraliser'),
         ];
       }
       $form['pupitres'][$id] = [
@@ -80,7 +80,7 @@ final class InstrumentsForm extends FormBase {
         'noms' => [
           'defaut' => [
             '#type' => 'inline_template',
-            '#template' => '<div class="defaut" data-pupitre="{{ pupitre }}"><span class="intitule">Par défaut :</span> {% for c in cases %}<button type="button" class="case case--defaut{{ c.etat ? " case--" ~ c.etat }}" data-defaut="{{ c.texte }}" data-mot="{{ c.mot }}" title="Cliquer pour neutraliser ou rétablir"><span class="case__mot">{{ c.texte }}</span>{% if c.note %}<small>{{ c.note }}</small>{% endif %}</button> {% else %}–{% endfor %}</div>',
+            '#template' => '<div class="defaut" data-pupitre="{{ pupitre }}"><span class="intitule">Par défaut :</span> {% for c in cases %}<button type="button" class="case case--defaut{{ c.etat ? " case--" ~ c.etat }}" data-defaut="{{ c.texte }}" data-mot="{{ c.mot }}" title="{{ c.note }}"><span class="case__mot">{{ c.texte }}</span></button> {% else %}–{% endfor %}</div>',
             '#context' => ['cases' => $cases, 'pupitre' => $ligne['nom']],
           ],
           'site' => [
@@ -111,6 +111,7 @@ final class InstrumentsForm extends FormBase {
     $mots = $neutres = [];
     foreach ($this->instruments->reconnus() as $id => $ligne) {
       $champ = "pupitres][$id][site";
+      $defauts = array_map(PupitreGuesser::mot(...), $ligne['defaut']);
       foreach (Instruments::liste((string) $form_state->getValue(['pupitres', $id, 'site'])) as $mot) {
         $neutre = str_starts_with($mot, '-');
         $simple = PupitreGuesser::mot($mot);
@@ -120,6 +121,10 @@ final class InstrumentsForm extends FormBase {
         }
         if ($neutre) {
           $neutres[$simple] = $champ;
+          continue;
+        }
+        if (in_array($simple, $defauts, TRUE)) {
+          $form_state->setErrorByName($champ, "« $mot » est déjà reconnu par défaut dans " . $ligne['nom'] . '.');
           continue;
         }
         if (isset($mots[$simple])) {

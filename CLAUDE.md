@@ -61,7 +61,7 @@ Deux usages, **deux points d'entrée séparés** :
   ni mot trop courant. Drupal bloque déjà les essais (5 erreurs par compte en 6 h).
 - Données par compte : prénom, nom, pupitre, identifiant, email (reset mot de passe), mot de passe haché.
 - Page « Mon compte » (`FormHooks::ordre`) : identifiant (une seule fois, titre de page « Mon compte »), cadre « Email et mot de passe »
-  (mot de passe actuel, email, nouveau mot de passe), rôle, puis prénom, nom, pupitre.
+  (mot de passe actuel, email, nouveau mot de passe), rôle (liste déroulante), puis prénom, nom, pupitre, thème (liste déroulante, gardé dans le navigateur).
 - Onglets de gestion, des noms courts : Partitions · Programmes · Import · Musiciens · Partages · Pupitres (URL inchangées).
 - Drupal garde aussi la date de **dernière visite** (`access`) : mentionnée dans la note RGPD.
 - **Date de dernière connexion CONSERVÉE** (choix explicite, Drupal la stocke par défaut) :
@@ -131,7 +131,7 @@ Deux usages, **deux points d'entrée séparés** :
 
 ### Saisie archiviste
 - Créer l'œuvre (et le terme Concert si nouveau), cocher les concerts.
-- **Envoi des PDF** (en haut de « Import » ; `/gestion/envoyer` y redirige ; module `partotheque`, sans module contrib, sans limite de nombre, un fichier par requête ; tableau par pages de 50 (navigation « ‹ 1 2 … 8 › » centrée, avant et après le tableau) lignes navigables, sans couper une œuvre sauf si elle dépasse 50) : chaque fichier devient une
+- **Envoi des PDF** (en haut de « Import » ; `/gestion/envoyer` y redirige ; module `partotheque`, sans module contrib, sans limite de nombre, un fichier par requête ; tableau par pages de 50 (navigation « ‹ 1 2 … 8 › » centrée avant et après le tableau, « 51–100 / 101 » à gauche) lignes navigables, sans couper une œuvre sauf si elle dépasse 50) : chaque fichier devient une
   Partition **non publiée**, invisible pour les musiciens. Titre, partie et pupitre sont lus dans le nom du fichier.
 - **Import** (`/gestion/valider`, onglet avec une pastille : nombre de partitions à valider) : tableau prérempli (titre, pupitre ; pas de concert à cette étape), modifiable et validable par ligne ou
   par lot. Un nouveau titre très proche d'une œuvre ou d'un autre nouveau titre (`PupitreGuesser::proches` : sans numéros ni articles,
@@ -160,7 +160,7 @@ Deux usages, **deux points d'entrée séparés** :
   d'instruments à un pupitre (« Personnalisés », en cases, `field_alias_site`, en base, jamais touché par l'alignement) ;
   ils passent avant les noms par défaut (avertissement, nom par défaut barré « → pupitre ») ; « -nom » (clic sur un nom par défaut)
   le neutralise (instrument repéré, pupitre à choisir ; nom par défaut seulement barré, pas de case). Remplacer, neutraliser ou
-  rétablir un défaut depuis « Personnalisés » demande une confirmation dans la ligne. Orgue et célesta (`organ`) restent dans Autre, clavier/synthé (`keyboard`) en Percussions. Vérifier les fichiers avec
+  rétablir un défaut depuis « Personnalisés » demande une confirmation dans la ligne. Orgue, célesta (`organ`) et synthé (`synth`) dans Autre ; « clavier » (singulier) en Piano, « claviers » (pluriel, claviers de percussion) en Percussions. Un nom déjà par défaut dans le même pupitre est refusé ; cases sans libellé (infobulles), bleu pour un remplacement, gris barré pour une neutralisation. Vérifier les fichiers avec
   `tests/pupitres.php` (et la lecture des noms avec `tests/guesser.php`) avant chaque déploiement.
   Titre sans arrangeur ni compositeur repérables (`PupitreGuesser::sansAuteurs` : morceau commençant par « Arr », « Orch »,
   « Transcr », « Adapt » retiré avec la suite et le nom de personne juste avant ; nom en initiales « A.VIVALDI » retiré).

@@ -60,7 +60,7 @@ low_brass:
 
 percussion:
   nom: Percussions
-  instruments: [percussion, keyboard]
+  instruments: [percussion]
   ajouts: []
 
 piano:
@@ -75,5 +75,5 @@ score:
 
 other:
   nom: Autre
-  instruments: [harp, organ, cello, guitar, voice, extra_parts]
+  instruments: [harp, organ, synth, cello, guitar, voice, extra_parts]
   ajouts: []

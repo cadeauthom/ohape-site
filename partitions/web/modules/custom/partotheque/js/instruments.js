@@ -27,6 +27,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }));
   const defauts = lignes.flatMap((l) => l.defauts.map((bouton) => ({ bouton, ligne: l })));
 
+  // Nom par défaut de cette ligne.
+  const defautIci = (ligne, m) => ligne.defauts.find((b) => b.dataset.mot === m);
   // Pupitre où ce nom est reconnu par défaut, hors de cette ligne.
   const defautAilleurs = (ligne, m) => defauts.find((d) => d.ligne !== ligne && d.bouton.dataset.mot === m)?.ligne;
   const estNeutralise = (m) => lignes.some((l) => l.mots.some((x) => neutre(x) && mot(x) === m));
@@ -41,15 +43,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const demander = (ligne, question, oui, non = () => {}) => {
     const confirmer = document.createElement('button');
     confirmer.type = 'button';
-    confirmer.className = 'button button--small button--primary';
+    confirmer.className = 'mini mini--primaire';
     confirmer.textContent = 'Confirmer';
     const annuler = document.createElement('button');
     annuler.type = 'button';
-    annuler.className = 'button button--small';
+    annuler.className = 'mini';
     annuler.textContent = 'Annuler';
     confirmer.addEventListener('click', () => { dire(ligne, ''); oui(); });
     annuler.addEventListener('click', () => { dire(ligne, ''); non(); });
-    ligne.note.replaceChildren(question, ' ', confirmer, ' ', annuler);
+    const texte = document.createElement('span');
+    texte.textContent = question;
+    ligne.note.replaceChildren(texte, confirmer, annuler);
     confirmer.focus();
   };
 
@@ -65,13 +69,8 @@ document.addEventListener('DOMContentLoaded', () => {
       bouton.classList.toggle('case--neutre', neutralise);
       bouton.classList.toggle('case--remplace', !neutralise && !!ailleurs);
       bouton.setAttribute('aria-pressed', neutralise ? 'true' : 'false');
-      bouton.title = neutralise ? 'Neutralisé : cliquer pour le rétablir' : 'Cliquer pour neutraliser';
-      bouton.querySelector('small')?.remove();
-      if (!neutralise && ailleurs) {
-        const small = document.createElement('small');
-        small.textContent = `→ ${ailleurs}`;
-        bouton.append(small);
-      }
+      bouton.title = neutralise ? 'Neutralisé : cliquer pour le rétablir'
+        : (ailleurs ? `Remplacé : va dans ${ailleurs}` : 'Cliquer pour neutraliser');
     });
   };
 
@@ -100,9 +99,8 @@ document.addEventListener('DOMContentLoaded', () => {
       texte.append(motEl);
       const remplace = defautAilleurs(ligne, mot(m));
       if (remplace) {
-        const small = document.createElement('small');
-        small.textContent = `remplace ${remplace.pupitre}`;
-        texte.append(small);
+        caseEl.classList.add('case--remplacant');
+        texte.title = `Remplace « ${m} » de ${remplace.pupitre}. Cliquer pour modifier`;
       }
       const retirer = document.createElement('button');
       retirer.type = 'button';
@@ -139,6 +137,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const m = mot(valeur);
     if (m.length < 2) {
       dire(ligne, `« ${nu(valeur)} » est trop court pour être reconnu.`);
+      remettre();
+      return;
+    }
+    const ici = defautIci(ligne, m);
+    if (ici) {
+      dire(ligne, estNeutralise(m)
+        ? `« ${ici.dataset.defaut} » est neutralisé ici : cliquez dessus dans « Par défaut » pour le rétablir.`
+        : `« ${ici.dataset.defaut} » est déjà reconnu par défaut dans ${ligne.pupitre}.`);
       remettre();
       return;
     }

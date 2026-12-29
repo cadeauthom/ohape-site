@@ -9,45 +9,50 @@ use Drupal\Core\Batch\BatchBuilder;
 /**
  * Data import in steps, without exceeding the PHP time limit.
  *
- * The new ids of the concerts and pieces are kept in the results, for the
- * following steps (pieces → concerts, sheets → piece).
+ * Pieces find their concerts, and sheets their piece, on the site by name
+ * and date or by title: imported in a previous step, or already there.
  */
 final class BackupBatch {
 
   private const CHUNK = 25;
 
-  public static function batch(array $data): array {
+  /**
+   * @param string[] $parts
+   *   Parts to import (Backup::PARTS).
+   */
+  public static function batch(array $data, array $parts): array {
     $batch = (new BatchBuilder())
       ->setTitle('Import des données')
       ->setProgressMessage('Étape @current sur @total.')
       ->setFinishCallback([self::class, 'finished']);
-    $batch->addOperation([self::class, 'sections'], [$data['sections']]);
-    foreach (array_chunk($data['concerts'], 50) as $chunk) {
-      $batch->addOperation([self::class, 'concerts'], [$chunk]);
-    }
-    foreach (array_chunk($data['pieces'], self::CHUNK) as $chunk) {
-      $batch->addOperation([self::class, 'pieces'], [$chunk]);
-    }
-    // Password hashing is slow: smaller steps.
-    foreach (array_chunk($data['users'], 10) as $chunk) {
-      $batch->addOperation([self::class, 'users'], [$chunk]);
-    }
-    foreach (array_chunk($data['sheets'], self::CHUNK) as $chunk) {
-      $batch->addOperation([self::class, 'sheets'], [$chunk]);
+    $batch->addOperation([self::class, 'prepare'], [Backup::references($data)]);
+    $steps = ['sections' => 1000, 'concerts' => 50, 'pieces' => self::CHUNK, 'users' => 10, 'sheets' => self::CHUNK];
+    foreach ($steps as $part => $size) {
+      if (in_array($part, $parts, TRUE) && isset($data[$part])) {
+        // Password hashing is slow: smaller steps for the accounts.
+        foreach (array_chunk($data[$part], $size) as $chunk) {
+          $batch->addOperation([self::class, $part], [$chunk]);
+        }
+      }
     }
     return $batch->toArray();
   }
 
+  /**
+   * What is needed to find the concerts and pieces on the site.
+   */
+  public static function prepare(array $references, &$context): void {
+    [$context['results']['concert_info'], $context['results']['piece_titles']] = $references;
+  }
+
   public static function sections(array $sections, &$context): void {
-    $context['results']['sections'] = \Drupal::service(Backup::class)->importSections($sections);
+    $context['results']['sections'] = ($context['results']['sections'] ?? 0) + \Drupal::service(Backup::class)->importSections($sections);
   }
 
   public static function concerts(array $concerts, &$context): void {
     $backup = \Drupal::service(Backup::class);
     foreach ($concerts as $concert) {
-      [$id, $created] = $backup->importConcert($concert);
-      $context['results']['concert_ids'][$concert['id']] = $id;
-      self::count($context, 'concerts', $created);
+      self::count($context, 'concerts', $backup->importConcert($concert)[1]);
     }
   }
 
@@ -55,9 +60,7 @@ final class BackupBatch {
     $backup = \Drupal::service(Backup::class);
     $index = $backup->pieceIndex();
     foreach ($pieces as $piece) {
-      [$id, $created] = $backup->importPiece($piece, $context['results']['concert_ids'] ?? [], $index);
-      $context['results']['piece_ids'][$piece['id']] = $id;
-      self::count($context, 'pieces', $created);
+      self::count($context, 'pieces', $backup->importPiece($piece, $context['results']['concert_info'] ?? [], $index)[1]);
     }
   }
 
@@ -70,14 +73,17 @@ final class BackupBatch {
 
   public static function sheets(array $sheets, &$context): void {
     $backup = \Drupal::service(Backup::class);
+    $index = $backup->pieceIndex();
     foreach ($sheets as $sheet) {
-      $result = $backup->importSheet($sheet, $context['results']['piece_ids'] ?? []);
+      $result = $backup->importSheet($sheet, $context['results']['piece_titles'] ?? [], $index);
       if ($result === 'missing') {
         $context['results']['missing'][] = $sheet['path'];
+        continue;
       }
-      else {
-        self::count($context, 'sheets', $result === 'created');
+      if ($result === 'unfiled') {
+        $context['results']['unfiled'] = ($context['results']['unfiled'] ?? 0) + 1;
       }
+      self::count($context, 'sheets', $result !== 'existing');
     }
     \Drupal::entityTypeManager()->getStorage('media')->resetCache();
   }
@@ -116,6 +122,9 @@ final class BackupBatch {
     }
     if ($n = $results['sections'] ?? 0) {
       $messenger->addStatus('Noms d’instruments personnalisés ajoutés à ' . ($n > 1 ? "$n pupitres" : '1 pupitre') . '.');
+    }
+    if ($n = $results['unfiled'] ?? 0) {
+      $messenger->addWarning(($n > 1 ? "$n partitions importées sans œuvre" : '1 partition importée sans œuvre') . ' (aucune œuvre du même titre sur le site) : non publiées, à classer dans « Import ».');
     }
     if (!empty($results['created']['users'])) {
       $messenger->addWarning('Les comptes créés n’ont pas de mot de passe : envoyez les liens de connexion depuis la page Musiciens.');

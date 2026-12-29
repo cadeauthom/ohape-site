@@ -214,6 +214,12 @@ administrateur) :
   absents), « Importer ». Seul ce qui manque est créé : concerts reconnus par nom et date, œuvres par titre,
   comptes ignorés si l'identifiant ou l'email existe déjà, partitions ignorées si leur PDF est déjà utilisé.
   Un PDF absent est listé : le déposer puis réimporter le même fichier (rien n'est créé deux fois).
+- **Choisir les parties** : à l'export comme à l'import, cases Concerts, Œuvres (et leurs concerts), Partitions,
+  Comptes, Noms d'instruments personnalisés (toutes cochées par défaut). Une partie importée sans celle dont elle
+  dépend est reliée à ce qui est déjà sur le site : œuvres → concerts de même nom et même date (le résumé dit
+  combien de liens sont retrouvés ou perdus) ; partitions → œuvre de même titre, sinon importées **non publiées**,
+  à classer dans « Import ». Un import ne modifie jamais l'existant : une partition importée sans œuvre le reste
+  même si l'œuvre est importée ensuite.
 - Après l'import, les comptes n'ont pas de mot de passe connu : page Musiciens, tout cocher, « Envoyer le lien de
   connexion ».
 

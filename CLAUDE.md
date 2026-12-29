@@ -176,7 +176,9 @@ Deux usages, **deux points d'entrée séparés** :
   et compteur, comptes sans mot de passe ni dates de connexion ; pas de PDF ni de liens de partage) et import sur un site neuf
   après dépôt des PDF par FTP : vérification puis résumé, Batch API ; n'ajoute que ce qui manque (concert par nom + date,
   œuvre par `SectionGuesser::key` du titre, compte ignoré si identifiant ou email pris, partition ignorée si son fichier
-  est déjà utilisé, PDF absents listés) ; réimporter le même fichier ne crée rien. Procédure : `partitions/INSTALL.md` §2.
+  est déjà utilisé, PDF absents listés) ; réimporter le même fichier ne crée rien. Parties au choix (cases) à l'export
+  et à l'import ; sans leur partie parente, œuvres reliées aux concerts du site (`concert_refs` : nom + date), partitions
+  à l'œuvre de même titre (`piece_title`), sinon non publiées (à classer dans « Import »). Procédure : `partitions/INSTALL.md` §2.
 
 ### Modules (partothèque)
 - Core : Media, Views, Taxonomy, File (privé), Field.

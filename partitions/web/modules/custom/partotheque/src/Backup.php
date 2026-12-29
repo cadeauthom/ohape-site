@@ -33,14 +33,18 @@ final class Backup {
    * Expected fields of each list: name => type.
    *
    * Types: string (not empty), ?string, int, ?int, bool, list (of strings),
-   * ints, ?date (YYYY-MM-DD), ?time (ISO 8601), path (relative PDF path).
+   * ints, ?date (YYYY-MM-DD), ?time (ISO 8601), path (relative PDF path),
+   * ?refs (concerts of a piece: [{id, name, date}]). A "?" field may be
+   * missing (files of the first exports).
+   *
+   * Each list may be missing: the export only contains the chosen parts.
    */
   private const FIELDS = [
     'sections' => ['key' => 'string', 'name' => 'string', 'custom_names' => 'list'],
     'concerts' => ['id' => 'int', 'name' => 'string', 'date' => '?date', 'active' => 'bool', 'weight' => 'int'],
-    'pieces' => ['id' => 'int', 'title' => 'string', 'concerts' => 'ints', 'visible' => 'bool', 'file_names' => 'list'],
+    'pieces' => ['id' => 'int', 'title' => 'string', 'concerts' => 'ints', 'concert_refs' => '?refs', 'visible' => 'bool', 'file_names' => 'list'],
     'sheets' => [
-      'id' => 'int', 'file' => 'string', 'path' => 'path', 'published' => 'bool', 'piece' => '?int',
+      'id' => 'int', 'file' => 'string', 'path' => 'path', 'published' => 'bool', 'piece' => '?int', 'piece_title' => '?string',
       'sections' => 'list', 'proposed_title' => '?string', 'created' => '?time', 'downloads' => 'int',
     ],
     'users' => [
@@ -52,6 +56,11 @@ final class Backup {
   /**
    * Names of the lists in error messages.
    */
+  /**
+   * Parts of an export, in import order.
+   */
+  public const PARTS = ['sections', 'concerts', 'pieces', 'users', 'sheets'];
+
   private const LABELS = [
     'sections' => 'pupitre',
     'concerts' => 'concert',
@@ -71,9 +80,18 @@ final class Backup {
   ) {}
 
   /**
-   * All the data, ready to be encoded in JSON.
+   * The chosen parts (self::PARTS), ready to be encoded in JSON.
+   *
+   * Pieces keep the name and date of their concerts, sheets the title of
+   * their piece: enough to find them on the site if they are not imported.
    */
-  public function export(): array {
+  public function export(array $parts): array {
+    $data = [
+      'format' => self::FORMAT,
+      'version' => self::VERSION,
+      'exported' => date('c', $this->time->getRequestTime()),
+      'site' => (string) $this->configFactory->get('system.site')->get('name'),
+    ];
     $terms = $this->entityTypeManager->getStorage('taxonomy_term');
     $sections = [];
     $sectionKeys = [];
@@ -90,7 +108,9 @@ final class Backup {
     }
 
     $concerts = [];
+    $concertRefs = [];
     foreach ($terms->loadByProperties(['vid' => 'concert']) as $id => $term) {
+      $concertRefs[$id] = ['id' => (int) $id, 'name' => (string) $term->label(), 'date' => $term->get('field_date')->value ?: NULL];
       $concerts[] = [
         'id' => (int) $id,
         'name' => (string) $term->label(),
@@ -102,11 +122,15 @@ final class Backup {
 
     $nodes = $this->entityTypeManager->getStorage('node');
     $pieces = [];
+    $titles = [];
     foreach ($nodes->loadMultiple($nodes->getQuery()->accessCheck(FALSE)->condition('type', 'piece')->sort('nid')->execute()) as $id => $piece) {
+      $titles[$id] = (string) $piece->label();
+      $ids = array_map(intval(...), array_column($piece->get('field_concerts')->getValue(), 'target_id'));
       $pieces[] = [
         'id' => (int) $id,
         'title' => (string) $piece->label(),
-        'concerts' => array_map(intval(...), array_column($piece->get('field_concerts')->getValue(), 'target_id')),
+        'concerts' => $ids,
+        'concert_refs' => array_values(array_filter(array_map(static fn($c) => $concertRefs[$c] ?? NULL, $ids))),
         'visible' => (bool) $piece->get('field_visible')->value,
         'file_names' => array_values(array_column($piece->get('field_file_names')->getValue(), 'value')),
       ];
@@ -130,6 +154,7 @@ final class Backup {
           'path' => str_starts_with($uri, $prefix) ? substr($uri, strlen($prefix)) : basename($uri),
           'published' => $sheet->isPublished(),
           'piece' => $sheet->get('field_piece')->target_id ? (int) $sheet->get('field_piece')->target_id : NULL,
+          'piece_title' => $titles[$sheet->get('field_piece')->target_id] ?? NULL,
           'sections' => array_values(array_filter(array_map(
             static fn($item) => $sectionKeys[$item['target_id']] ?? NULL,
             $sheet->get('field_sections')->getValue(),
@@ -158,17 +183,8 @@ final class Backup {
       ];
     }
 
-    return [
-      'format' => self::FORMAT,
-      'version' => self::VERSION,
-      'exported' => date('c', $this->time->getRequestTime()),
-      'site' => (string) $this->configFactory->get('system.site')->get('name'),
-      'sections' => $sections,
-      'concerts' => $concerts,
-      'pieces' => $pieces,
-      'sheets' => $sheets,
-      'users' => $users,
-    ];
+    $all = ['sections' => $sections, 'concerts' => $concerts, 'pieces' => $pieces, 'sheets' => $sheets, 'users' => $users];
+    return $data + array_intersect_key($all, array_flip($parts));
   }
 
   /**
@@ -197,8 +213,11 @@ final class Backup {
       'site' => is_string($data['site'] ?? NULL) ? $data['site'] : '',
     ];
     foreach (self::FIELDS as $list => $fields) {
-      if (!isset($data[$list]) || !is_array($data[$list]) || !array_is_list($data[$list])) {
-        return 'Fichier incomplet : la liste « ' . $list . ' » manque.';
+      if (!array_key_exists($list, $data)) {
+        continue;
+      }
+      if (!is_array($data[$list]) || !array_is_list($data[$list])) {
+        return 'Fichier incorrect : la liste « ' . $list . ' » est illisible.';
       }
       $clean[$list] = [];
       foreach ($data[$list] as $i => $entry) {
@@ -217,7 +236,17 @@ final class Backup {
         $clean[$list][] = $row;
       }
     }
+    if (!array_intersect(self::PARTS, array_keys($clean))) {
+      return 'Ce fichier ne contient aucune donnée à importer.';
+    }
     return $clean;
+  }
+
+  /**
+   * Parts present in checked data, in import order.
+   */
+  public static function parts(array $data): array {
+    return array_values(array_intersect(self::PARTS, array_keys($data)));
   }
 
   /**
@@ -240,6 +269,11 @@ final class Backup {
         ? array_values(array_filter(array_map(trim(...), $value), static fn($v) => $v !== ''))
         : $invalid(),
       'ints' => is_array($value) && array_is_list($value) && count(array_filter($value, is_int(...))) === count($value) ? $value : $invalid(),
+      'refs' => is_array($value) && array_is_list($value) ? array_map(static function ($ref) use ($invalid) {
+        return is_array($ref) && is_int($ref['id'] ?? NULL) && is_string($ref['name'] ?? NULL) && trim($ref['name']) !== ''
+          && (($ref['date'] ?? NULL) === NULL || (is_string($ref['date']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $ref['date'])))
+          ? ['id' => $ref['id'], 'name' => trim($ref['name']), 'date' => $ref['date'] ?? NULL] : $invalid();
+      }, $value) : $invalid(),
       'date' => is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? $value : $invalid(),
       'time' => is_string($value) && strtotime($value) !== FALSE ? $value : $invalid(),
       // Relative to private://sheets/, without going up.
@@ -250,65 +284,116 @@ final class Backup {
   }
 
   /**
-   * What the import will do, without changing anything.
+   * What the import of each part present will do, without changing anything.
+   *
+   * Pieces: links to concerts found on the site if the concerts are not
+   * imported. Sheets: those attached to a piece of the site with the same
+   * title, or left without piece, if the pieces are not imported.
    */
   public function plan(array $data): array {
     $plan = [];
-    $keys = $this->sectionIds();
-    $plan['sections'] = ['known' => 0, 'unknown' => [], 'names' => 0];
-    foreach ($data['sections'] as $section) {
-      if (!isset($keys[$section['key']])) {
-        $plan['sections']['unknown'][] = $section['name'];
-        continue;
-      }
-      $plan['sections']['known']++;
-      $plan['sections']['names'] += count($this->newNames($keys[$section['key']], $section['custom_names']));
-    }
-
-    $plan['concerts'] = ['create' => 0, 'existing' => 0];
-    $seen = [];
-    foreach ($data['concerts'] as $concert) {
-      $id = self::concertKey($concert['name'], $concert['date']);
-      $exists = isset($seen[$id]) || $this->findConcert($concert['name'], $concert['date']);
-      $plan['concerts'][$exists ? 'existing' : 'create']++;
-      $seen[$id] = TRUE;
-    }
-
-    $plan['pieces'] = ['create' => 0, 'existing' => 0];
-    $titles = $this->pieceIndex();
-    foreach ($data['pieces'] as $piece) {
-      $key = SectionGuesser::key($piece['title']);
-      $plan['pieces'][isset($titles[$key]) ? 'existing' : 'create']++;
-      $titles[$key] = TRUE;
-    }
-
-    $plan['users'] = ['create' => 0, 'existing' => 0];
-    [$names, $mails] = $this->accountIndex();
-    foreach ($data['users'] as $user) {
-      $exists = isset($names[mb_strtolower($user['username'])]) || ($user['email'] !== NULL && isset($mails[mb_strtolower($user['email'])]));
-      $plan['users'][$exists ? 'existing' : 'create']++;
-      $names[mb_strtolower($user['username'])] = TRUE;
-      if ($user['email'] !== NULL) {
-        $mails[mb_strtolower($user['email'])] = TRUE;
+    [$concertInfo, $pieceTitles] = self::references($data);
+    if (isset($data['sections'])) {
+      $keys = $this->sectionIds();
+      $plan['sections'] = ['create' => 0, 'existing' => 0, 'unknown' => []];
+      foreach ($data['sections'] as $section) {
+        if (!isset($keys[$section['key']])) {
+          $plan['sections']['unknown'][] = $section['name'];
+          continue;
+        }
+        $new = count($this->newNames($keys[$section['key']], $section['custom_names']));
+        $plan['sections']['create'] += $new;
+        $plan['sections']['existing'] += count($section['custom_names']) - $new;
       }
     }
 
-    $plan['sheets'] = ['create' => 0, 'existing' => 0, 'missing' => []];
-    $used = $this->usedUris();
-    foreach ($data['sheets'] as $sheet) {
-      $uri = Drafts::FOLDER . '/' . $sheet['path'];
-      if (isset($used[$uri])) {
-        $plan['sheets']['existing']++;
+    if (isset($data['concerts'])) {
+      $plan['concerts'] = ['create' => 0, 'existing' => 0];
+      $seen = [];
+      foreach ($data['concerts'] as $concert) {
+        $id = self::concertKey($concert['name'], $concert['date']);
+        $exists = isset($seen[$id]) || $this->findConcert($concert['name'], $concert['date']);
+        $plan['concerts'][$exists ? 'existing' : 'create']++;
+        $seen[$id] = TRUE;
       }
-      elseif (!is_file($uri)) {
-        $plan['sheets']['missing'][] = $sheet['path'];
+    }
+
+    if (isset($data['pieces'])) {
+      $plan['pieces'] = ['create' => 0, 'existing' => 0, 'links_found' => 0, 'links_lost' => 0];
+      $titles = $this->pieceIndex();
+      foreach ($data['pieces'] as $piece) {
+        $key = SectionGuesser::key($piece['title']);
+        $plan['pieces'][isset($titles[$key]) ? 'existing' : 'create']++;
+        $titles[$key] = TRUE;
+        foreach ($piece['concerts'] as $id) {
+          $found = isset($concertInfo[$id]) && $this->findConcert(...$concertInfo[$id]);
+          $plan['pieces'][$found ? 'links_found' : 'links_lost']++;
+        }
       }
-      else {
-        $plan['sheets']['create']++;
-        $used[$uri] = TRUE;
+    }
+
+    if (isset($data['users'])) {
+      $plan['users'] = ['create' => 0, 'existing' => 0];
+      [$names, $mails] = $this->accountIndex();
+      foreach ($data['users'] as $user) {
+        $exists = isset($names[mb_strtolower($user['username'])]) || ($user['email'] !== NULL && isset($mails[mb_strtolower($user['email'])]));
+        $plan['users'][$exists ? 'existing' : 'create']++;
+        $names[mb_strtolower($user['username'])] = TRUE;
+        if ($user['email'] !== NULL) {
+          $mails[mb_strtolower($user['email'])] = TRUE;
+        }
+      }
+    }
+
+    if (isset($data['sheets'])) {
+      $plan['sheets'] = ['create' => 0, 'existing' => 0, 'missing' => [], 'attached' => 0, 'unfiled' => 0];
+      $used = $this->usedUris();
+      $index = $this->pieceIndex();
+      foreach ($data['sheets'] as $sheet) {
+        $uri = Drafts::FOLDER . '/' . $sheet['path'];
+        if (isset($used[$uri])) {
+          $plan['sheets']['existing']++;
+        }
+        elseif (!is_file($uri)) {
+          $plan['sheets']['missing'][] = $sheet['path'];
+        }
+        else {
+          $plan['sheets']['create']++;
+          $used[$uri] = TRUE;
+          if ($sheet['piece'] !== NULL) {
+            $title = $pieceTitles[$sheet['piece']] ?? '';
+            $plan['sheets'][isset($index[SectionGuesser::key($title)]) ? 'attached' : 'unfiled']++;
+          }
+        }
       }
     }
     return $plan;
+  }
+
+  /**
+   * Old concert id => [name, date] and old piece id => title, from all the
+   * file: what is needed to find them on the site if they are not imported.
+   */
+  public static function references(array $data): array {
+    $concerts = [];
+    foreach ($data['pieces'] ?? [] as $piece) {
+      foreach ($piece['concert_refs'] ?? [] as $ref) {
+        $concerts[$ref['id']] = [$ref['name'], $ref['date']];
+      }
+    }
+    foreach ($data['concerts'] ?? [] as $concert) {
+      $concerts[$concert['id']] = [$concert['name'], $concert['date']];
+    }
+    $titles = [];
+    foreach ($data['sheets'] ?? [] as $sheet) {
+      if ($sheet['piece'] !== NULL && $sheet['piece_title'] !== NULL) {
+        $titles[$sheet['piece']] = $sheet['piece_title'];
+      }
+    }
+    foreach ($data['pieces'] ?? [] as $piece) {
+      $titles[$piece['id']] = $piece['title'];
+    }
+    return [$concerts, $titles];
   }
 
   /**
@@ -351,8 +436,11 @@ final class Backup {
   /**
    * Finds (same title) or creates a piece, and adds its concerts.
    *
-   * @param array<int, int> $concerts
-   *   Old concert id => new id.
+   * Concerts are those of the site with the same name and date (imported
+   * just before, or already there): never created here.
+   *
+   * @param array<int, array{0: string, 1: ?string}> $concerts
+   *   Old concert id => [name, date].
    * @param array<string, int> $index
    *   Title key => piece id, completed with the created piece.
    *
@@ -361,7 +449,13 @@ final class Backup {
    */
   public function importPiece(array $piece, array $concerts, array &$index): array {
     $storage = $this->entityTypeManager->getStorage('node');
-    $targets = array_values(array_unique(array_filter(array_map(static fn($id) => $concerts[$id] ?? NULL, $piece['concerts']))));
+    $targets = [];
+    foreach ($piece['concerts'] as $id) {
+      if (isset($concerts[$id]) && $found = $this->findConcert(...$concerts[$id])) {
+        $targets[$found] = $found;
+      }
+    }
+    $targets = array_values($targets);
     $key = SectionGuesser::key($piece['title']);
     if (isset($index[$key]) && $node = $storage->load($index[$key])) {
       $current = array_map(intval(...), array_column($node->get('field_concerts')->getValue(), 'target_id'));
@@ -417,13 +511,18 @@ final class Backup {
   /**
    * Creates a sheet whose PDF is in the folder.
    *
-   * @param array<int, int> $pieces
-   *   Old piece id => new id.
+   * Its piece is the one of the site with the same title (imported just
+   * before, or already there). None: unpublished, to be filed in "Import".
+   *
+   * @param array<int, string> $titles
+   *   Old piece id => title.
+   * @param array<string, int> $index
+   *   Title key => piece id (self::pieceIndex()).
    *
    * @return string
-   *   'created', 'existing' or 'missing'.
+   *   'created', 'unfiled' (created without its piece), 'existing' or 'missing'.
    */
-  public function importSheet(array $sheet, array $pieces): string {
+  public function importSheet(array $sheet, array $titles, array $index): string {
     $uri = Drafts::FOLDER . '/' . $sheet['path'];
     if ($this->usedUris($uri)) {
       return 'existing';
@@ -438,23 +537,27 @@ final class Backup {
       $file->save();
     }
     $sections = $this->sectionIds();
+    $title = $sheet['piece'] !== NULL ? ($titles[$sheet['piece']] ?? NULL) : NULL;
+    $piece = $title !== NULL ? ($index[SectionGuesser::key($title)] ?? NULL) : NULL;
+    $unfiled = $sheet['piece'] !== NULL && $piece === NULL;
+    $proposed = $sheet['proposed_title'] ?? ($unfiled ? $title : NULL);
     $media = $this->entityTypeManager->getStorage('media')->create([
       'bundle' => 'sheet',
-      'status' => $sheet['published'],
+      'status' => $sheet['published'] && !$unfiled,
       'name' => $file->getFilename(),
       'uid' => $this->currentUser->id(),
       'field_media_document' => $file,
-      'field_piece' => $sheet['piece'] !== NULL ? ($pieces[$sheet['piece']] ?? NULL) : NULL,
+      'field_piece' => $piece,
       // Saved as is: the guessing on save only fills empty sections.
       'field_sections' => array_values(array_filter(array_map(static fn($key) => $sections[$key] ?? NULL, $sheet['sections']))),
-      'field_proposed_title' => $sheet['proposed_title'],
+      'field_proposed_title' => $proposed,
       'created' => $sheet['created'] !== NULL ? strtotime($sheet['created']) : $this->time->getRequestTime(),
     ]);
     $media->save();
     if ($sheet['downloads'] > 0) {
       $this->database->merge('partotheque_downloads')->key('mid', $media->id())->fields(['count' => $sheet['downloads']])->execute();
     }
-    return 'created';
+    return $unfiled ? 'unfiled' : 'created';
   }
 
   /**

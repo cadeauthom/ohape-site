@@ -146,18 +146,6 @@ fieldset td .form-item { margin: 0; }
 .site-menu > .wrap { width: 100%; }
 .site-menu:not(:has(li + li)) { display: none; }
 
-/* Barre d'administration, assortie au thème. */
-#toolbar-administration .toolbar-tray, #toolbar-administration .toolbar-tray-horizontal .toolbar-lining,
-#toolbar-administration .toolbar-tray .menu-item, #toolbar-administration .toolbar-toggle-orientation {
-  background-color: var(--surface); border-color: var(--line); color: var(--text); }
-#toolbar-administration .toolbar-tray a, #toolbar-administration .toolbar-tray button { color: var(--text); }
-#toolbar-administration .toolbar-tray a:hover, #toolbar-administration .toolbar-tray a.is-active { color: var(--link); }
-#toolbar-administration .toolbar-bar .toolbar-tab > .toolbar-item.is-active { background: var(--surface); color: var(--text); }
-:root[data-theme="dark"] #toolbar-administration .toolbar-bar .toolbar-icon-menu::before { filter: brightness(0) invert(1); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) #toolbar-administration .toolbar-bar .toolbar-icon-menu::before { filter: brightness(0) invert(1); }
-}
-
 /* Onglets « Voir / Modifier ». */
 main ul:has(> li > a[data-drupal-link-system-path]) { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; margin: 0 0 1rem; padding: 0; }
 
@@ -169,8 +157,6 @@ main .theme-toggle:hover { border-color: var(--link); color: var(--link); }
 
 /* Œuvres choisies sans partition pour ce choix. */
 tr.rien td, table.rien td { color: var(--muted); font-style: italic; }
-/* Sur ces pages, ce menu remplace l'onglet du compte de la barre Drupal. */
-#toolbar-administration .toolbar-tab:has(> #toolbar-item-user) { display: none; }
 
 /* Partitions à valider. */
 main:has(form.validation), body:has(form.validation) .site-header .wrap { max-width: 84rem; }

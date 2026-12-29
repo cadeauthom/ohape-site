@@ -18,6 +18,9 @@ $settings['container_yamls'][] = $app_root . '/' . $site_path . '/services.yml';
 $settings['file_scan_ignore_directories'] = ['node_modules', 'bower_components'];
 $settings['entity_update_batch_size'] = 50;
 $settings['entity_update_backup'] = TRUE;
+// Champs obligatoires vérifiés par Drupal (message après l'envoi), pas par le
+// navigateur : futur comportement par défaut de Drupal 12.
+$settings['enable_html5_validation'] = FALSE;
 
 // Hors de la racine web : la configuration et les PDF ne sont pas
 // accessibles par une URL directe.

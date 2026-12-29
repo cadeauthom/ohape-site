@@ -150,8 +150,11 @@ Prérequis : base créée (§1.2) et multisite sur `partitions/web` avec SSL (§
 4. **FileZilla** : envoyer dans `partitions/` les dossiers `config/`, `private/`, `vendor/`, `web/` et les fichiers
    `composer.json`, `composer.lock`. **Ne pas envoyer** `.ddev/` ni `web/sites/default/settings.ddev.php`.
    Attention : `web/.htaccess` est un fichier caché, vérifier qu'il est bien arrivé.
-5. Envoyer le fichier de réglages complété sous le nom `web/sites/default/settings.local.php`, et le logo dans
-   `web/sites/default/files/logo.png` (il n'est pas dans git : copie locale au même endroit).
+5. Envoyer le fichier de réglages complété sous le nom `web/sites/default/settings.local.php`, le logo dans
+   `web/sites/default/files/logo.png` et le favicon dans `web/sites/default/files/favicon.png` (ils ne sont pas
+   dans git : copies locales au même endroit). Puis, dans FileZilla (clic droit > Droits d'accès au fichier) :
+   **444** pour `settings.php` et `settings.local.php`, **555** pour le dossier `web/sites/default`
+   (sinon le rapport d'état signale « Protection désactivée »).
 6. **Base** : phpMyAdmin (Bases de données > « … ») > choisir la base **partitions** (jamais `ohapebdd`) > Importer
    `partitions-prod.sql.gz`.
 7. **Vérifier** :
@@ -181,6 +184,8 @@ Après cette mise en ligne, ne plus réimporter la base locale : les données vi
    - `web/sites/default/settings.local.php`
    - `web/sites/default/files/`
    - `private/`
+   (`settings.php` et `web/sites/default` sont en lecture seule : s'ils changent, repasser le dossier en 755 et
+   le fichier en 644 le temps de l'envoi, puis remettre 555 et 444.)
    - `.git/`, `.ddev/`, fichiers locaux.
    (FileZilla : Affichage > Filtres de noms de fichiers, à créer une fois.)
 4. Aller sur `/update.php` (mises à jour de base).

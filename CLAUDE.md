@@ -152,6 +152,8 @@ Deux usages, **deux points d'entrée séparés** :
   ne suffit pas.
 - `update` (core) : alerte de sécurité par email à `ohape91@gmail.com` ; envoie à drupal.org la version et les modules, rien sur les personnes.
 - Désinstallés : dblog, statistics, history (suivi de lecture des contenus), search si inutile.
+- Administration : barre **Navigation** et thème **Default Admin** (remplacent Toolbar et Claro, obsolètes en 11.5) ;
+  `enable_html5_validation = FALSE` (futur défaut de Drupal 12) ; `settings.php`/`settings.local.php` en 444, `web/sites/default` en 555.
 
 ---
 

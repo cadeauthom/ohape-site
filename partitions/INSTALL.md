@@ -85,7 +85,9 @@ ddev exec php web/modules/custom/partotheque/tests/guesser.php    # lecture des 
 ddev drush config:status                                          # « No differences »
 ```
 Les deux scripts doivent répondre `OK`. Audits de sécurité à lancer aussi : [`SECURITY.md`](SECURITY.md) §2.1.
-Puis commiter et étiqueter la version : `git tag -a v1.1.0 -m "…"` (numéros croissants).
+Puis commiter et étiqueter la version : `git tag -a v1.1.0 -m "…"` (numéros croissants), et pousser le commit et
+l'étiquette sur le dépôt partagé (`git push origin main v1.1.0`) : sans cela, personne d'autre ne peut reprendre ou
+continuer les mises à jour (voir « Depuis une autre machine »).
 
 ### Envoi
 1. **Sauvegarder la base de production** : espace client OVH > Bases de données > Sauvegarder (ou export
@@ -119,12 +121,46 @@ Puis commiter et étiqueter la version : `git tag -a v1.1.0 -m "…"` (numéros 
 | **Base de données** | jamais touchée par le script |
 
 La base ne change qu'à l'étape 4, dans le navigateur :
-- `/update.php` applique les mises à jour de Drupal et des modules (tables, données) ;
-- l'import de configuration remplace la **configuration** (types, champs, vues, rôles et permissions, textes des
-  emails…) par celle du dépôt : un réglage de configuration modifié dans l'interface en ligne est écrasé. Les faire
-  en local, puis déployer ;
-- le **contenu** reste : comptes et mots de passe, œuvres, partitions, concerts, liens de partage, compteurs de
-  téléchargement, noms d'instruments personnalisés (Gestion > Pupitres).
+- **`/update.php`** lance les mises à jour en attente de Drupal et des modules (fonctions `hook_update_N` et
+  `post_update`) : ajout ou modification de tables et de colonnes, parfois conversion de données. Il affiche la liste
+  avant de la lancer ; « Aucune mise à jour en attente » est le cas courant. Le module `partotheque` n'en a aucune
+  pour l'instant : ses deux tables (`partotheque_downloads`, `partotheque_shares`) ont été créées à l'installation.
+- **L'import de configuration** remplace dans la table `config` tout ce qui diffère du dépôt (types de contenu,
+  champs, vues, rôles et permissions, réglages des comptes, textes des emails, blocs, thème…), crée ce qui manque et
+  **supprime ce qui n'est pas dans le dépôt** (une vue créée en ligne, par exemple). La page Synchronisation montre
+  la liste avant l'import. Un champ ajouté crée sa table ; un champ retiré supprime la sienne, **avec ses données**.
+- **Le vidage des caches** vide les tables `cache_*` (elles se reconstruisent seules). Les sessions restent : personne
+  n'est déconnecté.
+- Après l'import et le vidage des caches, le module aligne les **termes Pupitre** sur le fichier des pupitres
+  (création, renommage ; un pupitre retiré n'est supprimé que s'il ne sert à rien).
+- **Rien d'autre** : comptes et mots de passe, œuvres, partitions, concerts, liens de partage, compteurs de
+  téléchargement, noms d'instruments personnalisés (Gestion > Pupitres), mode maintenance et état du site restent
+  tels quels.
+
+### Modifier la configuration
+- **`settings.local.php` de production** (base, identité, couleur, adresses, place des liens de partage) : la
+  mise à jour n'y touche jamais, on peut le modifier quand on veut. Il est en lecture seule : par FTP, passer
+  `web/sites/default` en `755` et le fichier en `644`, le remplacer, puis remettre `444` et `555`. Garder la copie
+  à jour hors du dépôt (elle sert aussi à réinstaller).
+- **Configuration Drupal** (tout ce qui se règle dans Configuration, Structure, Personnes > Rôles et
+  permissions…) : on peut la changer en ligne, mais la prochaine mise à jour l'écrase. Pour un changement durable :
+  le faire en local, `ddev drush config:export`, commiter, étiqueter, déployer. Le travail courant (concerts,
+  œuvres, partitions, comptes, liens de partage, Gestion > Pupitres) est du contenu et n'est jamais écrasé.
+- À l'import, une ligne « Modifié » dans la page Synchronisation qui ne vient pas d'un changement local signale un
+  réglage fait en ligne : le reporter en local avant d'importer si on veut le garder.
+
+### Depuis une autre machine
+Tout l'état de la mise à jour est sur l'hébergement (`VERSION`, et `UPDATING` si un envoi s'est arrêté) : une autre
+machine peut reprendre, finir ou revenir en arrière, avec :
+- le dépôt cloné **avec les étiquettes** (`git fetch --tags`) : le script refuse une version en ligne dont il ne
+  connaît pas le commit ;
+- DDEV démarré (`ddev start`) : les dépendances s'installent dans le conteneur ; lftp ;
+- `scripts/deploy-ftp.local.conf` recréé à partir de `scripts/deploy-ftp.example.conf` (serveur, identifiant,
+  dossier) et le mot de passe FTP.
+
+Ni la base locale, ni `settings.local.php`, ni `private/` ne sont nécessaires pour une mise à jour : le script
+n'envoie que ce qui vient de l'étiquette. (Une installation demande en plus le fichier de réglages de production et
+le logo et le favicon dans `web/sites/default/files/`.)
 
 ### Envoi interrompu, retour arrière
 - **Pendant l'envoi**, le fichier `UPDATING` ferme le site à tout le monde, administrateurs compris (page

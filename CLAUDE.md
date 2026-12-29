@@ -46,6 +46,8 @@ Deux usages, **deux points d'entrée séparés** :
   - `Archiviste` : création/modif des œuvres, partitions, termes Concert.
   - `Administrateur` (Thomas) : tout, gestion des comptes.
 - Couper un accès = bloquer le compte (statut « bloqué », effet immédiat).
+- Page Musiciens : cases à cocher + action sur plusieurs comptes (envoyer le lien de connexion, bloquer, débloquer, supprimer),
+  toujours après une page de confirmation (`ComptesActionForm`). Pas d'email au déblocage (`notify.status_activated` désactivé).
   Départ d'un musicien → blocage puis suppression (ex. fin de saison).
 - Création en lot (`/gestion/musiciens/importer`) : coller « prénom nom email », identifiant automatique
   (prénom, sinon prénom + 1 lettre du nom, puis 2 lettres, puis le nom entier). Liens de connexion renvoyables aux comptes jamais connectés.
@@ -111,10 +113,15 @@ Deux usages, **deux points d'entrée séparés** :
 - Œuvre choisie, ou au programme du concert choisi, sans partition pour ce choix : ligne grisée « Rien pour ce pupitre » / « Aucune partition ».
 - **Vue musicien** (lien du bandeau, archiviste et admin) : le site tel que le voit un musicien, choix gardé dans la session (contexte de cache `partotheque_vue`).
 - Téléchargement en zip de la sélection ou de toute la liste (200 partitions / 300 Mo max) ; compte +1 pour chaque partition du zip.
+  Zip fabriqué dans `private/tmp/`, effacé à la fin de la requête ; le cron efface ceux de plus d'une heure.
+- **Liens de partage** (`/gestion/partage`, permission « Créer des liens de partage » : Administrateur, Archiviste) : depuis la liste,
+  « Créer un lien de partage » fabrique le zip une fois (`private/partage/`), lien `/partage/{jeton}` ouvert **sans compte**, durée
+  (1-90 jours) et nombre de téléchargements limités ; compte +1 par partition à chaque téléchargement ; liens expirés ou épuisés
+  effacés par le cron avec leur zip, suppression manuelle possible. Table `partotheque_partages` (ni personne ni date de téléchargement).
 
 ### Saisie archiviste
 - Créer l'œuvre (et le terme Concert si nouveau), cocher les concerts.
-- **Envoi des PDF** (`/gestion/envoyer`, module `partotheque`, sans module contrib, 50 fichiers max par envoi, un par requête) : chaque fichier devient une
+- **Envoi des PDF** (`/gestion/envoyer`, module `partotheque`, sans module contrib, sans limite de nombre, un fichier par requête ; « À valider » les affiche par pages de 50) : chaque fichier devient une
   Partition **non publiée**, invisible pour les musiciens. Titre, partie et pupitre sont lus dans le nom du fichier.
 - **À valider** (`/gestion/valider`) : tableau prérempli (titre, pupitre ; pas de concert à cette étape), modifiable et validable par ligne ou
   par lot. Valider publie et crée l'œuvre si besoin ; elle devient visible une fois au programme d'un concert activé.

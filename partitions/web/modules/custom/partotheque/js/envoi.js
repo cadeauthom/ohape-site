@@ -5,7 +5,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     const root = document.querySelector('[data-envoi]');
     if (!root) return;
-    const { url, jeton, max, taille } = settings.partothequeEnvoi;
+    const { url, jeton, taille } = settings.partothequeEnvoi;
     const input = root.querySelector('input[type="file"]');
     const progress = root.querySelector('progress');
     const text = root.querySelector('[data-envoi-texte]');
@@ -43,11 +43,6 @@
       errors.replaceChildren();
       text.textContent = '';
       progress.hidden = true;
-      if (list.length > max) {
-        problem('', `${list.length} fichiers choisis : ${max} au maximum par envoi. Rien n’a été envoyé.`);
-        input.value = '';
-        return;
-      }
       busy = true;
       input.disabled = true;
       next.hidden = true;

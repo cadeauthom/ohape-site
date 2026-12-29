@@ -31,11 +31,6 @@ final class EnvoiController implements ContainerInjectionInterface {
 
   use AutowireTrait;
 
-  /**
-   * Autant que de lignes sur la page « À valider ».
-   */
-  public const MAX = 50;
-
   public function __construct(
     private readonly Brouillons $brouillons,
     private readonly FileUploadHandlerInterface $uploadHandler,
@@ -53,7 +48,7 @@ final class EnvoiController implements ContainerInjectionInterface {
   <p>Le titre et l’instrument sont lus dans le nom du fichier, par exemple « Marche slave - Clarinette 1.pdf ». Rien n’est visible par les musiciens avant validation.</p>
   <label for="envoi-fichiers">Fichiers PDF</label>
   <input type="file" id="envoi-fichiers" multiple accept=".pdf,application/pdf" aria-describedby="envoi-aide">
-  <p class="description" id="envoi-aide">{{ max }} fichiers au maximum par envoi, {{ size }} par fichier. Vous pouvez aussi les glisser ici.</p>
+  <p class="description" id="envoi-aide">{{ size }} au maximum par fichier. Vous pouvez aussi les glisser ici.</p>
   <div data-envoi-suivi hidden>
     <progress value="0" max="1" aria-label="Avancement"></progress>
     <p role="status" data-envoi-texte></p>
@@ -64,7 +59,6 @@ final class EnvoiController implements ContainerInjectionInterface {
 </div>
 TWIG,
       '#context' => [
-        'max' => self::MAX,
         'size' => ByteSizeMarkup::create($size),
         'valider' => Url::fromRoute('partotheque.valider')->toString(),
       ],
@@ -74,7 +68,6 @@ TWIG,
           'partothequeEnvoi' => [
             'url' => Url::fromRoute('partotheque.envoi_fichier')->toString(),
             'jeton' => $this->csrfToken->get(CsrfRequestHeaderAccessCheck::TOKEN_KEY),
-            'max' => self::MAX,
             'taille' => $size,
           ],
         ],

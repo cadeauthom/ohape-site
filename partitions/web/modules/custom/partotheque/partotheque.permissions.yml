@@ -1,0 +1,4 @@
+share partitions:
+  title: 'Créer des liens de partage'
+  description: 'Fabriquer un zip de partitions téléchargeable sans compte, par un lien à durée et nombre de téléchargements limités.'
+  restrict access: true

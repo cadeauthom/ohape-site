@@ -24,13 +24,18 @@ partotheque.musiciens:
   menu_name: main
   route_name: view.musiciens.page
   weight: 5
+partotheque.partages:
+  title: 'Liens de partage'
+  menu_name: main
+  route_name: partotheque.partages
+  weight: 6
 partotheque.instruments:
   title: 'Instruments'
   menu_name: main
   route_name: partotheque.instruments
-  weight: 6
+  weight: 7
 partotheque.aide:
   title: 'Aide'
   menu_name: main
   route_name: partotheque.aide
-  weight: 7
+  weight: 8

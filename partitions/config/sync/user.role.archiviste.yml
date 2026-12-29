@@ -9,6 +9,7 @@ dependencies:
   module:
     - media
     - node
+    - partotheque
     - system
     - taxonomy
 id: archiviste
@@ -29,4 +30,5 @@ permissions:
   - 'edit any oeuvre content'
   - 'edit any partition media'
   - 'edit terms in concert'
+  - 'share partitions'
   - 'view media'

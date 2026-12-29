@@ -250,3 +250,9 @@ main form.instruments .form-wrapper { max-width: none; }
 /* Programme d'un concert. */
 .programme { max-height: 24rem; overflow-y: auto; margin-top: .5rem; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
 .programme .form-item { margin-bottom: .4rem; }
+
+/* Liens de partage. */
+.partages input[data-copier] { width: 100%; min-width: 14rem; font-family: ui-monospace, monospace; font-size: .8rem; cursor: copy; }
+.partages .copie { color: var(--muted); font-size: .85rem; }
+.partages tr.ferme td { color: var(--muted); }
+.partage form { margin: 1rem 0; }

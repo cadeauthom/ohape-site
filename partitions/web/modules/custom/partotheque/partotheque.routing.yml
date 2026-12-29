@@ -93,3 +93,44 @@ partotheque.vue:
     _csrf_token: 'TRUE'
   options:
     no_cache: TRUE
+partotheque.partage_creer:
+  path: '/gestion/partage/creer'
+  defaults:
+    _form: '\Drupal\partotheque\Form\PartageForm'
+    _title: 'Créer un lien de partage'
+  requirements:
+    _permission: 'share partitions'
+partotheque.partages:
+  path: '/gestion/partage'
+  defaults:
+    _form: '\Drupal\partotheque\Form\PartagesForm'
+    _title: 'Liens de partage'
+  requirements:
+    _permission: 'share partitions'
+partotheque.partage:
+  path: '/partage/{jeton}'
+  defaults:
+    _controller: '\Drupal\partotheque\Controller\PartageController::page'
+    _title: 'Partitions partagées'
+  requirements:
+    _access: 'TRUE'
+    jeton: '[A-Za-z0-9_-]{43}'
+  options:
+    no_cache: TRUE
+partotheque.partage_zip:
+  path: '/partage/{jeton}/zip'
+  defaults:
+    _controller: '\Drupal\partotheque\Controller\PartageController::telecharger'
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+    jeton: '[A-Za-z0-9_-]{43}'
+  options:
+    no_cache: TRUE
+partotheque.comptes_action:
+  path: '/gestion/musiciens/action'
+  defaults:
+    _form: '\Drupal\partotheque\Form\ComptesActionForm'
+    _title: 'Plusieurs comptes'
+  requirements:
+    _permission: 'administer users'

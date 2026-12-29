@@ -193,7 +193,7 @@ final class ViewHooks {
     }
     $variables['attachment_before'] = [
       '#type' => 'inline_template',
-      '#template' => '{% if compte %}<p class="description"><a href="{{ compte }}">Indiquez votre pupitre</a> dans votre compte pour voir directement vos partitions.</p>{% endif %}{% if ids %}<form id="zip" class="zip" method="post" action="{{ url }}" data-max="{{ max }}"><input type="hidden" name="tout" value="{{ ids }}"><input type="hidden" name="jeton" value="{{ jeton }}"><input type="submit" class="button--secondary" value="Télécharger (zip)">{% if modifier or supprimer %}<input type="hidden" name="destination" value="{{ retour }}">{% endif %}{% if modifier %}<input type="submit" class="button--secondary" value="Modifier la sélection" formaction="{{ modifier }}" formmethod="get" data-selection>{% endif %}{% if supprimer %}<input type="submit" class="button--danger" value="Supprimer la sélection" formaction="{{ supprimer }}" formmethod="get" data-selection>{% endif %}<span data-zip-note role="status"></span></form>{% endif %}',
+      '#template' => '{% if compte %}<p class="description"><a href="{{ compte }}">Indiquez votre pupitre</a> dans votre compte pour voir directement vos partitions.</p>{% endif %}{% if ids %}<form id="zip" class="zip" method="post" action="{{ url }}" data-max="{{ max }}"><input type="hidden" name="tout" value="{{ ids }}"><input type="hidden" name="jeton" value="{{ jeton }}"><input type="submit" class="button--secondary" value="Télécharger (zip)">{% if modifier or supprimer %}<input type="hidden" name="destination" value="{{ retour }}">{% endif %}{% if modifier %}<input type="submit" class="button--secondary" value="Modifier la sélection" formaction="{{ modifier }}" formmethod="get" data-selection>{% endif %}{% if partager %}<input type="submit" class="button--secondary" value="Créer un lien de partage" formaction="{{ partager }}" formmethod="get" data-partage>{% endif %}{% if supprimer %}<input type="submit" class="button--danger" value="Supprimer la sélection" formaction="{{ supprimer }}" formmethod="get" data-selection>{% endif %}<span data-zip-note role="status"></span></form>{% endif %}',
       '#context' => [
         'url' => Url::fromRoute('partotheque.zip')->toString(),
         // Un autre site ne peut pas déclencher le zip à la place du musicien.
@@ -202,6 +202,7 @@ final class ViewHooks {
         'max' => ZipController::MAX,
         'modifier' => $this->gere() ? Url::fromRoute('partotheque.modifier')->toString() : NULL,
         'supprimer' => $this->gere() && $this->currentUser->hasPermission('delete any partition media') ? Url::fromRoute('partotheque.supprimer')->toString() : NULL,
+        'partager' => $this->gere() && $this->currentUser->hasPermission('share partitions') ? Url::fromRoute('partotheque.partage_creer')->toString() : NULL,
         'retour' => $this->retour(),
         'ids' => implode(',', $ids),
       ],

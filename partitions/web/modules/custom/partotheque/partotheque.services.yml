@@ -22,6 +22,10 @@ services:
       - { name: cache.context }
   Drupal\partotheque\Instruments:
     autowire: true
+  Drupal\partotheque\Zip:
+    autowire: true
+  Drupal\partotheque\Partages:
+    autowire: true
   Drupal\partotheque\Titres:
     autowire: true
   Drupal\partotheque\Concerts:

@@ -20,5 +20,33 @@ function partotheque_schema(): array {
       ],
       'primary key' => ['mid'],
     ],
+    'partotheque_partages' => [
+      'description' => 'Liens de partage : zip téléchargeable sans compte, durée et nombre de téléchargements limités.',
+      'fields' => [
+        'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+        'jeton' => ['type' => 'varchar_ascii', 'length' => 64, 'not null' => TRUE],
+        'libelle' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE, 'default' => ''],
+        'fichier' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE],
+        'partitions' => ['type' => 'text', 'size' => 'medium', 'not null' => TRUE],
+        'nombre' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+        'taille' => ['type' => 'int', 'size' => 'big', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+        'cree' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+        'expire' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+        'max' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 1],
+        'telechargements' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+      ],
+      'primary key' => ['id'],
+      'unique keys' => ['jeton' => ['jeton']],
+    ],
   ];
+}
+
+/**
+ * Table des liens de partage.
+ */
+function partotheque_update_11002(): void {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->tableExists('partotheque_partages')) {
+    $schema->createTable('partotheque_partages', partotheque_schema()['partotheque_partages']);
+  }
 }

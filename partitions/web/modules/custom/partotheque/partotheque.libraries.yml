@@ -26,3 +26,11 @@ tri:
 plage:
   js:
     js/plage.js: {}
+partages:
+  js:
+    js/partages.js: {}
+comptes:
+  js:
+    js/comptes.js: {}
+  dependencies:
+    - partotheque/plage

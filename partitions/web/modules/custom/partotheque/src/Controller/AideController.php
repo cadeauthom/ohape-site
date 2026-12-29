@@ -28,7 +28,7 @@ final class AideController implements ContainerInjectionInterface {
   <h2>Ajouter des partitions</h2>
   <ol>
     <li>Nommez les PDF avec le <strong>titre</strong>, un tiret, puis l’<strong>instrument</strong>.</li>
-    <li>Allez dans <a href="{{ envoi }}">Envoyer des PDF</a> et choisissez les fichiers, {{ max }} au maximum. Un ou deux morceaux à la fois, c’est l’idéal.</li>
+    <li>Allez dans <a href="{{ envoi }}">Envoyer des PDF</a> et choisissez les fichiers. Ils s’affichent ensuite par pages de 50 dans « À valider ».</li>
     <li>Dans <a href="{{ valider }}">À valider</a>, vérifiez le titre et le pupitre proposés, puis validez.</li>
     <li>Dans <a href="{{ concerts }}">Concerts et œuvres</a>, créez ou modifiez le concert et cochez les œuvres de son programme. Les musiciens les voient à ce moment-là. Les œuvres sans concert sont affichées en haut de cette page.</li>
   </ol>
@@ -72,6 +72,9 @@ final class AideController implements ContainerInjectionInterface {
 
   <p>Un concert sans date est permanent : il n’est jamais rangé dans les concerts passés (les cérémonies, par exemple).</p>
 
+  <h2>Liens de partage</h2>
+  <p>Pour donner des partitions à quelqu’un qui n’a pas de compte (chef invité, remplaçant…) : dans <a href="{{ partitions }}">Partitions</a>, cochez-les ou filtrez la liste, puis « Créer un lien de partage ». Choisissez la durée et le nombre de téléchargements, puis envoyez le lien. Toute personne qui a le lien peut télécharger le zip, sans se connecter. La liste des liens est dans <a href="{{ partages }}">Liens de partage</a> : les liens expirés ou épuisés sont effacés automatiquement, et vous pouvez en supprimer un à tout moment.</p>
+
   <h2>Corriger ou supprimer</h2>
   <ul>
     <li><strong>Une partition :</strong> liens « Modifier » et « Supprimer » dans <a href="{{ partitions }}">Partitions</a>. Pour en traiter plusieurs, cochez-les puis « Modifier la sélection » (titre, pupitres) ou « Supprimer la sélection ». Le PDF est effacé aussi, définitivement. Une œuvre qui perd sa dernière partition est supprimée, donc retirée des programmes.</li>
@@ -83,13 +86,13 @@ final class AideController implements ContainerInjectionInterface {
 </div>
 TWIG,
       '#context' => [
-        'max' => EnvoiController::MAX,
         'instruments' => $this->instruments->reconnus(),
         'exemples' => $this->exemples(),
         'contact' => Identite::contact(),
         'envoi' => $url('partotheque.envoi'),
         'valider' => $url('partotheque.valider'),
         'partitions' => $url('view.partitions.page'),
+        'partages' => $url('partotheque.partages'),
         'concerts' => $url('partotheque.concerts'),
       ],
       '#cache' => ['max-age' => 0],

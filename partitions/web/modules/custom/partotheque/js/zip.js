@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const button = form.querySelector('[type="submit"]');
   // « Modifier » et « Supprimer la sélection », pour ceux qui gèrent.
   const actions = [...form.querySelectorAll('[data-selection]')].map((b) => [b, b.value]);
+  const partage = form.querySelector('[data-partage]');
   const note = form.querySelector('[data-zip-note]');
   const boxes = [...document.querySelectorAll('input[name="ids[]"][form="zip"]')];
   // « Tout cocher », dans le titre de la première colonne.
@@ -25,6 +26,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const n = chosen || boxes.length;
     button.value = chosen ? `Télécharger la sélection (${chosen})` : `Tout télécharger (${boxes.length})`;
     button.disabled = n > max;
+    if (partage) {
+      partage.value = chosen ? `Créer un lien de partage (${chosen})` : `Créer un lien de partage (${boxes.length})`;
+      partage.disabled = n > max;
+    }
     actions.forEach(([b, label]) => {
       b.disabled = !chosen || chosen > max;
       b.value = chosen ? `${label} (${chosen})` : label;

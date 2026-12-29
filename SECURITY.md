@@ -17,12 +17,13 @@ une issue publique.
 | PDF hors de la racine web, servis par Drupal après contrôle d'accès | `private/`, `settings.php` (`file_private_path`) |
 | **Une seule règle d'accès** : un musicien ne lit que les partitions **publiées** d'une œuvre au programme d'un **concert activé** | `PartitionHooks::mediaAccess()` (`media_access`) |
 | La même règle pour le PDF seul, la liste et le zip | accès fichier Drupal, `ViewHooks::postExecute()`, `ZipController` |
-| Pages de gestion réservées : toutes les permissions demandées sont requises (`+`) | `ohape_partitions.routing.yml` |
+| Pages de gestion réservées : toutes les permissions demandées sont requises (`+`) | `partotheque.routing.yml` |
 | Jetons CSRF : formulaires Drupal, envoi (`X-CSRF-Token`), zip (champ `jeton`) | `EnvoiController`, `ZipController` |
 | Envoi : extension `.pdf` **et** contenu PDF, noms nettoyés par Drupal | `EnvoiController::fichier()`, `Brouillons::pdf()` |
 | HTTPS forcé, HSTS, `Referrer-Policy`, `noindex`, installeur bloqué | `scaffold/htaccess-*.txt` → `web/.htaccess` |
 | Zips temporaires dans `private/tmp`, pas dans le `/tmp` du mutualisé | `settings.php` (`file_temp_path`) |
 | Pas de journal en base (`dblog` absent), pas de suivi par personne | `config/sync/core.extension.yml` |
+| **Liens de partage** (seule exception au site fermé) : jeton aléatoire de 256 bits, durée (90 jours max) et nombre de téléchargements limités, compteur mis à jour en une requête (pas de dépassement), page puis bouton POST (les aperçus des messageries ne consomment rien), zip hors de tout accès Drupal (`private://partage`, refusé même à l'admin), effacé par le cron à l'expiration ; création réservée à la permission « Créer des liens de partage » (Administrateur, Archiviste) | `Partages`, `PartageController`, `CronHooks` |
 
 Rôles : **Musicien** (lecture), **Archiviste** (partitions, œuvres, concerts ; pas les comptes),
 **Administrateur** (tout). Seul « administer users » permet de créer des comptes ou de changer un rôle.

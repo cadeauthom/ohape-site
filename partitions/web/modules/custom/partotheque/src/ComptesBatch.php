@@ -45,7 +45,9 @@ final class ComptesBatch {
   public static function mail(int $uid, &$context): void {
     $account = \Drupal::entityTypeManager()->getStorage('user')->load($uid);
     if ($account) {
-      $sent = \Drupal::service(NotificationHandler::class)->sendRegisterAdminCreated($account);
+      $notifications = \Drupal::service(NotificationHandler::class);
+      // Jamais connecté : « Votre accès » ; sinon « Votre mot de passe ».
+      $sent = $account->getLastLoginTime() ? $notifications->sendPasswordReset($account) : $notifications->sendRegisterAdminCreated($account);
       $context['results'][$sent ? 'sent' : 'failed'][] = $account->getEmail();
     }
   }

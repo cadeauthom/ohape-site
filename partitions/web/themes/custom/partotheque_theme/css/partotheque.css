@@ -345,7 +345,7 @@ main form.shares .form-wrapper { max-width: none; }
 /* States shown by signs, not colors (the orchestra color can be anything):
    ↪ custom name replacing a default one, → default name gone to another section, ⊘ neutralized. */
 .sections :is(.chip--replaced, .chip--neutral)::before, .sections .chip--replacing .chip__text::before { text-decoration: none; }
-.sections .chip--replaced::before { content: "→"; }
+.sections .chip--replaced::before { content: "↩"; }
 .sections .chip--neutral::before { content: "⊘"; }
 .sections .chip--replacing .chip__text::before { content: "↪"; }
 .sections .chip--custom { border-color: var(--color); color: var(--text); padding: 0 .1rem 0 .5rem; cursor: default; }

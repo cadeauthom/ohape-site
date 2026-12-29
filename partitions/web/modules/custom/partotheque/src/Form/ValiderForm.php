@@ -82,7 +82,10 @@ final class ValiderForm extends FormBase {
       $rows[$id] = [$value, $oeuvre ? (string) $oeuvre->label() : $title];
     }
     uksort($rows, static fn($a, $b) => strnatcasecmp($rows[$a][1], $rows[$b][1]) ?: $a <=> $b);
-    $rows = array_slice($rows, 0, self::MAX, TRUE);
+    // Pages de 50 lignes au plus, sans couper une œuvre (sauf si elle en a plus de 50).
+    $pages = self::pages($rows);
+    $page = min(max(0, $this->getRequest()->query->getInt('page')), count($pages) - 1);
+    $rows = $pages[$page];
 
     $existing = [];
     foreach ($this->titres->oeuvres() as $oeuvre) {
@@ -119,8 +122,25 @@ final class ValiderForm extends FormBase {
       '#type' => 'inline_template',
       '#template' => '<div class="lot" data-lot-barre hidden><span data-lot-compte></span><label>Titre <select data-lot="titre"></select></label><label>Pupitre <select data-lot="pupitre"></select></label></div>',
     ];
-    if ($total > self::MAX) {
-      $form['reste'] = ['#markup' => '<p>Les ' . self::MAX . ' premières partitions sur ' . $total . ' sont affichées. Les suivantes apparaîtront au fur et à mesure.</p>'];
+    if (count($pages) > 1) {
+      $liens = [];
+      foreach ($pages as $n => $lignes) {
+        $premier = reset($lignes)[1] ?: 'Sans titre';
+        $dernier = end($lignes)[1] ?: 'Sans titre';
+        $liens[] = [
+          'n' => $n + 1,
+          'url' => Url::fromRoute('partotheque.valider', [], ['query' => $n ? ['page' => $n] : []])->toString(),
+          'titres' => mb_strimwidth($premier, 0, 18, '…') . ($premier !== $dernier ? ' – ' . mb_strimwidth($dernier, 0, 18, '…') : ''),
+          'nombre' => count($lignes),
+          'actuelle' => $n === $page,
+        ];
+      }
+      $form['reste'] = [
+        '#type' => 'inline_template',
+        '#template' => '<nav class="pages" aria-label="Pages"><span>{{ total }} partitions à valider :</span>{% for l in liens %}{% if l.actuelle %}<strong aria-current="page" title="{{ l.titres }}">{{ l.n }} <small>{{ l.titres }} ({{ l.nombre }})</small></strong>{% else %}<a href="{{ l.url }}" title="{{ l.titres }}">{{ l.n }} <small>{{ l.titres }} ({{ l.nombre }})</small></a>{% endif %}{% endfor %}</nav>',
+        '#context' => ['total' => $total, 'liens' => $liens],
+        '#weight' => -50,
+      ];
     }
 
     $form['lignes'] = [
@@ -161,13 +181,25 @@ final class ValiderForm extends FormBase {
             'texte' => ['#plain_text' => 'Même œuvre que « ' . $cible[1] . ' » ? '],
             'rattacher' => [
               '#type' => 'submit',
-              '#value' => 'Rattacher',
+              '#value' => 'Rattacher à « ' . $cible[1] . ' »',
               '#name' => 'rattacher_' . $id,
-              '#attributes' => ['class' => ['button--small'], 'aria-label' => 'Rattacher ces partitions à « ' . $cible[1] . ' »'],
+              '#attributes' => ['class' => ['button--small']],
               '#limit_validation_errors' => [],
               '#submit' => ['::rattacher'],
               '#groupe' => $membres[$value],
               '#cible' => $cible[0],
+            ],
+            // L'inverse : ce titre-ci est le bon (faute dans l'autre).
+            'garder' => [
+              '#type' => 'submit',
+              '#value' => 'Garder « ' . $title . ' »',
+              '#name' => 'garder_' . $id,
+              '#attributes' => ['class' => ['button--small']],
+              '#limit_validation_errors' => [],
+              '#submit' => ['::garder'],
+              '#groupe' => $membres[$cible[0]] ?? [],
+              '#cible' => $cible[0],
+              '#titre' => $title,
             ],
           ];
         }
@@ -176,6 +208,33 @@ final class ValiderForm extends FormBase {
       $form['lignes'][$id] = $this->row($drafts[$id], $value, $titles, $pupitres) + ['#attributes' => ['data-ligne' => $groupId]];
     }
     return $form;
+  }
+
+  /**
+   * Découpe les lignes (déjà groupées par titre) en pages de self::MAX au plus.
+   *
+   * Une œuvre n'est pas coupée entre deux pages, sauf si elle dépasse à elle seule une page.
+   *
+   * @return array<int, array>
+   */
+  private static function pages(array $rows): array {
+    $groupes = [];
+    foreach ($rows as $id => $row) {
+      $groupes[$row[0]][$id] = $row;
+    }
+    $pages = [[]];
+    foreach ($groupes as $groupe) {
+      foreach (array_chunk($groupe, self::MAX, TRUE) as $morceau) {
+        $courante = &$pages[count($pages) - 1];
+        if ($courante && count($courante) + count($morceau) > self::MAX) {
+          $pages[] = [];
+          $courante = &$pages[count($pages) - 1];
+        }
+        $courante += $morceau;
+        unset($courante);
+      }
+    }
+    return $pages;
   }
 
   /**
@@ -225,6 +284,35 @@ final class ValiderForm extends FormBase {
       $n++;
     }
     $this->messenger()->addStatus($this->formatPlural($n, '1 partition rattachée.', '@count partitions rattachées.') . ' Elles restent à valider.');
+  }
+
+  /**
+   * « Garder » : l'œuvre proche prend ce titre, ou l'autre groupe passe sous ce titre.
+   */
+  public function garder(array &$form, FormStateInterface $form_state): void {
+    $trigger = $form_state->getTriggeringElement();
+    $cible = (string) ($trigger['#cible'] ?? '');
+    $titre = mb_substr(trim((string) ($trigger['#titre'] ?? '')), 0, 255);
+    if ($titre === '') {
+      return;
+    }
+    if (str_starts_with($cible, 'o:') && $oeuvre = $this->entityTypeManager->getStorage('node')->load(substr($cible, 2))) {
+      $ancien = (string) $oeuvre->label();
+      $oeuvre->setTitle($titre)->save();
+      // Les partitions de ce groupe retrouvent l'œuvre par son nouveau titre.
+      $this->messenger()->addStatus("L’œuvre « $ancien » s’appelle maintenant « $titre ». Les partitions restent à valider.");
+      return;
+    }
+    $drafts = $this->drafts();
+    $n = 0;
+    foreach ((array) ($trigger['#groupe'] ?? []) as $id) {
+      $media = $drafts[$id] ?? NULL;
+      if ($media && !$media->isPublished()) {
+        $media->set('field_oeuvre', NULL)->set('field_titre_propose', $titre)->save();
+        $n++;
+      }
+    }
+    $this->messenger()->addStatus($this->formatPlural($n, '1 partition rangée sous « @t ».', '@count partitions rangées sous « @t ».', ['@t' => $titre]) . ' Elles restent à valider.');
   }
 
   private function row(MediaInterface $media, string $title, array $titles, array $pupitres): array {

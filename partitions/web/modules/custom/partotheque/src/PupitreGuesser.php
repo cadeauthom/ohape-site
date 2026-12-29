@@ -133,7 +133,7 @@ final class PupitreGuesser {
       }
     }
     if (!$found) {
-      return ['titre' => implode(' - ', $segments), 'partie' => '', 'pupitres' => []];
+      return ['titre' => implode(' - ', self::sansAuteurs($segments)), 'partie' => '', 'pupitres' => []];
     }
 
     // Dans « Concerto pour clarinette - Tuba », le morceau qui commence par
@@ -197,14 +197,39 @@ final class PupitreGuesser {
       $title = array_filter($title, static fn($text) => $text !== '');
     }
     $part = trim(implode(' ', $part), " \t.,;:-+&/");
+    // L'arrangeur n'est pas une indication de partie.
+    $part = trim(preg_replace('/(^|\s)(arr(angement|gt)?|orch(estration)?|transcr(iption)?|adapt(ation)?)(\.|\s).*$/iu', '', $part));
     if (!str_contains($part, '(')) {
       $part = rtrim($part, ')');
     }
     return [
-      'titre' => implode(' - ', $title),
+      'titre' => implode(' - ', self::sansAuteurs($title)),
       'partie' => mb_strtoupper(mb_substr($part, 0, 1)) . mb_substr($part, 1),
       'pupitres' => array_values(array_unique(array_filter($pupitres, static fn($cle) => $cle !== ''))),
     ];
+  }
+
+  /**
+   * Retire du titre l'arrangeur et le compositeur repérables.
+   *
+   * « Chant des Partisans - Anna Marly - Arr J.M.Ballada » → « Chant des
+   * Partisans » : un morceau qui commence par « Arr », « Orch », « Transcr »…
+   * est retiré avec la suite, et le nom de personne juste avant. Un nom en
+   * initiales (« A.VIVALDI ») est retiré où qu'il soit, sauf en tête.
+   */
+  private static function sansAuteurs(array $title): array {
+    $title = array_values($title);
+    foreach ($title as $i => $morceau) {
+      if ($i > 0 && preg_match('/^(arr(angement|ang[ée]|gt)?|orch(estration)?|transcr(iption|it)?|adapt(ation|[ée])?|harmoni[sz]ation)(\.|\s|$)/iu', $morceau)) {
+        $title = array_slice($title, 0, $i);
+        if ($i > 1 && preg_match('/^\p{Lu}[\p{L}\'’-]+(\s+(de|da|di|van|von|le|la|\p{Lu}[\p{L}\'’-]+)){1,2}$/u', $title[$i - 1])) {
+          array_pop($title);
+        }
+        break;
+      }
+    }
+    $sans = array_filter($title, static fn($morceau, $i) => $i === 0 || !preg_match('/^(\p{L}\.\s?){1,3}\p{L}{2,}$/u', $morceau), ARRAY_FILTER_USE_BOTH);
+    return array_values($sans);
   }
 
   /**

@@ -79,6 +79,10 @@ $cases = [
   // Instrument suivi d'indications, tirets collés : le titre est à la fin.
   '0343-Bass Flut-cb-1-Arpege.pdf' => ['Arpege', 'Bass Flut-cb-1', ['flutes']],
   '10-OVER_THE_RAINBOW-VOCAL_PIANO.pdf' => ['OVER THE RAINBOW', 'VOCAL PIANO', ['other', 'piano']],
+  // Arrangeur et compositeur repérables : retirés du titre.
+  '0227_Chant_des_Partisans-Anna_Marly-Arr_J.M.Ballada.pdf' => ['Chant des Partisans', '', []],
+  'CONCERTO EN UT_A.VIVALDI_Score Vivaldi.pdf' => ['CONCERTO EN UT', 'Score Vivaldi', ['score']],
+  'Marche slave - Tuba - Arr. Dupont.pdf' => ['Marche slave', 'Tuba', ['low_brass']],
   '9-BEAUTY_AND_THE_BEAST-PERCUSSIONS.pdf' => ['BEAUTY AND THE BEAST', 'PERCUSSIONS', ['percussion']],
   '10a-BEAUTY_AND_THE_BEAST-ELECTRIC_BASS.pdf' => ['BEAUTY AND THE BEAST', 'ELECTRIC BASS', ['low_brass']],
   '10c-BEAUTY_AND_THE_BEAST-FLUGEL-HORN1_2.pdf' => ['BEAUTY AND THE BEAST', 'FLUGELHORN1 2', ['trumpets']],

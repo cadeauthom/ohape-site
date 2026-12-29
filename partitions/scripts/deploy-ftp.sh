@@ -1,139 +1,157 @@
 #!/usr/bin/env bash
-# Envoi de la partothèque sur l'hébergement par FTP (lftp), sans SSH.
-#
-#   scripts/deploy-ftp.sh installation --reglages CHEMIN [--dry-run]
-#   scripts/deploy-ftp.sh mise-a-jour [--avec-settings] [--dry-run]
-#
-# installation : premier envoi. Code, configuration, réglages de production
-#   (fichier CHEMIN, envoyé sous web/sites/default/settings.local.php), logo et
-#   favicon (fichiers du premier niveau de web/sites/default/files/), dossiers
-#   private/ et private/tmp/, puis droits en lecture seule. La base s'importe à
-#   part (phpMyAdmin).
-# mise-a-jour : code et configuration seulement ; les fichiers supprimés en
-#   local le sont aussi en ligne. Jamais : private/, web/sites/default/
-#   (réglages et fichiers envoyés). --avec-settings renvoie aussi settings.php.
-# --dry-run : affiche ce qui serait envoyé ou supprimé, sans rien changer.
-#
-# Hôte, utilisateur et dossier : scripts/deploy-ftp.local.conf (ignoré par git),
-# sur le modèle de scripts/deploy-ftp.exemple.conf. Le mot de passe est demandé
-# à chaque fois (ou variable FTP_MOT_DE_PASSE), jamais écrit dans un fichier.
-# Prérequis : lftp (macOS : brew install lftp), et `ddev composer install --no-dev`.
+# Deploy the partothèque to a shared host over FTP (lftp), without SSH.
+# Run `scripts/deploy-ftp.sh --help` for usage.
 
 set -euo pipefail
 
-PROJET="$(cd "$(dirname "$0")/.." && pwd)"
-CONF="$PROJET/scripts/deploy-ftp.local.conf"
+PROJECT="$(cd "$(dirname "$0")/.." && pwd)"
+CONF="$PROJECT/scripts/deploy-ftp.local.conf"
 
 usage() {
-  sed -n '4,5p' "$0" | sed 's/^# *//'
+  cat <<'EOF'
+Usage:
+  scripts/deploy-ftp.sh install --settings FILE [--dry-run]
+  scripts/deploy-ftp.sh update [--with-settings] [--dry-run]
+  scripts/deploy-ftp.sh --help
+
+Commands:
+  install    First upload: code (config/, vendor/, web/, composer.json,
+             composer.lock), the production settings FILE uploaded as
+             web/sites/default/settings.local.php, logo and favicon (top level
+             of web/sites/default/files/), creates private/tmp/, then makes
+             settings.php, settings.local.php (444) and web/sites/default (555)
+             read-only. The database is imported separately (phpMyAdmin).
+  update     Code and configuration only. Files deleted locally are deleted
+             on the server too. Never touches private/ nor web/sites/default/
+             (settings, uploaded files).
+
+Options:
+  --settings FILE   (install) production settings.local.php to upload.
+  --with-settings   (update) also upload web/sites/default/settings.php,
+                    reopening its permissions for the transfer.
+  --dry-run         Show what would be uploaded or deleted; change nothing.
+  -h, --help        Show this help.
+
+Configuration: scripts/deploy-ftp.local.conf (ignored by git), copied from
+scripts/deploy-ftp.example.conf: FTP_HOST, FTP_USER, FTP_DIR, FTP_TLS.
+The password is asked each time (or read from FTP_PASSWORD), never stored.
+
+Requirements: lftp (macOS: brew install lftp), and run
+`ddev composer install --no-dev` first.
+EOF
+  exit "${1:-0}"
+}
+
+fail() {
+  echo "Error: $*" >&2
   exit 1
 }
 
-MODE="${1:-}"
-[ "$MODE" = installation ] || [ "$MODE" = mise-a-jour ] || usage
-shift
-ESSAI=""
-REGLAGES=""
-AVEC_SETTINGS=""
+COMMAND="${1:-}"
+case "$COMMAND" in
+  install|update) shift ;;
+  -h|--help) usage 0 ;;
+  *) usage 1 ;;
+esac
+DRY_RUN=""
+SETTINGS=""
+WITH_SETTINGS=""
 while [ $# -gt 0 ]; do
   case "$1" in
-    --dry-run) ESSAI="--dry-run" ;;
-    --reglages) REGLAGES="${2:-}"; shift ;;
-    --avec-settings) AVEC_SETTINGS=1 ;;
-    *) usage ;;
+    --dry-run) DRY_RUN="--dry-run" ;;
+    --settings) SETTINGS="${2:-}"; shift ;;
+    --with-settings) WITH_SETTINGS=1 ;;
+    -h|--help) usage 0 ;;
+    *) echo "Unknown option: $1" >&2; usage 1 ;;
   esac
   shift
 done
 
-command -v lftp >/dev/null || { echo "lftp introuvable (macOS : brew install lftp)." >&2; exit 1; }
-[ -f "$CONF" ] || { echo "Créer $CONF sur le modèle de scripts/deploy-ftp.exemple.conf." >&2; exit 1; }
+command -v lftp >/dev/null || fail "lftp not found (macOS: brew install lftp)."
+[ -f "$CONF" ] || fail "create $CONF from scripts/deploy-ftp.example.conf."
 # shellcheck source=/dev/null
 . "$CONF"
-: "${FTP_HOTE:?FTP_HOTE manquant dans $CONF}"
-: "${FTP_UTILISATEUR:?FTP_UTILISATEUR manquant dans $CONF}"
-: "${FTP_DOSSIER:?FTP_DOSSIER manquant dans $CONF}"
-FTP_TLS="${FTP_TLS:-oui}"
+: "${FTP_HOST:?FTP_HOST missing in $CONF}"
+: "${FTP_USER:?FTP_USER missing in $CONF}"
+: "${FTP_DIR:?FTP_DIR missing in $CONF}"
+FTP_TLS="${FTP_TLS:-yes}"
 
-# Contrôles avant envoi.
-[ -f "$PROJET/vendor/autoload.php" ] && [ -f "$PROJET/web/core/lib/Drupal.php" ] \
-  || { echo "vendor/ ou web/core/ absent : lancer ddev composer install --no-dev." >&2; exit 1; }
-if [ -d "$PROJET/vendor/phpstan" ] || [ -d "$PROJET/vendor/drupal/coder" ]; then
-  echo "vendor/ contient les outils de développement : lancer d'abord ddev composer install --no-dev." >&2
-  [ -n "$ESSAI" ] || exit 1
+# Checks before uploading anything.
+[ -f "$PROJECT/vendor/autoload.php" ] && [ -f "$PROJECT/web/core/lib/Drupal.php" ] \
+  || fail "vendor/ or web/core/ missing: run ddev composer install --no-dev."
+if [ -d "$PROJECT/vendor/phpstan" ] || [ -d "$PROJECT/vendor/drupal/coder" ]; then
+  echo "vendor/ contains development tools: run ddev composer install --no-dev first." >&2
+  [ -n "$DRY_RUN" ] || exit 1
 fi
-if [ "$MODE" = installation ]; then
-  [ -n "$REGLAGES" ] && [ -f "$REGLAGES" ] || { echo "installation : --reglages CHEMIN du settings.local.php de production." >&2; exit 1; }
-  if grep -q "A_REMPLIR" "$REGLAGES"; then
-    echo "$REGLAGES contient encore des A_REMPLIR." >&2
-    exit 1
-  fi
+if [ "$COMMAND" = install ]; then
+  [ -n "$SETTINGS" ] && [ -f "$SETTINGS" ] || fail "install needs --settings FILE (production settings.local.php)."
+  ! grep -q "A_REMPLIR" "$SETTINGS" || fail "$SETTINGS still contains A_REMPLIR placeholders."
 fi
 
-if [ -z "${FTP_MOT_DE_PASSE:-}" ]; then
-  read -r -s -p "Mot de passe FTP de $FTP_UTILISATEUR : " FTP_MOT_DE_PASSE
+if [ -z "${FTP_PASSWORD:-}" ]; then
+  read -r -s -p "FTP password for $FTP_USER: " FTP_PASSWORD
   echo
 fi
-# lftp le lit dans l'environnement (--env-password) : il n'apparaît pas dans la liste des processus.
-export LFTP_PASSWORD="$FTP_MOT_DE_PASSE"
+# lftp reads it from the environment (--env-password): it never shows in the process list.
+export LFTP_PASSWORD="$FTP_PASSWORD"
 
-# Fichiers jamais envoyés, où qu'ils soient.
-COMMUNS="-X .DS_Store -X .git/ -X .gitignore -X .ddev/"
-# Mise en parallèle, sans toucher aux droits du serveur.
-MIROIR="mirror -R $ESSAI --no-perms --parallel=4 --verbose=1 $COMMUNS"
-SUPPRIMER=""
-[ "$MODE" = mise-a-jour ] && SUPPRIMER="--delete"
+# Never uploaded, wherever they are.
+COMMON="-X .DS_Store -X .git/ -X .gitignore -X .ddev/"
+# Parallel transfers, server permissions left alone.
+MIRROR="mirror -R $DRY_RUN --no-perms --parallel=4 --verbose=1 $COMMON"
+DELETE=""
+[ "$COMMAND" = update ] && DELETE="--delete"
 
+SCRIPT="${TMPDIR:-/tmp}/deploy-ftp.$$.lftp"
+trap 'rm -f "$SCRIPT"' EXIT
 {
   echo "set cmd:fail-exit yes"
   echo "set net:max-retries 3"
   echo "set net:timeout 30"
-  if [ "$FTP_TLS" = oui ]; then
+  if [ "$FTP_TLS" = yes ]; then
     echo "set ftp:ssl-force yes"
     echo "set ftp:ssl-protect-data yes"
   fi
-  echo "open --env-password -u $FTP_UTILISATEUR ftp://$FTP_HOTE"
-  [ -n "$ESSAI" ] || echo "mkdir -p -f $FTP_DOSSIER"
-  echo "cd $FTP_DOSSIER"
+  echo "open --env-password -u $FTP_USER ftp://$FTP_HOST"
+  [ -n "$DRY_RUN" ] || echo "mkdir -p -f $FTP_DIR"
+  echo "cd $FTP_DIR"
 
-  echo "$MIROIR $SUPPRIMER \"$PROJET/config\" config"
-  echo "$MIROIR $SUPPRIMER \"$PROJET/vendor\" vendor"
-  # web/ sans web/sites/default/ (réglages, fichiers envoyés par le site), traité à part.
-  echo "$MIROIR $SUPPRIMER -x ^sites/default/ -x ^sites/simpletest/ \"$PROJET/web\" web"
-  if [ -z "$ESSAI" ]; then
-    echo "put -O . \"$PROJET/composer.json\" \"$PROJET/composer.lock\""
-  fi
+  echo "$MIRROR $DELETE \"$PROJECT/config\" config"
+  echo "$MIRROR $DELETE \"$PROJECT/vendor\" vendor"
+  # web/ without web/sites/default/ (settings, uploaded files), handled below.
+  echo "$MIRROR $DELETE -x ^sites/default/ -x ^sites/simpletest/ \"$PROJECT/web\" web"
+  [ -n "$DRY_RUN" ] || echo "put -O . \"$PROJECT/composer.json\" \"$PROJECT/composer.lock\""
 
-  if [ "$MODE" = installation ]; then
-    echo "$MIROIR -x ^files/ -x ^settings\\.local\\.php\$ -x ^settings\\.ddev\\.php\$ \"$PROJET/web/sites/default\" web/sites/default"
-    # Logo et favicon : premier niveau de files/, sans les sous-dossiers générés (css, js, styles…).
-    echo "$MIROIR --no-recursion -x ^\\.htaccess\$ \"$PROJET/web/sites/default/files\" web/sites/default/files"
-    if [ -z "$ESSAI" ]; then
-      echo "put \"$REGLAGES\" -o web/sites/default/settings.local.php"
+  if [ "$COMMAND" = install ]; then
+    echo "$MIRROR -x ^files/ -x ^settings\\.local\\.php\$ -x ^settings\\.ddev\\.php\$ \"$PROJECT/web/sites/default\" web/sites/default"
+    # Logo and favicon: top level of files/, without generated subfolders (css, js, styles…).
+    echo "$MIRROR --no-recursion -x ^\\.htaccess\$ \"$PROJECT/web/sites/default/files\" web/sites/default/files"
+    if [ -z "$DRY_RUN" ]; then
+      echo "put \"$SETTINGS\" -o web/sites/default/settings.local.php"
       echo "mkdir -p -f private/tmp"
       echo "chmod 444 web/sites/default/settings.php web/sites/default/settings.local.php"
       echo "chmod 555 web/sites/default"
     fi
-  elif [ -n "$AVEC_SETTINGS" ] && [ -z "$ESSAI" ]; then
-    # Le dossier et le fichier sont en lecture seule : ouverts le temps de l'envoi.
+  elif [ -n "$WITH_SETTINGS" ] && [ -z "$DRY_RUN" ]; then
+    # The folder and the file are read-only: opened for the transfer only.
     echo "chmod 755 web/sites/default"
     echo "chmod 644 web/sites/default/settings.php"
-    echo "put \"$PROJET/web/sites/default/settings.php\" -o web/sites/default/settings.php"
+    echo "put \"$PROJECT/web/sites/default/settings.php\" -o web/sites/default/settings.php"
     echo "chmod 444 web/sites/default/settings.php"
     echo "chmod 555 web/sites/default"
   fi
   echo "bye"
-} > "${TMPDIR:-/tmp}/deploy-ftp.$$.lftp"
-trap 'rm -f "${TMPDIR:-/tmp}/deploy-ftp.$$.lftp"' EXIT
+} > "$SCRIPT"
 
-echo "$MODE${ESSAI:+ (essai)} vers $FTP_UTILISATEUR@$FTP_HOTE:$FTP_DOSSIER"
-lftp -f "${TMPDIR:-/tmp}/deploy-ftp.$$.lftp"
+echo "$COMMAND${DRY_RUN:+ (dry run)} to $FTP_USER@$FTP_HOST:$FTP_DIR"
+lftp -f "$SCRIPT"
 
-if [ -z "$ESSAI" ]; then
+if [ -z "$DRY_RUN" ]; then
   echo
-  echo "Envoi terminé. À faire dans le navigateur (partitions/README.md) :"
-  if [ "$MODE" = installation ]; then
-    echo "  importer la base (phpMyAdmin), puis vérifier le site (§2, étapes 6 à 8)."
+  echo "Upload finished. Next steps in the browser (see INSTALL.md):"
+  if [ "$COMMAND" = install ]; then
+    echo "  import the database (phpMyAdmin), then check the site."
   else
-    echo "  /update.php, import de la configuration, vider les caches, fin du mode maintenance (§7)."
+    echo "  /update.php, configuration import, clear caches, leave maintenance mode."
   fi
 fi

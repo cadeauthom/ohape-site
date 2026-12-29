@@ -309,3 +309,9 @@ main form.instruments .form-wrapper { max-width: none; }
 .partages .form-actions .form-item { margin: 0; }
 .partages tr.ferme td { color: var(--muted); }
 .partage form { margin: 1rem 0; }
+/* Pages de « Nouveaux PDF » : 50 lignes au plus, une œuvre n'est pas coupée. */
+.pages { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; margin: .75rem 0; }
+.pages > span { color: var(--muted); margin-right: .3rem; }
+.pages a, .pages strong { padding: .2rem .6rem; border: 1px solid var(--line); border-radius: .3rem; text-decoration: none; }
+.pages strong { border-color: var(--couleur); background: var(--couleur); color: var(--sur-couleur, #111); }
+.pages small { font-weight: 400; opacity: .8; }

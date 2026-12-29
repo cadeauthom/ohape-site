@@ -52,6 +52,8 @@ Deux usages, **deux points d'entrée séparés** :
 - Page Musiciens : cases à cocher + une ligne de boutons (envoyer le lien de connexion, bloquer, débloquer, supprimer),
   toujours après une page de confirmation (`AccountsActionForm`). Pas d'email au déblocage (`notify.status_activated` désactivé).
   Départ d'un musicien → blocage puis suppression (ex. fin de saison).
+  Filtres dans le navigateur (`accounts.js`, gardés pour l'onglet) : rôle, pupitre, connexion (déjà / jamais), recherche sur prénom, nom,
+  identifiant et email à la fois (tous les mots, sans accents) ; « Tout cocher » ne coche que les lignes affichées. Pas de pagination (liste entière).
 - Création en lot (`/manage/musicians/import`) : coller « prénom nom email » ou envoyer un fichier (.xlsx, .ods : première feuille ; CSV, texte ;
   tout autre fichier refusé à la lecture), identifiant automatique
   (prénom, sinon prénom + 1 lettre du nom, puis 2 lettres, puis le nom entier). Liens de connexion renvoyables aux comptes jamais connectés.
@@ -122,6 +124,9 @@ Deux usages, **deux points d'entrée séparés** :
 - Filtres exposés : **Concert** (via la relation Partition → Œuvre → Concerts ; défaut : prochain concert,
   option « tous ») et **Pupitre** (défaut : tous, inclut Autre et Conducteur).
 - Un seul tableau (une colonne déjà choisie dans un filtre n'est pas répétée) : titre, pupitre, **nom du fichier tel quel** (aucun libellé interprété) ; tri par titre puis pupitre.
+- **Tableaux triables** en cliquant l'en-tête (`sort.js`, dans le navigateur, à égalité l'ordre précédent est gardé ; `Sortable` pour les vues) :
+  Partitions (titre, pupitre, téléchargements), Musiciens (prénom, nom, pupitre, rôle, accès, dernière connexion), Partages (pour qui, taille,
+  dates, téléchargements), Pupitres (pupitre, partitions), œuvres de Programmes. Un pupitre se trie dans l'ordre de la partition (poids).
 - Œuvre choisie, ou au programme du concert choisi, sans partition pour ce choix : ligne grisée « Rien pour ce pupitre » / « Aucune partition ».
 - **Vue musicien** (archiviste et admin) : **par défaut**, sur les pages de consultation (`ViewMode::BROWSING` : liste, Programmes, zip), ils voient
   le site comme un musicien ; « Passer en édition » (bandeau) montre tout, choix gardé dans la session jusqu'à la déconnexion
@@ -191,8 +196,9 @@ Deux usages, **deux points d'entrée séparés** :
 - Pas d'onglet Aide : l'aide de l'archiviste est dans `partitions/help/fr/archiviste.md` (un dossier par langue) ; la liste des
   textes français du code dans `partitions/translations/strings-fr.md`. Doc : `partitions/README.md`, `INSTALL.md`, `CONFIGURATION.md`, `SECURITY.md`.
 - Menu de gestion (`MenuHooks`) : onglet de la page ouverte en surbrillance (pastille de la couleur de l'orchestre) (sous-pages comprises), titre de page masqué
-  visuellement quand il répète l'onglet, pastille sur « Import ».
-- Administration : barre **Navigation** (couleurs sombres en thème sombre, variables `--drupal-admin-color-*` du thème) et thème **Default Admin** (remplacent Toolbar et Claro, obsolètes en 11.5) ;
+  visuellement quand il répète l'onglet, pastille sur « Import ». Les onglets ne bougent jamais : chacun a la largeur de son texte en gras
+  (`.tab::after`), l'en-tête a toujours la largeur de la page la plus large (84rem) et le contenu part du même bord gauche.
+- Administration : barre **Navigation** (couleurs sombres en thème sombre, variables `--drupal-admin-color-*` du thème, y compris la barre « Déplier la barre latérale » des écrans étroits) et thème **Default Admin** (remplacent Toolbar et Claro, obsolètes en 11.5) ;
   `enable_html5_validation = FALSE` (futur défaut de Drupal 12) ; `settings.php`/`settings.local.php` en 444, `web/sites/default` en 555.
 
 ---

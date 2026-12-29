@@ -58,9 +58,14 @@ final class MenuHooks {
         $attributes['aria-current'] = 'page';
         $url->setOption('attributes', $attributes);
       }
+      // The label keeps the width of its bold version (CSS .tab::after): the
+      // open tab, in bold, does not push the following ones.
+      $label = htmlspecialchars((string) $item['title']);
+      $html = '<span class="tab" data-label="' . $label . '">' . $label . '</span>';
       if ($route === 'partotheque.import' && $n = $this->drafts->count()) {
-        $item['title'] = Markup::create(htmlspecialchars((string) $item['title']) . ' <span class="badge" title="' . $n . ' partition(s) à valider">' . $n . '</span>');
+        $html .= ' <span class="badge" title="' . $n . ' partition(s) à valider">' . $n . '</span>';
       }
+      $item['title'] = Markup::create($html);
     }
   }
 

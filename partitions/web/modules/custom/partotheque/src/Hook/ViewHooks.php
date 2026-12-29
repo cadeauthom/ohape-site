@@ -14,6 +14,7 @@ use Drupal\Core\Template\Attribute;
 use Drupal\Core\Url;
 use Drupal\media\MediaInterface;
 use Drupal\partotheque\Concerts;
+use Drupal\partotheque\Sortable;
 use Drupal\partotheque\Controller\ZipController;
 use Drupal\partotheque\ViewMode;
 use Drupal\user\UserDataInterface;
@@ -221,7 +222,18 @@ final class ViewHooks {
   #[Hook('preprocess_views_view_table')]
   public function preprocessTable(array &$variables): void {
     $view = $variables['view'];
-    if (!in_array($view->id(), self::VIEWS, TRUE) || !$variables['rows'] || !$nothing = $this->nothing($view)) {
+    if (!in_array($view->id(), self::VIEWS, TRUE) || !$variables['rows']) {
+      return;
+    }
+    // Sort by clicking the title, section or downloads header (sort.js); a
+    // section sorts in score order, the first one for several sections.
+    $values = [];
+    foreach ($view->result as $i => $row) {
+      $weights = array_map(static fn($term) => (int) $term->getWeight(), $row->_entity->get('field_sections')->referencedEntities());
+      $values[$i] = ['field_sections' => $weights ? min($weights) : 9999];
+    }
+    Sortable::table($variables, ['title' => 'text', 'field_sections' => 'number', 'downloads' => 'number'], $values);
+    if (!$nothing = $this->nothing($view)) {
       return;
     }
     $text = $this->nothingText($view);

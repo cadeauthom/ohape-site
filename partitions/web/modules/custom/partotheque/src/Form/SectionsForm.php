@@ -36,6 +36,7 @@ final class SectionsForm extends FormBase {
   public function buildForm(array $form, FormStateInterface $form_state): array {
     $form['#attributes']['class'][] = 'sections';
     $form['#attached']['library'][] = 'partotheque/sections';
+    $form['#attached']['library'][] = 'partotheque/sort';
     $form['help'] = [
       '#markup' => '<p>Quand un PDF est envoyé, le site cherche un nom d’instrument dans le nom du fichier pour choisir le pupitre.</p>'
         . '<p>Un nom manque ? Ajoutez-le dans « Personnalisés » de son pupitre. Exemple : « tambour » sur la ligne Percussions, et « Carmen - Tambour 1.pdf » ira dans Percussions. '
@@ -47,7 +48,8 @@ final class SectionsForm extends FormBase {
     $form['sections'] = [
       '#type' => 'table',
       '#tree' => TRUE,
-      '#header' => ['Pupitre', 'Noms d’instruments', 'Partitions'],
+      // Score order (sections file) at first; Pupitre and Partitions sortable (sort.js).
+      '#header' => [['data' => 'Pupitre', 'data-sort' => 'text'], 'Noms d’instruments', ['data' => 'Partitions', 'data-sort' => 'number']],
       '#empty' => 'Aucun pupitre : videz les caches pour appliquer la liste des pupitres.',
     ];
     $rows = $this->sections->recognized();

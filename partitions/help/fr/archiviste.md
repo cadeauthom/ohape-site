@@ -12,6 +12,10 @@ Mode d'emploi de la partothèque pour les archivistes et les administrateurs.
 4. Dans l'onglet « Programmes », créez ou modifiez le concert et cochez les œuvres de son programme. Les
    musiciens les voient à ce moment-là. Les œuvres sans concert sont affichées en haut de cette page.
 
+Dans les tableaux (Partitions, Programmes, Musiciens, Partages, Pupitres), un clic sur un en-tête marqué ↕ trie
+la liste, un second clic l’inverse. Les lignes à égalité gardent l’ordre précédent : triez par titre puis par pupitre,
+et chaque pupitre reste rangé par titre.
+
 ## Bien nommer les fichiers
 
 Exemples avec la liste de pupitres par défaut (harmonie) :

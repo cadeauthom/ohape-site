@@ -52,11 +52,12 @@ final class SharesForm extends FormBase {
       $total += (int) $link->size;
       $options[$id] = [
         '#attributes' => ['id' => 'link-' . substr($link->token, 0, 8), 'class' => [$open ? 'open' : 'closed']],
-        'label' => ['data' => $this->content($link)],
-        'size' => ByteSizeMarkup::create((int) $link->size),
-        'created' => $this->dateFormatter->format((int) $link->created, 'custom', 'd/m/Y'),
-        'expires' => $this->dateFormatter->format(Shares::lastDay($link), 'custom', 'd/m/Y'),
-        'downloads' => $link->downloads . ' / ' . $link->max,
+        // data-sort-value: what sort.js compares, when the text is not enough.
+        'label' => ['data' => $this->content($link), 'data-sort-value' => (string) $link->label],
+        'size' => ['data' => ByteSizeMarkup::create((int) $link->size), 'data-sort-value' => (int) $link->size],
+        'created' => ['data' => $this->dateFormatter->format((int) $link->created, 'custom', 'd/m/Y'), 'data-sort-value' => (int) $link->created],
+        'expires' => ['data' => $this->dateFormatter->format(Shares::lastDay($link), 'custom', 'd/m/Y'), 'data-sort-value' => Shares::lastDay($link)],
+        'downloads' => ['data' => $link->downloads . ' / ' . $link->max, 'data-sort-value' => (int) $link->downloads],
         'link' => ['data' => $open ? [
           '#type' => 'inline_template',
           '#template' => '<span class="copy"><input type="text" readonly value="{{ url }}" aria-label="Lien pour {{ name }}" data-copy><button type="button" class="button button--small" data-copy-button>Copier</button></span>',
@@ -95,11 +96,11 @@ final class SharesForm extends FormBase {
       '#type' => 'tableselect',
       // Header classes: column widths (CSS, fixed-layout table).
       '#header' => [
-        'label' => ['data' => 'Pour qui, partitions', 'class' => ['col-who']],
-        'size' => ['data' => 'Taille', 'class' => ['col-size']],
-        'created' => ['data' => 'Créé le', 'class' => ['col-created']],
-        'expires' => ['data' => 'Valable jusqu’au', 'class' => ['col-expires']],
-        'downloads' => ['data' => 'Téléchargements', 'class' => ['col-downloads']],
+        'label' => ['data' => 'Pour qui, partitions', 'class' => ['col-who'], 'data-sort' => 'text'],
+        'size' => ['data' => 'Taille', 'class' => ['col-size'], 'data-sort' => 'number'],
+        'created' => ['data' => 'Créé le', 'class' => ['col-created'], 'data-sort' => 'number'],
+        'expires' => ['data' => 'Valable jusqu’au', 'class' => ['col-expires'], 'data-sort' => 'number'],
+        'downloads' => ['data' => 'Téléchargements', 'class' => ['col-downloads'], 'data-sort' => 'number'],
         'link' => ['data' => 'Lien', 'class' => ['col-link']],
       ],
       '#options' => $options,
@@ -119,6 +120,7 @@ final class SharesForm extends FormBase {
       '#submit' => ['::cleanup'],
     ];
     $form['#attached']['library'][] = 'partotheque/shares';
+    $form['#attached']['library'][] = 'partotheque/sort';
     return $form;
   }
 

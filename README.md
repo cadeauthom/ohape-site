@@ -19,9 +19,9 @@ règlent dans `settings.local.php`, jamais versionné (`partitions/CONFIGURATION
 des pupitres se choisit à l'installation : harmonie, orchestre symphonique, brass band, ou un fichier propre
 (« Pupitres et instruments »).
 
-Le site est en français uniquement ; les textes écrits dans le code sont listés dans
-[`partitions/traduction/textes-fr.md`](partitions/traduction/textes-fr.md), pour préparer une traduction ; l'aide
-des archivistes est en Markdown dans [`partitions/aide/`](partitions/aide/README.md).
+Le site est en français uniquement (le code, la configuration et les URL sont en anglais) ; les textes écrits dans le code sont listés dans
+[`partitions/translations/strings-fr.md`](partitions/translations/strings-fr.md), pour préparer une traduction ; l'aide
+des archivistes est en Markdown dans [`partitions/help/`](partitions/help/README.md).
 
 Les informations propres à un orchestre (adresses réelles, comptes, relevé de l'hébergement) se gardent hors de git,
 par exemple dans un fichier `CLAUDE.local.md` (ignoré par `.gitignore`).

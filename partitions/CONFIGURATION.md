@@ -9,18 +9,18 @@ courant du site en ligne. Installation et mises à jour : [`INSTALL.md`](INSTALL
 
 Le code partagé ne contient ni nom d'orchestre, ni logo, ni couleur, ni adresse : sans réglage, le site
 est neutre (gris, sans logo). Chaque orchestre les règle à l'installation dans **`settings.local.php`**
-(modèle : [`scaffold/settings.local.exemple.php`](scaffold/settings.local.exemple.php), fin du fichier) :
+(modèle : [`scaffold/settings.local.example.php`](scaffold/settings.local.example.php), fin du fichier) :
 
 ```php
 $settings['partotheque'] = [
-  'orchestre' => 'Harmonie de Exemple-sur-Loire',  // bandeau, note sur les données, mot de passe
+  'orchestra' => 'Harmonie de Exemple-sur-Loire',  // bandeau, note sur les données, mot de passe
   'contact' => 'contact@exemple.org',              // page de connexion, emails
-  'couleur' => '#2a6f97',                          // les autres teintes en sont déduites
+  'color' => '#2a6f97',                            // les autres teintes en sont déduites
   'logo' => 'sites/default/files/logo.png',        // depuis web/
   'favicon' => 'sites/default/files/favicon.png',  // icône de l'onglet (ico, png, svg, gif), facultatif
-  'hebergeur' => 'OVHcloud',                       // note sur les données
-  'pupitres' => 'harmonie',                        // §3 : harmonie, orchestre-symphonique, brass-band
-  'partage_place' => 1,                            // place des zips des liens de partage, en Go (1 par défaut)
+  'host' => 'OVHcloud',                            // note sur les données
+  'sections' => 'wind-band',                       // §3 : wind-band, symphony-orchestra, brass-band
+  'share_space_gb' => 1,                           // place des zips des liens de partage, en Go (1 par défaut)
 ];
 $config['system.site']['name'] = 'Partothèque Harmonie de Exemple';   // titre des pages et des emails
 $config['system.site']['mail'] = 'site@exemple.org';                  // adresse d'envoi des emails
@@ -46,10 +46,10 @@ s'il n'est pas sauvegardé.
 |---|---|---|
 | Code (module `partotheque`, thème `partotheque_theme`) | `web/modules/custom/`, `web/themes/custom/` | oui |
 | Configuration (types de contenu, champs, vues, rôles…) | `config/sync/` | oui |
-| **Listes de pupitres fournies** (§3) | [`web/modules/custom/partotheque/pupitres/`](web/modules/custom/partotheque/pupitres/) | **oui** |
+| **Listes de pupitres fournies** (§3) | [`web/modules/custom/partotheque/sections/`](web/modules/custom/partotheque/sections/) | **oui** |
 | Concerts, œuvres, partitions (fiches), comptes, noms d'instruments ajoutés sur le site | base de données | non |
-| PDF des partitions | `private/partitions/` | non (jamais) |
-| Zips temporaires et zips des liens de partage | `private/tmp/`, `private/partage/` | non (jetables, effacés par le cron) |
+| PDF des partitions | `private/sheets/` | non (jamais) |
+| Zips temporaires et zips des liens de partage | `private/tmp/`, `private/shares/` | non (jetables, effacés par le cron) |
 | Identifiants de la base de prod, `hash_salt` | `web/sites/default/settings.local.php` (sur le serveur) | non (jamais) |
 | Identité de l'orchestre : nom, contact, couleur, logo, favicon, pupitres (§1) | `settings.local.php` ; logo et favicon dans `web/sites/default/files/` | non (jamais) |
 
@@ -58,14 +58,14 @@ s'il n'est pas sauvegardé.
 ## 3. Pupitres et instruments
 
 ### Choisir la liste à l'installation
-Le réglage `'pupitres'` (§1) choisit la liste des pupitres de l'orchestre :
+Le réglage `'sections'` (§1) choisit la liste des pupitres de l'orchestre :
 
 | Réglage | Fichier | Pupitres |
 |---|---|---|
-| `harmonie` (par défaut) | [`pupitres/harmonie.yml`](web/modules/custom/partotheque/pupitres/harmonie.yml) | Flûtes, Hautbois, Basson, Clarinettes, Saxophones, Trompettes, Cors, Trombones, Basses/Euphoniums, Percussions, Piano, Conducteur, Autre |
-| `orchestre-symphonique` | [`pupitres/orchestre-symphonique.yml`](web/modules/custom/partotheque/pupitres/orchestre-symphonique.yml) | Violons, Altos, Violoncelles, Contrebasses, Flûtes, Hautbois, Clarinettes, Bassons, Cuivres, Percussions, Conducteur, Autre |
-| `brass-band` | [`pupitres/brass-band.yml`](web/modules/custom/partotheque/pupitres/brass-band.yml) | Cornets, Bugle, Saxhorns, Euphoniums, Trombones, Tubas, Percussions, Conducteur, Autre |
-| chemin d'un fichier, par ex. `pupitres.yml` | fichier propre, dans le dossier du projet (hors de `web/`), même format | au choix |
+| `wind-band` (par défaut, harmonie) | [`sections/wind-band.yml`](web/modules/custom/partotheque/sections/wind-band.yml) | Flûtes, Hautbois, Basson, Clarinettes, Saxophones, Trompettes, Cors, Trombones, Basses/Euphoniums, Percussions, Piano, Conducteur, Autre |
+| `symphony-orchestra` | [`sections/symphony-orchestra.yml`](web/modules/custom/partotheque/sections/symphony-orchestra.yml) | Violons, Altos, Violoncelles, Contrebasses, Flûtes, Hautbois, Clarinettes, Bassons, Cuivres, Percussions, Conducteur, Autre |
+| `brass-band` | [`sections/brass-band.yml`](web/modules/custom/partotheque/sections/brass-band.yml) | Cornets, Bugle, Saxhorns, Euphoniums, Trombones, Tubas, Percussions, Conducteur, Autre |
+| chemin d'un fichier, par ex. `sections.yml` | fichier propre, dans le dossier du projet (hors de `web/`), même format | au choix |
 
 Le site s'aligne sur la liste choisie **à chaque vidage des caches** (`/update.php`, « Configuration >
 Performance > Vider les caches », `ddev drush cr`) **et après chaque import de configuration**. Une base
@@ -78,18 +78,18 @@ Pour chaque pupitre, dans l'ordre d'affichage du site :
 
 ```yaml
 low_brass:
-  nom: Basses/Euphoniums
+  name: Basses/Euphoniums
   instruments: [tuba, euphonium, baritone, alto_horn, double_bass, bass_guitar]
-  ajouts: [hélicon]
+  extra: [hélicon]
 ```
 
 - **La clé** (`low_brass:`) : identifiant interne, en minuscules sans accent. Ne plus la changer une fois
   le site en service (elle relie la base et le fichier).
-- **`nom`** : le nom affiché aux musiciens, libre (changer de langue ou d'orthographe = changer `nom:`).
+- **`name`** : le nom affiché aux musiciens, libre (changer de langue ou d'orthographe = changer `name:`).
 - **`instruments`** : les instruments reconnus dans les noms de fichiers qui vont dans ce pupitre (clés
   ci-dessous). Un instrument absent de la liste est quand même repéré (le titre est bien coupé), mais le
   pupitre reste à choisir à la main dans « Import ».
-- **`ajouts`** : d'autres noms à reconnaître dans les noms de fichiers, propres à l'orchestre.
+- **`extra`** : d'autres noms à reconnaître dans les noms de fichiers, propres à l'orchestre.
 - Le pupitre **`other`** (fourre-tout) est obligatoire et vient en dernier.
 
 Instruments reconnus (clé : noms reconnus dans les fichiers, sans tenir compte des majuscules, des
@@ -127,14 +127,14 @@ accents ni des pluriels) :
 | `extra_parts` | parties additionnelles, parties supplémentaires |
 
 La liste complète est sur la page **Gestion > Pupitres** du site et dans
-[`PupitreGuesser.php`](web/modules/custom/partotheque/src/PupitreGuesser.php) (`INSTRUMENTS`).
+[`SectionGuesser.php`](web/modules/custom/partotheque/src/SectionGuesser.php) (`INSTRUMENTS`).
 
 ### Ajouter des noms d'instruments
 - **Sur le site**, page **Gestion > Pupitres**, champ « Personnalisés » du pupitre : effet immédiat, gardé en
   base (jamais effacé par l'alignement), propre à ce site. Un nom personnalisé passe avant les noms par défaut
   (code et fichier) : écrit dans un autre pupitre, il y déplace l'instrument (avertissement, sans blocage) ;
   « -nom » (un clic sur le nom par défaut) le neutralise : l'instrument est repéré, le pupitre reste à choisir.
-- **Dans le fichier**, `ajouts: [...]` du bon pupitre : versionné, partagé, retrouvé après une
+- **Dans le fichier**, `extra: [...]` du bon pupitre : versionné, partagé, retrouvé après une
   réinstallation. Un nom ajouté sur le site puis recopié dans le fichier n'est pas compté deux fois.
 
 Dans les deux cas : inutile d'écrire les pluriels en « s », les majuscules ou les accents ; un nom d'une seule
@@ -142,13 +142,13 @@ lettre ou écrit dans deux pupitres est refusé (dans le fichier, un nom déjà 
 encore sans pupitre sont relues aussitôt ; les partitions déjà classées ne changent pas.
 
 ### Modifier ou créer un fichier
-1. Partir de la liste fournie la plus proche, copiée dans le dossier du projet (par ex. `pupitres.yml`),
-   et la désigner dans le réglage `'pupitres'`. Ajouter un pupitre = un nouveau bloc avant `other` ;
+1. Partir de la liste fournie la plus proche, copiée dans le dossier du projet (par ex. `sections.yml`),
+   et la désigner dans le réglage `'sections'`. Ajouter un pupitre = un nouveau bloc avant `other` ;
    changer l'ordre = déplacer le bloc ; retirer un pupitre = supprimer son bloc (il est supprimé du site
    s'il n'a ni partition ni musicien, sinon gardé en fin de liste avec un avertissement).
 2. Vérifier (dans `partitions/`) :
    ```
-   ddev exec php web/modules/custom/partotheque/tests/pupitres.php pupitres.yml
+   ddev exec php web/modules/custom/partotheque/tests/sections.php sections.yml
    ```
    Sans argument, le script vérifie les trois listes fournies. Chaque ligne `KO` dit quoi corriger ; il
    signale aussi les instruments rangés nulle part.
@@ -177,6 +177,6 @@ jour de sécurité. Rien à configurer ; pour un site peu visité, on peut aussi
 dans Configuration > Système > Cron depuis un planificateur externe.
 
 ### Place occupée
-Les PDF dans `private/partitions/`. Un zip téléchargé par un musicien est effacé dès la fin du téléchargement ;
-ceux des liens de partage (300 Mo au plus chacun, 1 Go en tout par défaut, réglage `partage_place` en Go) jusqu'à l'expiration du lien : la page Partages
+Les PDF dans `private/sheets/`. Un zip téléchargé par un musicien est effacé dès la fin du téléchargement ;
+ceux des liens de partage (300 Mo au plus chacun, 1 Go en tout par défaut, réglage `share_space_gb` en Go) jusqu'à l'expiration du lien : la page Partages
 affiche la place qu'ils occupent. Supprimer une partition supprime aussi les liens qui la contiennent.

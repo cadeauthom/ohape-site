@@ -46,30 +46,31 @@ Deux usages, **deux points d'entrée séparés** :
   - `Musicien` : lecture de toutes les partitions (pas de restriction par pupitre, tout le monde voit tout).
   - `Archiviste` : création/modif des œuvres, partitions, termes Concert.
   - `Administrateur` : tout, gestion des comptes.
-  - Un seul de ces trois rôles par compte (boutons radio, `FormHooks::roleUnique`) ; plus le rôle complémentaire `partage`
-    (permission « Créer des liens de partage »), ajouté à un musicien par la case « Peut créer des liens de partage » du compte.
+  - Un seul de ces trois rôles par compte (boutons radio, `FormHooks::singleRole`) ; plus le rôle complémentaire `sharer`
+    (permission « Créer des liens de partage », `share sheets`), ajouté à un musicien par la case « Peut créer des liens de partage » du compte.
 - Couper un accès = bloquer le compte (statut « bloqué », effet immédiat).
 - Page Musiciens : cases à cocher + une ligne de boutons (envoyer le lien de connexion, bloquer, débloquer, supprimer),
-  toujours après une page de confirmation (`ComptesActionForm`). Pas d'email au déblocage (`notify.status_activated` désactivé).
+  toujours après une page de confirmation (`AccountsActionForm`). Pas d'email au déblocage (`notify.status_activated` désactivé).
   Départ d'un musicien → blocage puis suppression (ex. fin de saison).
-- Création en lot (`/gestion/musiciens/importer`) : coller « prénom nom email » ou envoyer un fichier (.xlsx, .ods : première feuille ; CSV, texte ;
+- Création en lot (`/manage/musicians/import`) : coller « prénom nom email » ou envoyer un fichier (.xlsx, .ods : première feuille ; CSV, texte ;
   tout autre fichier refusé à la lecture), identifiant automatique
   (prénom, sinon prénom + 1 lettre du nom, puis 2 lettres, puis le nom entier). Liens de connexion renvoyables aux comptes jamais connectés.
-- **Pupitre par défaut** (`field_pupitre`, facultatif) : rempli par le musicien dans son compte (page ouverte par le premier lien),
+- **Pupitre par défaut** (`field_section`, facultatif) : rempli par le musicien dans son compte (page ouverte par le premier lien),
   il présélectionne le filtre Pupitre de la liste des partitions.
-- **Mot de passe** (`MotDePasse.php`, imposé par le serveur) : 8 caractères minimum avec minuscule, majuscule et chiffre, ni prénom, nom, identifiant ou nom de l'orchestre,
+- **Mot de passe** (`PasswordRules.php`, imposé par le serveur) : 8 caractères minimum avec minuscule, majuscule et chiffre, ni prénom, nom, identifiant ou nom de l'orchestre,
   ni mot trop courant. Drupal bloque déjà les essais (5 erreurs par compte en 6 h).
 - Données par compte : prénom, nom, pupitre, identifiant, email (reset mot de passe), mot de passe haché.
-- Page « Mon compte » (`FormHooks::ordre`) : identifiant (une seule fois, titre de page « Mon compte »), cadre « Email et mot de passe »
+- Pages du compte hors de `/user` (`RouteSubscriber`) : `/login`, `/password`, `/logout`, `/reset/…`, `/account`.
+- Page « Mon compte » (`FormHooks::userForm`) : identifiant (une seule fois, titre de page « Mon compte »), cadre « Email et mot de passe »
   (mot de passe actuel, email, nouveau mot de passe), rôle (liste déroulante), puis prénom, nom, pupitre, thème (liste déroulante, gardé dans le navigateur).
-- Onglets de gestion, des noms courts : Partitions · Programmes · Import · Musiciens · Partages · Pupitres (URL inchangées).
+- Onglets de gestion, des noms courts : Partitions · Programmes · Import · Musiciens · Partages · Pupitres (`/sheets`, `/programs`, `/manage/import`, `/manage/musicians`, `/manage/shares`, `/manage/sections`).
 - Drupal garde aussi la date de **dernière visite** (`access`) : mentionnée dans la note RGPD.
 - **Date de dernière connexion CONSERVÉE** (choix explicite, Drupal la stocke par défaut) :
   vérifier que les comptes sont utilisés, purger les inactifs. À mentionner dans la note RGPD.
 - Emails envoyés par Drupal depuis l'adresse d'envoi (`system.site.mail`) ; contact affiché aux musiciens : réglage `contact` (`settings.local.php`).
 
 ### RGPD — ne pas tracer l'usage
-- **Aucun suivi des téléchargements par personne** : seulement un nombre total par partition (table `partotheque_telechargements`,
+- **Aucun suivi des téléchargements par personne** : seulement un nombre total par partition (table `partotheque_downloads`,
   ni compte ni date ; visible des archivistes et de l'admin). Pas de module Statistics, pas d'analytics, pas de tracker.
 - **Désinstaller `dblog`** (journal en base qui enregistre notamment les ouvertures de session)
   ou le limiter fortement ; pas de syslog applicatif.
@@ -93,7 +94,7 @@ Deux usages, **deux points d'entrée séparés** :
   Flûtes, Hautbois, Basson, Clarinettes (toutes), Saxophones (tous), Trompettes, Cors, Trombones,
   Basses/Euphoniums (tuba, basse, contrebasse, euphonium, saxhorn, baryton), Percussions, Piano, **Conducteur**, **Autre**.
   (Conducteur séparé de Autre : c'est la partie la plus cherchée.)
-- Vocabulaire **Concert** : nom + date (vide = **permanent**, ex. « Cérémonies ») + **activé** (`field_actif`) ; programme coché dans le formulaire du concert
+- Vocabulaire **Concert** : nom + date (vide = **permanent**, ex. « Cérémonies ») + **activé** (`field_active`) ; programme coché dans le formulaire du concert
   (enregistré dans `field_concerts` de l'œuvre). **Les musiciens ne voient que les œuvres d'un concert activé ou marquées visibles** (`field_visible`, « Visible sans concert »),
   PDF compris ; l'archiviste et l'admin voient tout.
 - Type de contenu **Œuvre** : titre,
@@ -112,35 +113,35 @@ Deux usages, **deux points d'entrée séparés** :
 
 ### Vue musicien (Views)
 - Une page (page d'accueil de la partothèque) listant les médias Partition.
-- **Page Programmes** (`/concerts`, pour tous) : nom, date et programme de chaque concert, à venir puis passés ; les musiciens ne voient
+- **Page Programmes** (`/programs`, pour tous) : nom, date et programme de chaque concert, à venir puis passés ; les musiciens ne voient
   que les concerts activés ; l'archiviste a en plus l'état, « Modifier », les **œuvres sans concert** et le tableau de toutes les œuvres, triable par titre (il n'y a plus de page Œuvres séparée) ; ce tableau modifie plusieurs œuvres à la fois (ajouter à / retirer d'un concert, rendre visible, cacher) et les musiciens ont une section « Autres œuvres disponibles ».
 - Filtres exposés : **Concert** (via la relation Partition → Œuvre → Concerts ; défaut : prochain concert,
   option « tous ») et **Pupitre** (défaut : tous, inclut Autre et Conducteur).
 - Un seul tableau (une colonne déjà choisie dans un filtre n'est pas répétée) : titre, pupitre, **nom du fichier tel quel** (aucun libellé interprété) ; tri par titre puis pupitre.
 - Œuvre choisie, ou au programme du concert choisi, sans partition pour ce choix : ligne grisée « Rien pour ce pupitre » / « Aucune partition ».
-- **Vue musicien** (archiviste et admin) : **par défaut**, sur les pages de consultation (`Vue::CONSULTATION` : liste, Concerts, zip), ils voient
+- **Vue musicien** (archiviste et admin) : **par défaut**, sur les pages de consultation (`ViewMode::BROWSING` : liste, Programmes, zip), ils voient
   le site comme un musicien ; « Passer en édition » (bandeau) montre tout, choix gardé dans la session jusqu'à la déconnexion
-  (contexte de cache `partotheque_vue`). Les pages de gestion sont toujours en édition.
+  (contexte de cache `partotheque_view_mode`). Les pages de gestion sont toujours en édition.
 - Téléchargement en zip de la sélection ou de toute la liste (200 partitions / 300 Mo max) ; compte +1 pour chaque partition du zip.
   Zip fabriqué dans `private/tmp/`, effacé à la fin de la requête ; le cron efface ceux de plus d'une heure.
-- **Liens de partage** (`/gestion/partage`, permission « Créer des liens de partage » : Administrateur, Archiviste, rôle `partage`) : depuis la liste,
-  « Créer un lien de partage » fabrique le zip une fois (`private/partage/`, 1 Go en tout par défaut, réglage `partage_place` en Go), lien `/partage/{jeton}` ouvert **sans compte**, durée
+- **Liens de partage** (`/manage/shares`, permission « Créer des liens de partage » : Administrateur, Archiviste, rôle `sharer`) : depuis la liste,
+  « Créer un lien de partage » fabrique le zip une fois (`private/shares/`, 1 Go en tout par défaut, réglage `share_space_gb` en Go), lien `/share/{token}` ouvert **sans compte**, durée
   (8 jours par défaut, 15 au plus, jusqu'à minuit du dernier jour ; « Prolonger » repart d'aujourd'hui) et nombre de téléchargements (2 par défaut ; « Autoriser » en redonne à partir de ceux déjà faits) limités ; actions par lot dans une barre collée en haut ; compte +1 par partition à chaque téléchargement ; liens expirés ou épuisés
   effacés par le cron avec leur zip, ainsi que ceux qui contiennent une partition supprimée ; suppression manuelle possible. Liste : taille, noms des PDF (sans lien), bouton « Copier » du lien.
-  Table `partotheque_partages` (ni personne ni date de téléchargement). Note RGPD sur la page du lien.
+  Table `partotheque_shares` (ni personne ni date de téléchargement). Note RGPD sur la page du lien.
 
 ### Saisie archiviste
 - Créer l'œuvre (et le terme Concert si nouveau), cocher les concerts.
-- **Envoi des PDF** (en haut de « Import » ; `/gestion/envoyer` y redirige ; module `partotheque`, sans module contrib, sans limite de nombre, un fichier par requête ; tableau par pages de 50 (navigation « ‹ 1 2 … 8 › » centrée avant et après le tableau, « 51–100 / 101 » à gauche) lignes navigables, sans couper une œuvre sauf si elle dépasse 50) : chaque fichier devient une
+- **Envoi des PDF** (en haut de « Import » ; `/manage/upload` y redirige ; module `partotheque`, sans module contrib, sans limite de nombre, un fichier par requête ; tableau par pages de 50 (navigation « ‹ 1 2 … 8 › » centrée avant et après le tableau, « 51–100 / 101 » à gauche) lignes navigables, sans couper une œuvre sauf si elle dépasse 50) : chaque fichier devient une
   Partition **non publiée**, invisible pour les musiciens. Titre, partie et pupitre sont lus dans le nom du fichier.
-- **Import** (`/gestion/valider`, onglet avec une pastille : nombre de partitions à valider) : tableau prérempli (titre, pupitre ; pas de concert à cette étape), modifiable et validable par ligne ou
-  par lot. Un nouveau titre très proche d'une œuvre ou d'un autre nouveau titre (`PupitreGuesser::proches` : sans numéros ni articles,
+- **Import** (`/manage/import`, onglet avec une pastille : nombre de partitions à valider) : tableau prérempli (titre, pupitre ; pas de concert à cette étape), modifiable et validable par ligne ou
+  par lot. Un nouveau titre très proche d'une œuvre ou d'un autre nouveau titre (`SectionGuesser::similar` : sans numéros ni articles,
   l'un contenant l'autre, ou une ou deux lettres d'écart) affiche « Même œuvre que … ? », « Rattacher à … » et l'inverse « Garder … » (renomme l'œuvre existante, ou range l'autre groupe sous ce titre). Valider publie et crée l'œuvre si besoin ; elle devient visible une fois au programme d'un concert activé.
-  Le lien nom de fichier → œuvre est gardé dans l'œuvre (`field_noms_fichiers`) et réutilisé aux envois suivants.
-- **PDF du dossier absents de la base** (`/gestion/dossier`, lien dans « Import » ; le dossier n'est lu qu'à ce moment) : à ajouter ou supprimer ; permet de déposer
-  un gros lot par FTP dans `private/partitions/`.
-- **Modifier la sélection** (`/gestion/partitions/modifier`) : change l'œuvre et/ou les pupitres des partitions cochées ;
-  mêmes règles que « Import » (œuvre existante ou nouveau titre, `Titres::rattacher`).
+  Le lien nom de fichier → œuvre est gardé dans l'œuvre (`field_file_names`) et réutilisé aux envois suivants.
+- **PDF du dossier absents de la base** (`/manage/folder`, lien dans « Import » ; le dossier n'est lu qu'à ce moment) : à ajouter ou supprimer ; permet de déposer
+  un gros lot par FTP dans `private/sheets/`.
+- **Modifier la sélection** (`/manage/sheets/edit`) : change l'œuvre et/ou les pupitres des partitions cochées ;
+  mêmes règles que « Import » (œuvre existante ou nouveau titre, `Titles::attach`).
 - **Suppressions** : supprimer une partition (lien par ligne ou sélection, dans la liste) supprime son PDF ;
   une œuvre qui perd sa dernière partition est supprimée ; supprimer une œuvre supprime ses partitions (la confirmation
   annonce le nombre de PDF) ; supprimer un compte ne supprime jamais de partitions ; supprimer un concert propose de supprimer
@@ -149,20 +150,20 @@ Deux usages, **deux points d'entrée séparés** :
   le déduire du nom de fichier via une table d'alias
   (« clar », « cl. », « clarinette » → Clarinettes ; « tuba », « euph », « saxhorn » → Basses/Euphoniums ;
   « cond », « conducteur », « score » → Conducteur…). Harpe, violoncelle, guitare… → **Autre**.
-  **Favicon** facultatif (réglage `favicon`). **Pupitres : fichier choisi à l'installation** (réglage `pupitres` de `settings.local.php`) parmi
-  `partotheque/pupitres/harmonie.yml` (défaut), `orchestre-symphonique.yml`, `brass-band.yml`, ou un fichier propre.
-  Le code ne connaît que des **instruments** (`PupitreGuesser::INSTRUMENTS`, clés anglaises : flute, cornet, viola…) ; chaque
-  pupitre du fichier a une clé fixe (`field_cle`), un `nom` affiché, ses `instruments` et des `ajouts`. Seul `other` est
+  **Favicon** facultatif (réglage `favicon`). **Pupitres : fichier choisi à l'installation** (réglage `sections` de `settings.local.php`) parmi
+  `partotheque/sections/wind-band.yml` (défaut), `symphony-orchestra.yml`, `brass-band.yml`, ou un fichier propre.
+  Le code ne connaît que des **instruments** (`SectionGuesser::INSTRUMENTS`, clés anglaises : flute, cornet, viola…) ; chaque
+  pupitre du fichier a une clé fixe (`field_key`), un `name` affiché, ses `instruments` et des `extra`. Seul `other` est
   obligatoire (dernier). Un instrument rangé nulle part est repéré (titre bien coupé) mais laisse le pupitre à choisir.
-  Le site aligne les termes Pupitre dessus à chaque vidage des caches et après chaque import de config (`PupitresFichier`,
-  carte instrument → pupitre gardée dans l'état `partotheque.carte`) ; un fichier en erreur ne change rien ; un pupitre
-  retiré n'est supprimé que s'il est inutilisé. Sur `/gestion/instruments`, l'admin peut ajouter d'autres noms
-  d'instruments à un pupitre (« Personnalisés », en cases, `field_alias_site`, en base, jamais touché par l'alignement) ;
+  Le site aligne les termes Pupitre dessus à chaque vidage des caches et après chaque import de config (`SectionsFile`,
+  carte instrument → pupitre gardée dans l'état `partotheque.section_map`) ; un fichier en erreur ne change rien ; un pupitre
+  retiré n'est supprimé que s'il est inutilisé. Sur `/manage/sections`, l'admin peut ajouter d'autres noms
+  d'instruments à un pupitre (« Personnalisés », en cases, `field_site_aliases`, en base, jamais touché par l'alignement) ;
   ils passent avant les noms par défaut (avertissement, nom par défaut barré « → pupitre ») ; « -nom » (clic sur un nom par défaut)
   le neutralise (instrument repéré, pupitre à choisir ; nom par défaut seulement barré, pas de case). Remplacer, neutraliser ou
   rétablir un défaut depuis « Personnalisés » demande une confirmation dans la ligne. Orgue, célesta (`organ`) et synthé (`synth`) dans Autre ; « clavier » (singulier) en Piano, « claviers » (pluriel, claviers de percussion) en Percussions. Un nom déjà par défaut dans le même pupitre est refusé ; cases sans libellé (infobulles), bleu pour un remplacement, gris barré pour une neutralisation. Vérifier les fichiers avec
-  `tests/pupitres.php` (et la lecture des noms avec `tests/guesser.php`) avant chaque déploiement.
-  Titre sans arrangeur ni compositeur repérables (`PupitreGuesser::sansAuteurs` : morceau commençant par « Arr », « Orch »,
+  `tests/sections.php` (et la lecture des noms avec `tests/guesser.php`) avant chaque déploiement.
+  Titre sans arrangeur ni compositeur repérables (`SectionGuesser::withoutAuthors` : morceau commençant par « Arr », « Orch »,
   « Transcr », « Adapt » retiré avec la suite et le nom de personne juste avant ; nom en initiales « A.VIVALDI » retiré).
   Une abréviation d'une ou deux lettres collée à l'instrument sans « + », « & », « / » ou « et » est une indication de la
   partie, pas un 2e instrument (« 0343-Bass Flut-cb-1-Arpege » → Flûtes, titre « Arpege »).
@@ -175,8 +176,8 @@ Deux usages, **deux points d'entrée séparés** :
   ne suffit pas.
 - `update` (core) : alerte de sécurité par email à l'adresse réglée dans `settings.local.php` ; envoie à drupal.org la version et les modules, rien sur les personnes.
 - Désinstallés : dblog, statistics, history (suivi de lecture des contenus), search si inutile.
-- Pas d'onglet Aide : l'aide de l'archiviste est dans `partitions/aide/fr/archiviste.md` (un dossier par langue) ; la liste des
-  textes français du code dans `partitions/traduction/textes-fr.md`. Doc : `partitions/README.md`, `INSTALL.md`, `CONFIGURATION.md`, `SECURITY.md`.
+- Pas d'onglet Aide : l'aide de l'archiviste est dans `partitions/help/fr/archiviste.md` (un dossier par langue) ; la liste des
+  textes français du code dans `partitions/translations/strings-fr.md`. Doc : `partitions/README.md`, `INSTALL.md`, `CONFIGURATION.md`, `SECURITY.md`.
 - Menu de gestion (`MenuHooks`) : onglet de la page ouverte en surbrillance (pastille de la couleur de l'orchestre) (sous-pages comprises), titre de page masqué
   visuellement quand il répète l'onglet, pastille sur « Import ».
 - Administration : barre **Navigation** (couleurs sombres en thème sombre, variables `--drupal-admin-color-*` du thème) et thème **Default Admin** (remplacent Toolbar et Claro, obsolètes en 11.5) ;
@@ -291,14 +292,19 @@ vignettes répétées, navigation dupliquée).
   (client MariaDB 11.8 du conteneur web) ; sans lui `drush sql:*` et `site:install` échouent.
 - Projet DDEV `partotheque` (http://partotheque.ddev.site:30000). Emails locaux : jamais envoyés, interceptés par
   **Mailpit** (`ddev mailpit`, http://partotheque.ddev.site:8025), toutes adresses acceptées.
+- Langues : code, commentaires, config (noms machine, champs, rôles), URL, noms de fichiers et de dossiers en **anglais** ;
+  seuls les textes affichés et la documentation sont en français.
 - Messages de commit : une ligne, en français, sans `Co-Authored-By`.
 
 ### Déploiement (FTP en ligne de commande)
-- `partitions/scripts/deploy-ftp.sh` (lftp) : `install --settings FICHIER` puis `update` (miroir avec suppression ; `--with-settings` si `settings.php` a changé),
-  `--dry-run` ; hôte, utilisateur et dossier dans `scripts/deploy-ftp.local.conf` (ignoré par git, `*.local.conf`), mot de passe demandé.
+- **Déploiement par étiquette git** : `partitions/scripts/deploy-ftp.sh` (lftp) : `install TAG --settings FICHIER` puis `update TAG`
+  (miroir avec suppression ; `--with-settings` si `settings.php` a changé), `version` (version en ligne), `--dry-run` ;
+  hôte, utilisateur et dossier dans `scripts/deploy-ftp.local.conf` (ignoré par git, `*.local.conf`), mot de passe demandé.
   Procédure : `partitions/INSTALL.md` §1 et §2. FileZilla reste possible à la main.
-- Avant envoi : `composer install --no-dev` en local (vendor et contrib doivent être envoyés, le mutualisé
-  ne lance pas composer) ; le script refuse un `vendor/` avec les outils de développement.
+- Jamais la copie de travail : le script extrait l'étiquette dans `.deploy/TAG/` (ignoré par git) et y lance `composer install --no-dev`
+  dans DDEV (vendor et contrib doivent être envoyés, le mutualisé ne lance pas composer). Il dépose en dernier un fichier `VERSION`
+  à côté de `web/` (étiquette, commit, date ; « Version de la partothèque » du rapport d'état, `VersionHooks`) ; `install` refuse
+  s'il y a déjà une version, `update` refuse la même étiquette ou une plus ancienne (`--force` pour passer outre).
 - **Ne jamais écraser** sur le serveur : `settings.local.php` de prod, `web/sites/default/files/`, `private/`
   (le script ne touche jamais `private/` ni `web/sites/default/` en mise à jour).
 - Après envoi : mises à jour de base + import de config (`drush deploy` si SSH, sinon `/update.php`

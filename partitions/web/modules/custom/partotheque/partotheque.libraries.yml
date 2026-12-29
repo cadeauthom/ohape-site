@@ -1,42 +1,42 @@
-filtres:
+filters:
   js:
-    js/filtres.js: {}
-envoi:
+    js/filters.js: {}
+upload:
   js:
-    js/envoi.js: {}
+    js/upload.js: {}
   dependencies:
     - core/drupalSettings
 zip:
   js:
     js/zip.js: {}
   dependencies:
-    - partotheque/plage
-valider:
+    - partotheque/range
+import:
   js:
-    js/valider.js: {}
+    js/import.js: {}
   dependencies:
     - core/drupalSettings
-    - partotheque/plage
-programme:
+    - partotheque/range
+program:
   js:
-    js/programme.js: {}
-tri:
+    js/program.js: {}
+sort:
   js:
-    js/tri.js: {}
-plage:
+    js/sort.js: {}
+range:
   js:
-    js/plage.js: {}
-partages:
+    js/range.js: {}
+shares:
   js:
-    js/partages.js: {}
-oeuvres:
+    js/shares.js: {}
+pieces:
   js:
-    js/oeuvres.js: {}
-comptes:
+    js/pieces.js: {}
+accounts:
   js:
-    js/comptes.js: {}
+    js/accounts.js: {}
   dependencies:
-    - partotheque/plage
-instruments:
+    - partotheque/range
+sections:
   js:
-    js/instruments.js: {}
+    js/sections.js: {}

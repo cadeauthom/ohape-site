@@ -7,49 +7,49 @@ namespace Drupal\partotheque;
 use Drupal\Core\Batch\BatchBuilder;
 
 /**
- * Suppression d'un concert par étapes : un programme peut avoir 500 PDF.
+ * Deletes a concert in steps: a program can have 500 PDFs.
  *
- * Le concert part en dernier : en cas d'arrêt, on peut recommencer.
+ * The concert goes last: if interrupted, it can be started again.
  */
 final class ConcertsBatch {
 
-  private const LOT = 25;
+  private const BATCH = 25;
 
-  public static function suppression(int $concert, bool $programme): array {
+  public static function batchDelete(int $concert, bool $program): array {
     $batch = (new BatchBuilder())->setTitle('Suppression du concert')->setFinishCallback([self::class, 'finished']);
-    foreach (\Drupal::service(Concerts::class)->programme($concert) as $id => $oeuvre) {
-      $batch->addOperation([self::class, 'oeuvre'], [(int) $id, $concert, $programme]);
+    foreach (\Drupal::service(Concerts::class)->program($concert) as $id => $piece) {
+      $batch->addOperation([self::class, 'piece'], [(int) $id, $concert, $program]);
     }
     $batch->addOperation([self::class, 'concert'], [$concert]);
     return $batch->toArray();
   }
 
-  public static function oeuvre(int $id, int $concert, bool $delete, &$context): void {
+  public static function piece(int $id, int $concert, bool $delete, &$context): void {
     $entities = \Drupal::entityTypeManager();
     $concerts = \Drupal::service(Concerts::class);
-    $oeuvre = $entities->getStorage('node')->load($id);
-    if (!$oeuvre) {
+    $piece = $entities->getStorage('node')->load($id);
+    if (!$piece) {
       return;
     }
-    $others = array_filter($oeuvre->get('field_concerts')->referencedEntities(), static fn($c) => (int) $c->id() !== $concert);
+    $others = array_filter($piece->get('field_concerts')->referencedEntities(), static fn($c) => (int) $c->id() !== $concert);
     if (!$delete || $others) {
-      $concerts->programmer($oeuvre, $concert, FALSE);
+      $concerts->schedule($piece, $concert, FALSE);
       return;
     }
-    $ids = $concerts->partitions($id);
+    $ids = $concerts->sheets($id);
     $context['sandbox']['total'] ??= count($ids);
-    $lot = array_slice($ids, 0, self::LOT);
+    $batch = array_slice($ids, 0, self::BATCH);
     $media = $entities->getStorage('media');
-    // Le PDF part avec sa partition.
-    $media->delete($media->loadMultiple($lot));
-    $context['results']['partitions'] = ($context['results']['partitions'] ?? 0) + count($lot);
-    if (count($ids) > count($lot)) {
-      $context['finished'] = 1 - (count($ids) - count($lot)) / ($context['sandbox']['total'] + 1);
+    // The PDF goes with its sheet.
+    $media->delete($media->loadMultiple($batch));
+    $context['results']['sheets'] = ($context['results']['sheets'] ?? 0) + count($batch);
+    if (count($ids) > count($batch)) {
+      $context['finished'] = 1 - (count($ids) - count($batch)) / ($context['sandbox']['total'] + 1);
       return;
     }
-    // Déjà partie avec sa dernière partition, si elle en avait.
+    // Already gone with its last sheet, if it had any.
     $entities->getStorage('node')->load($id)?->delete();
-    $context['results']['oeuvres'] = ($context['results']['oeuvres'] ?? 0) + 1;
+    $context['results']['pieces'] = ($context['results']['pieces'] ?? 0) + 1;
   }
 
   public static function concert(int $id, &$context): void {
@@ -65,8 +65,8 @@ final class ConcertsBatch {
       \Drupal::messenger()->addError('La suppression s’est arrêtée en route. Recommencez pour la terminer.');
       return;
     }
-    $n = $results['oeuvres'] ?? 0;
-    $p = $results['partitions'] ?? 0;
+    $n = $results['pieces'] ?? 0;
+    $p = $results['sheets'] ?? 0;
     \Drupal::messenger()->addStatus('Concert « ' . $results['concert'] . ' » supprimé'
       . ($n ? ', avec ' . ($n > 1 ? "$n œuvres" : '1 œuvre') . ' et ' . ($p > 1 ? "$p partitions" : "$p partition") : '') . '.');
   }

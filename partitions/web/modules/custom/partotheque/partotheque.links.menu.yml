@@ -1,38 +1,38 @@
-# Chaque lien n'apparaît que si la personne a le droit d'ouvrir la page.
-partotheque.partitions:
+# Each link only shows if the user may open the page.
+partotheque.sheets:
   title: 'Partitions'
   title_context: 'partotheque'
   menu_name: main
-  route_name: view.partitions.page
+  route_name: view.sheets.page
   weight: 0
-partotheque.concerts:
+partotheque.programs:
   title: 'Programmes'
   title_context: 'partotheque'
   menu_name: main
-  route_name: partotheque.concerts
+  route_name: partotheque.programs
   weight: 2
-# Pastille : nombre de partitions à valider (MenuHooks).
-partotheque.verifier:
+# Badge: number of sheets to validate (MenuHooks).
+partotheque.import_tab:
   title: 'Import'
   title_context: 'partotheque'
   menu_name: main
-  route_name: partotheque.valider
+  route_name: partotheque.import
   weight: 4
-partotheque.musiciens:
+partotheque.musicians:
   title: 'Musiciens'
   title_context: 'partotheque'
   menu_name: main
-  route_name: view.musiciens.page
+  route_name: view.musicians.page
   weight: 5
-partotheque.partages:
+partotheque.shares:
   title: 'Partages'
   title_context: 'partotheque'
   menu_name: main
-  route_name: partotheque.partages
+  route_name: partotheque.shares
   weight: 6
-partotheque.instruments:
+partotheque.sections:
   title: 'Pupitres'
   title_context: 'partotheque'
   menu_name: main
-  route_name: partotheque.instruments
+  route_name: partotheque.sections
   weight: 7

@@ -1,6 +1,6 @@
 {
     "name": "partotheque/partotheque",
-    "description": "Partothèque : partitions en ligne pour les musiciens d'un orchestre (Drupal)",
+    "description": "Partothèque: sheet music online for the musicians of an orchestra (Drupal)",
     "type": "project",
     "license": "GPL-2.0-or-later",
     "authors": [

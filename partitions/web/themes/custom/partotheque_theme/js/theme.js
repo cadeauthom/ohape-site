@@ -1,6 +1,6 @@
 /**
- * Choix du thème : auto (réglage de l'appareil), clair ou sombre.
- * Chargé dans <head> pour éviter un flash. Le choix reste dans le navigateur.
+ * Theme choice: auto (device setting), light or dark.
+ * Loaded in <head> to avoid a flash. The choice stays in the browser.
  */
 (() => {
   const KEY = 'partotheque-theme';
@@ -9,7 +9,7 @@
   let mode = 'auto';
   try {
     mode = localStorage.getItem(KEY) || 'auto';
-  } catch (e) { /* Stockage refusé : on reste en auto. */ }
+  } catch (e) { /* Storage refused: stay on auto. */ }
   if (!MODES[mode]) mode = 'auto';
   const apply = () => {
     if (mode === 'auto') root.removeAttribute('data-theme');
@@ -21,22 +21,22 @@
     try {
       if (mode === 'auto') localStorage.removeItem(KEY);
       else localStorage.setItem(KEY, mode);
-    } catch (e) { /* Non mémorisé. */ }
+    } catch (e) { /* Not remembered. */ }
     apply();
   };
 
   document.addEventListener('DOMContentLoaded', () => {
-    // Mon compte : menu déroulant.
+    // My account: drop-down list.
     const select = document.querySelector('[data-theme-select]');
     if (select) {
       select.value = mode;
-      select.closest('.theme-choix').hidden = false;
+      select.closest('.theme-choice').hidden = false;
       select.addEventListener('change', () => {
         mode = MODES[select.value] ? select.value : 'auto';
         save();
       });
     }
-    // Page de connexion : bouton qui passe d'un mode au suivant.
+    // Login page: button that cycles through the modes.
     const button = document.querySelector('[data-theme-toggle]');
     if (button) {
       const label = () => { button.textContent = `Thème : ${MODES[mode]}`; };

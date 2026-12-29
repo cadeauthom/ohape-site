@@ -1,0 +1,20 @@
+uuid: cd3a6018-a73b-4946-97f8-0541de6626de
+langcode: fr
+status: true
+dependencies:
+  module:
+    - partotheque
+  theme:
+    - partotheque_theme
+id: partotheque_account
+theme: partotheque_theme
+region: account
+weight: 0
+provider: null
+plugin: partotheque_account
+settings:
+  id: partotheque_account
+  label: Compte
+  label_display: '0'
+  provider: partotheque
+visibility: {  }

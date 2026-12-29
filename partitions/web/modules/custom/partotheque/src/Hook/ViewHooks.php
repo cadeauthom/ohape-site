@@ -15,17 +15,17 @@ use Drupal\Core\Url;
 use Drupal\media\MediaInterface;
 use Drupal\partotheque\Concerts;
 use Drupal\partotheque\Controller\ZipController;
-use Drupal\partotheque\Vue;
+use Drupal\partotheque\ViewMode;
 use Drupal\views\Plugin\views\query\QueryPluginBase;
 use Drupal\views\ViewExecutable;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Valeurs par défaut, tri et liens des listes de partitions.
+ * Defaults, sorting and links of the sheet lists.
  */
 final class ViewHooks {
 
-  private const VIEWS = ['partitions'];
+  private const VIEWS = ['sheets'];
 
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
@@ -33,21 +33,21 @@ final class ViewHooks {
     private readonly AccountInterface $currentUser,
     #[Autowire(service: 'csrf_token')]
     private readonly CsrfTokenGenerator $csrfToken,
-    private readonly Vue $vue,
+    private readonly ViewMode $viewMode,
   ) {}
 
   /**
-   * Nombre de téléchargements, disponible comme colonne des listes.
+   * Download count, available as a list column.
    */
   #[Hook('views_data')]
   public function viewsData(): array {
     return [
-      'partotheque_telechargements' => [
+      'partotheque_downloads' => [
         'table' => [
           'group' => 'Partition',
           'join' => ['media_field_data' => ['left_field' => 'mid', 'field' => 'mid']],
         ],
-        'nombre' => [
+        'count' => [
           'title' => 'Téléchargements',
           'help' => 'Nombre de fois où le PDF a été téléchargé.',
           'field' => ['id' => 'numeric'],
@@ -57,63 +57,63 @@ final class ViewHooks {
   }
 
   /**
-   * Sans choix : prochain concert, et pupitre de la personne.
+   * Without a choice: next concert, and the person's section.
    *
-   * Si ce pupitre n'a rien à jouer ici, tous les pupitres plutôt qu'une liste vide.
+   * If this section has nothing to play here, all sections rather than an empty list.
    */
   #[Hook('views_pre_view')]
   public function preView(ViewExecutable $view): void {
     $input = $view->getExposedInput();
-    if ($view->id() !== 'partitions') {
+    if ($view->id() !== 'sheets') {
       return;
     }
-    // La liste dépend de la date et de la personne.
+    // The list depends on the date and the person.
     $view->element['#cache']['max-age'] = 0;
     $input += ['concert' => $this->concerts->next() ?? 'All'];
-    if (!isset($input['pupitre'])) {
-      $pupitre = $this->pupitre();
-      $input['pupitre'] = $pupitre && $this->concerts->jouePar($pupitre, $input['concert'], $input['titre'] ?? 'All') ? $pupitre : 'All';
+    if (!isset($input['section'])) {
+      $section = $this->section();
+      $input['section'] = $section && $this->concerts->playedBy($section, $input['concert'], $input['title'] ?? 'All') ? $section : 'All';
     }
     $view->setExposedInput($input);
-    // Colonne utile à ceux qui gèrent les partitions, pas aux musiciens.
-    if (!$this->gere()) {
-      $view->removeHandler($view->current_display, 'field', 'telechargements');
-      // Archiviste en vue musicien : pas de lien « Modifier ».
+    // Column useful to those who manage sheets, not to musicians.
+    if (!$this->manages()) {
+      $view->removeHandler($view->current_display, 'field', 'downloads');
+      // Archivist in musician view: no "Modifier" link.
       $view->removeHandler($view->current_display, 'field', 'edit_media');
     }
-    // Déjà affiché dans le filtre : inutile de le répéter à chaque ligne.
-    $titre = $input['titre'] ?? 'All';
-    if (is_scalar($titre) && isset($this->titles('All')[$titre])) {
+    // Already shown in the filter: no need to repeat it on every row.
+    $title = $input['title'] ?? 'All';
+    if (is_scalar($title) && isset($this->titles('All')[$title])) {
       $view->removeHandler($view->current_display, 'field', 'title');
     }
-    if (is_scalar($input['pupitre']) && ctype_digit((string) $input['pupitre'])) {
-      $view->removeHandler($view->current_display, 'field', 'field_pupitres');
+    if (is_scalar($input['section']) && ctype_digit((string) $input['section'])) {
+      $view->removeHandler($view->current_display, 'field', 'field_sections');
     }
   }
 
   /**
-   * Trie par œuvre, puis ordre du premier pupitre, puis nom de fichier.
+   * Sorts by piece, then order of the first section, then file name.
    *
-   * Fait ici et non en SQL : une partition à plusieurs pupitres
-   * apparaîtrait sinon plusieurs fois.
+   * Done here and not in SQL: a sheet with several sections would otherwise
+   * appear several times.
    */
   #[Hook('views_post_execute')]
   public function postExecute(ViewExecutable $view): void {
     if (!in_array($view->id(), self::VIEWS, TRUE)) {
       return;
     }
-    // Concerts désactivés : seuls ceux qui gèrent les partitions les voient.
+    // Disabled concerts: only those who manage sheets see them.
     $view->result = array_values(array_filter($view->result, static fn($row) => $row->_entity->access('view')));
     $keys = [];
     foreach ($view->result as $i => $row) {
       $media = $row->_entity;
       $weights = array_map(
         static fn($term) => (int) $term->getWeight(),
-        $media->get('field_pupitres')->referencedEntities(),
+        $media->get('field_sections')->referencedEntities(),
       );
       $keys[$i] = [
-        (string) $media->get('field_oeuvre')->entity?->label(),
-        (int) $media->get('field_oeuvre')->target_id,
+        (string) $media->get('field_piece')->entity?->label(),
+        (int) $media->get('field_piece')->target_id,
         $weights ? min($weights) : PHP_INT_MAX,
         (string) $media->label(),
       ];
@@ -129,28 +129,28 @@ final class ViewHooks {
   }
 
   /**
-   * Case à cocher dans la première colonne ; le nom du fichier ouvre le PDF.
+   * Checkbox in the first column; the file name opens the PDF.
    */
   #[Hook('preprocess_views_view_field')]
   public function preprocessField(array &$variables): void {
-    if ($variables['view']->id() === 'musiciens' && $variables['field']->field === 'login' && !$variables['row']->_entity->getLastLoginTime()) {
+    if ($variables['view']->id() === 'musicians' && $variables['field']->field === 'login' && !$variables['row']->_entity->getLastLoginTime()) {
       $variables['output'] = 'Jamais';
       return;
     }
     $field = $variables['field']->field;
-    if ($variables['view']->id() === 'partitions' && $field === 'edit_media' && $this->gere() && $variables['row']->_entity->access('delete')) {
+    if ($variables['view']->id() === 'sheets' && $field === 'edit_media' && $this->manages() && $variables['row']->_entity->access('delete')) {
       $variables['output'] = [
         '#type' => 'inline_template',
-        '#template' => '{{ modifier }} <a class="supprimer" href="{{ url }}" aria-label="Supprimer {{ nom }}">Supprimer</a>',
+        '#template' => '{{ edit }} <a class="delete-link" href="{{ url }}" aria-label="Supprimer {{ name }}">Supprimer</a>',
         '#context' => [
-          'modifier' => $variables['output'],
-          'nom' => $variables['row']->_entity->label(),
-          'url' => Url::fromRoute('partotheque.supprimer', [], ['query' => ['ids' => [$variables['row']->_entity->id()], 'destination' => $this->retour()]])->toString(),
+          'edit' => $variables['output'],
+          'name' => $variables['row']->_entity->label(),
+          'url' => Url::fromRoute('partotheque.delete_sheets', [], ['query' => ['ids' => [$variables['row']->_entity->id()], 'destination' => $this->back()]])->toString(),
         ],
       ];
       return;
     }
-    if (!in_array($variables['view']->id(), self::VIEWS, TRUE) || !in_array($field, ['title', 'field_pupitres', 'name'], TRUE)) {
+    if (!in_array($variables['view']->id(), self::VIEWS, TRUE) || !in_array($field, ['title', 'field_sections', 'name'], TRUE)) {
       return;
     }
     $media = $variables['row']->_entity;
@@ -165,15 +165,15 @@ final class ViewHooks {
     }
     $variables['output'] = [
       '#type' => 'inline_template',
-      '#template' => '<input type="checkbox" form="zip" name="ids[]" value="{{ id }}" aria-label="Sélectionner {{ nom }}">{{ contenu }}',
-      '#context' => ['id' => $media->id(), 'nom' => $file->getFilename(), 'contenu' => $variables['output']],
+      '#template' => '<input type="checkbox" form="zip" name="ids[]" value="{{ id }}" aria-label="Sélectionner {{ name }}">{{ content }}',
+      '#context' => ['id' => $media->id(), 'name' => $file->getFilename(), 'content' => $variables['output']],
     ];
   }
 
   /**
-   * Rappel du pupitre et bouton de téléchargement groupé, entre les filtres et la liste.
+   * Section reminder and grouped download button, between the filters and the list.
    *
-   * En POST : la liste choisie n'apparaît pas dans les journaux du serveur.
+   * By POST: the chosen list does not appear in the server logs.
    */
   #[Hook('preprocess_views_view')]
   public function preprocessView(array &$variables): void {
@@ -183,27 +183,27 @@ final class ViewHooks {
       return;
     }
     $ids = array_map(static fn($row) => $row->_entity->id(), $view->result);
-    // Liste vide : les œuvres sans partition sont quand même nommées.
-    if (!$view->result && $rien = $this->rien($view)) {
+    // Empty list: pieces without sheets are still named.
+    if (!$view->result && $nothing = $this->nothing($view)) {
       $variables['empty'] = [
         '#type' => 'inline_template',
-        '#template' => '<table class="rien"><tbody>{% for t in titres %}<tr class="rien"><td>{{ t }}</td><td><em>{{ texte }}</em></td></tr>{% endfor %}</tbody></table>',
-        '#context' => ['titres' => array_values($rien), 'texte' => $this->texteRien($view)],
+        '#template' => '<table class="nothing"><tbody>{% for t in titles %}<tr class="nothing"><td>{{ t }}</td><td><em>{{ text }}</em></td></tr>{% endfor %}</tbody></table>',
+        '#context' => ['titles' => array_values($nothing), 'text' => $this->nothingText($view)],
       ];
     }
     $variables['attachment_before'] = [
       '#type' => 'inline_template',
-      '#template' => '{% if compte %}<p class="description"><a href="{{ compte }}">Indiquez votre pupitre</a> dans votre compte pour voir directement vos partitions.</p>{% endif %}{% if ids %}<form id="zip" class="zip" method="post" action="{{ url }}" data-max="{{ max }}"><input type="hidden" name="tout" value="{{ ids }}"><input type="hidden" name="jeton" value="{{ jeton }}"><input type="submit" class="button--secondary" value="Télécharger (zip)">{% if modifier or supprimer %}<input type="hidden" name="destination" value="{{ retour }}">{% endif %}{% if modifier %}<input type="submit" class="button--secondary" value="Modifier la sélection" formaction="{{ modifier }}" formmethod="get" data-selection>{% endif %}{% if partager %}<input type="submit" class="button--secondary" value="Créer un lien de partage" formaction="{{ partager }}" formmethod="get" data-partage>{% endif %}{% if supprimer %}<input type="submit" class="button--danger" value="Supprimer la sélection" formaction="{{ supprimer }}" formmethod="get" data-selection>{% endif %}<span data-zip-note role="status"></span></form>{% endif %}',
+      '#template' => '{% if account %}<p class="description"><a href="{{ account }}">Indiquez votre pupitre</a> dans votre compte pour voir directement vos partitions.</p>{% endif %}{% if ids %}<form id="zip" class="zip" method="post" action="{{ url }}" data-max="{{ max }}"><input type="hidden" name="all" value="{{ ids }}"><input type="hidden" name="token" value="{{ token }}"><input type="submit" class="button--secondary" value="Télécharger (zip)">{% if edit or delete %}<input type="hidden" name="destination" value="{{ back }}">{% endif %}{% if edit %}<input type="submit" class="button--secondary" value="Modifier la sélection" formaction="{{ edit }}" formmethod="get" data-selection>{% endif %}{% if share %}<input type="submit" class="button--secondary" value="Créer un lien de partage" formaction="{{ share }}" formmethod="get" data-share>{% endif %}{% if delete %}<input type="submit" class="button--danger" value="Supprimer la sélection" formaction="{{ delete }}" formmethod="get" data-selection>{% endif %}<span data-zip-note role="status"></span></form>{% endif %}',
       '#context' => [
         'url' => Url::fromRoute('partotheque.zip')->toString(),
-        // Un autre site ne peut pas déclencher le zip à la place du musicien.
-        'jeton' => $this->csrfToken->get(ZipController::JETON),
-        'compte' => $this->pupitre() ? NULL : Url::fromRoute('entity.user.edit_form', ['user' => $this->currentUser->id()])->toString(),
+        // Another site cannot trigger the zip on the musician's behalf.
+        'token' => $this->csrfToken->get(ZipController::TOKEN),
+        'account' => $this->section() ? NULL : Url::fromRoute('entity.user.edit_form', ['user' => $this->currentUser->id()])->toString(),
         'max' => ZipController::MAX,
-        'modifier' => $this->gere() ? Url::fromRoute('partotheque.modifier')->toString() : NULL,
-        'supprimer' => $this->gere() && $this->currentUser->hasPermission('delete any partition media') ? Url::fromRoute('partotheque.supprimer')->toString() : NULL,
-        'partager' => $this->currentUser->hasPermission('share partitions') ? Url::fromRoute('partotheque.partage_creer')->toString() : NULL,
-        'retour' => $this->retour(),
+        'edit' => $this->manages() ? Url::fromRoute('partotheque.edit_sheets')->toString() : NULL,
+        'delete' => $this->manages() && $this->currentUser->hasPermission('delete any sheet media') ? Url::fromRoute('partotheque.delete_sheets')->toString() : NULL,
+        'share' => $this->currentUser->hasPermission('share sheets') ? Url::fromRoute('partotheque.share_create')->toString() : NULL,
+        'back' => $this->back(),
         'ids' => implode(',', $ids),
       ],
       '#attached' => ['library' => ['partotheque/zip']],
@@ -211,151 +211,151 @@ final class ViewHooks {
   }
 
   /**
-   * Ligne « rien » pour chaque œuvre choisie (ou du concert choisi) sans
-   * partition dans la liste : le musicien voit qu'il n'a rien à jouer.
+   * "Nothing" row for each chosen piece (or piece of the chosen concert)
+   * without a sheet in the list: the musician sees there is nothing to play.
    */
   #[Hook('preprocess_views_view_table')]
   public function preprocessTable(array &$variables): void {
     $view = $variables['view'];
-    if (!in_array($view->id(), self::VIEWS, TRUE) || !$variables['rows'] || !$rien = $this->rien($view)) {
+    if (!in_array($view->id(), self::VIEWS, TRUE) || !$variables['rows'] || !$nothing = $this->nothing($view)) {
       return;
     }
-    $texte = $this->texteRien($view);
-    $lignes = [];
+    $text = $this->nothingText($view);
+    $rows = [];
     foreach (array_values($variables['rows']) as $i => $row) {
-      $lignes[] = [(string) $view->result[$i]?->_entity->get('field_oeuvre')->entity?->label(), $row];
+      $rows[] = [(string) $view->result[$i]?->_entity->get('field_piece')->entity?->label(), $row];
     }
-    foreach ($rien as $titre) {
-      $row = ['attributes' => new Attribute(['class' => ['rien']]), 'columns' => []];
-      foreach ($variables['rows'][array_key_first($variables['rows'])]['columns'] as $cle => $colonne) {
-        $contenu = match ($cle) {
-          'title' => $titre,
-          'name' => ['#markup' => '<em>' . $texte . '</em>'],
+    foreach ($nothing as $title) {
+      $row = ['attributes' => new Attribute(['class' => ['nothing']]), 'columns' => []];
+      foreach ($variables['rows'][array_key_first($variables['rows'])]['columns'] as $key => $column) {
+        $content = match ($key) {
+          'title' => $title,
+          'name' => ['#markup' => '<em>' . $text . '</em>'],
           default => '',
         };
-        $row['columns'][$cle] = [
-          'default_classes' => $colonne['default_classes'] ?? FALSE,
-          'fields' => $colonne['fields'] ?? [],
+        $row['columns'][$key] = [
+          'default_classes' => $column['default_classes'] ?? FALSE,
+          'fields' => $column['fields'] ?? [],
           'attributes' => new Attribute(),
           'wrapper_element' => '',
-          'content' => [['separator' => '', 'field_output' => $contenu]],
+          'content' => [['separator' => '', 'field_output' => $content]],
         ];
       }
-      $lignes[] = [$titre, $row];
+      $rows[] = [$title, $row];
     }
-    // Rangées par titre, comme les partitions.
-    usort($lignes, static fn($a, $b) => strnatcasecmp($a[0], $b[0]));
-    $variables['rows'] = array_column($lignes, 1);
+    // Ordered by title, like the sheets.
+    usort($rows, static fn($a, $b) => strnatcasecmp($a[0], $b[0]));
+    $variables['rows'] = array_column($rows, 1);
   }
 
   /**
-   * Œuvres choisies, ou du concert choisi, sans partition dans la liste.
+   * Chosen pieces, or pieces of the chosen concert, without a sheet in the list.
    *
    * @return array<int|string, string>
-   *   Id de l'œuvre => titre.
+   *   Piece id => title.
    */
-  private function rien(ViewExecutable $view): array {
+  private function nothing(ViewExecutable $view): array {
     $input = $view->getExposedInput();
-    $titre = (string) ($input['titre'] ?? 'All');
+    $title = (string) ($input['title'] ?? 'All');
     $concert = (string) ($input['concert'] ?? 'All');
-    $oeuvres = match (TRUE) {
-      ctype_digit($titre) => array_intersect_key($this->titles('All'), [$titre => 1]),
+    $pieces = match (TRUE) {
+      ctype_digit($title) => array_intersect_key($this->titles('All'), [$title => 1]),
       ctype_digit($concert) => $this->titles($concert),
       default => [],
     };
     foreach ($view->result as $row) {
-      unset($oeuvres[$row->_entity->get('field_oeuvre')->target_id]);
+      unset($pieces[$row->_entity->get('field_piece')->target_id]);
     }
-    return $oeuvres;
+    return $pieces;
   }
 
-  private function texteRien(ViewExecutable $view): string {
-    $pupitre = $view->getExposedInput()['pupitre'] ?? 'All';
-    return is_scalar($pupitre) && ctype_digit((string) $pupitre) ? 'Rien pour ce pupitre' : 'Aucune partition';
+  private function nothingText(ViewExecutable $view): string {
+    $section = $view->getExposedInput()['section'] ?? 'All';
+    return is_scalar($section) && ctype_digit((string) $section) ? 'Rien pour ce pupitre' : 'Aucune partition';
   }
 
   /**
-   * Concerts du plus récent au plus ancien, avec leur date.
+   * Concerts newest to oldest, with their date.
    */
   #[Hook('form_views_exposed_form_alter')]
   public function exposedForm(array &$form, FormStateInterface $form_state): void {
     if (!in_array($form_state->get('view')?->id(), self::VIEWS, TRUE) || !isset($form['concert'])) {
       return;
     }
-    $options = ['All' => 'Tous les concerts'] + $this->concerts->options($this->gere());
+    $options = ['All' => 'Tous les concerts'] + $this->concerts->options($this->manages());
     $form['concert']['#options'] = $options;
     $form['concert']['#weight'] = -3;
-    $form['pupitre']['#weight'] = -1;
+    $form['section']['#weight'] = -1;
 
     $input = $form_state->getUserInput();
     $titles = $this->titles($input['concert'] ?? 'All');
-    $chosen = $input['titre'] ?? 'All';
+    $chosen = $input['title'] ?? 'All';
     if ($chosen !== 'All' && !isset($titles[$chosen])) {
-      // Lien direct vers une œuvre hors du concert choisi, ou titre inconnu.
+      // Direct link to a piece outside the chosen concert, or unknown title.
       $titles += array_intersect_key($this->titles('All'), [$chosen => 1]);
     }
     if (!isset($titles[$chosen])) {
-      $input['titre'] = 'All';
+      $input['title'] = 'All';
       $form_state->setUserInput($input);
     }
-    $form['titre'] = [
+    $form['title'] = [
       '#type' => 'select',
       '#title' => 'Titre',
       '#options' => ['All' => 'Tous les titres'] + $titles,
       '#default_value' => 'All',
       '#weight' => -2,
     ];
-    $form['#attributes']['data-filtre-auto'] = '';
-    $form['#attached']['library'][] = 'partotheque/filtres';
-    if (isset($form['pupitre']['#options']['All'])) {
-      $form['pupitre']['#options']['All'] = 'Tous les pupitres';
+    $form['#attributes']['data-filter-auto'] = '';
+    $form['#attached']['library'][] = 'partotheque/filters';
+    if (isset($form['section']['#options']['All'])) {
+      $form['section']['#options']['All'] = 'Tous les pupitres';
     }
   }
 
   /**
-   * Filtre par titre.
+   * Filter by title.
    */
   #[Hook('views_query_alter')]
   public function queryAlter(ViewExecutable $view, QueryPluginBase $query): void {
-    $id = (string) ($view->getExposedInput()['titre'] ?? 'All');
+    $id = (string) ($view->getExposedInput()['title'] ?? 'All');
     if (in_array($view->id(), self::VIEWS, TRUE) && ctype_digit($id) && isset($this->titles('All')[$id])) {
-      $query->addWhere(1, 'media__field_oeuvre.field_oeuvre_target_id', $id);
+      $query->addWhere(1, 'media__field_piece.field_piece_target_id', $id);
     }
   }
 
   /**
-   * Pupitre indiqué dans le compte.
+   * Section set in the account.
    */
-  private function pupitre(): ?string {
+  private function section(): ?string {
     $account = $this->entityTypeManager->getStorage('user')->load($this->currentUser->id());
-    return $account?->get('field_pupitre')->entity?->id();
+    return $account?->get('field_section')->entity?->id();
   }
 
   /**
-   * La liste avec ses filtres, pour y revenir après une suppression.
+   * The list with its filters, to come back to after a deletion.
    */
-  private function retour(): string {
+  private function back(): string {
     return \Drupal::request()->getRequestUri();
   }
 
   /**
-   * Archiviste ou administrateur, hors vue musicien.
+   * Archivist or administrator, not in musician view.
    */
-  private function gere(): bool {
-    return $this->vue->edition();
+  private function manages(): bool {
+    return $this->viewMode->editing();
   }
 
   /**
-   * Titres des œuvres, éventuellement d'un seul concert : id => titre.
+   * Piece titles, optionally of one concert only: id => title.
    */
   private function titles(mixed $concert): array {
     $storage = $this->entityTypeManager->getStorage('node');
-    $query = $storage->getQuery()->accessCheck(TRUE)->condition('type', 'oeuvre');
+    $query = $storage->getQuery()->accessCheck(TRUE)->condition('type', 'piece');
     if (is_scalar($concert) && ctype_digit((string) $concert)) {
       $query->condition('field_concerts', $concert);
     }
     $nodes = $storage->loadMultiple($query->execute());
-    if (!$this->gere()) {
+    if (!$this->manages()) {
       $nodes = array_filter($nodes, Concerts::visible(...));
     }
     $titles = array_map(static fn($node) => (string) $node->label(), $nodes);

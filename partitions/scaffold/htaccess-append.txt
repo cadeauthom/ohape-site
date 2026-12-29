@@ -1,15 +1,15 @@
 
-# Partothèque : ne jamais indexer la partothèque.
+# Partothèque: never index the partothèque.
 <IfModule mod_headers.c>
   Header always set X-Robots-Tag "noindex, nofollow"
 </IfModule>
 
-# Partothèque : entêtes de sécurité.
+# Partothèque: security headers.
 <IfModule mod_headers.c>
-  # Ne pas transmettre l'adresse des pages de la partothèque aux autres sites.
+  # Do not send the address of the partothèque pages to other sites.
   Header always set Referrer-Policy "same-origin"
-  # HTTPS imposé par le navigateur pendant un an, sauf en développement local
-  # (DDEV, localhost). Ignoré par les navigateurs en HTTP.
+  # HTTPS enforced by the browser for a year, except in local development
+  # (DDEV, localhost). Ignored by browsers over HTTP.
   <If "! %{HTTP_HOST} =~ /(\.ddev\.site|^localhost|^127\.0\.0\.1)(:[0-9]+)?$/">
     Header always set Strict-Transport-Security "max-age=31536000"
   </If>

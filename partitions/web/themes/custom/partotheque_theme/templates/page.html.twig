@@ -1,10 +1,10 @@
-<a class="visually-hidden focusable skip" href="#contenu">{{ 'Skip to main content'|t }}</a>
+<a class="visually-hidden focusable skip" href="#main-content">{{ 'Skip to main content'|t }}</a>
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="{{ path('<front>') }}">
-      {# Nom et logo : settings.local.php ($settings['partotheque']). #}
-      {% if logo_orchestre %}<img src="{{ logo_orchestre }}" alt="" height="52">{% endif %}
-      <span>{% if orchestre %}<strong>{{ orchestre }}</strong> {% endif %}<span class="brand-sub">Partothèque</span></span>
+      {# Name and logo: settings.local.php ($settings['partotheque']). #}
+      {% if orchestra_logo %}<img src="{{ orchestra_logo }}" alt="" height="52">{% endif %}
+      <span>{% if orchestra %}<strong>{{ orchestra }}</strong> {% endif %}<span class="brand-sub">Partothèque</span></span>
     </a>
     <div class="site-nav site-account">
       {{ page.account }}
@@ -17,7 +17,7 @@
     <div class="site-nav site-menu"><div class="wrap">{{ page.nav }}</div></div>
   {% endif %}
 </header>
-<main id="contenu" class="wrap" tabindex="-1">
+<main id="main-content" class="wrap" tabindex="-1">
   {{ page.highlighted }}
   {{ page.header }}
   {{ page.content }}

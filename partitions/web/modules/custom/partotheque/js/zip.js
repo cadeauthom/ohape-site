@@ -1,21 +1,21 @@
 /**
- * Choix des partitions à télécharger ensemble.
+ * Choice of sheets to download together.
  */
 document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('zip');
   if (!form) return;
   const max = Number(form.dataset.max);
   const button = form.querySelector('[type="submit"]');
-  // « Modifier » et « Supprimer la sélection », pour ceux qui gèrent.
+  // « Modifier » and « Supprimer la sélection », for managers.
   const actions = [...form.querySelectorAll('[data-selection]')].map((b) => [b, b.value]);
-  const partage = form.querySelector('[data-partage]');
+  const share = form.querySelector('[data-share]');
   const note = form.querySelector('[data-zip-note]');
   const boxes = [...document.querySelectorAll('input[name="ids[]"][form="zip"]')];
-  // « Tout cocher », dans le titre de la première colonne.
+  // « Tout cocher », in the header of the first column.
   const all = document.createElement('input');
   all.type = 'checkbox';
   all.setAttribute('aria-label', 'Tout cocher');
-  document.querySelector('.view-partitions thead th')?.prepend(all);
+  document.querySelector('.view-sheets thead th')?.prepend(all);
   all.addEventListener('change', () => {
     boxes.forEach((box) => { box.checked = all.checked; });
     refresh();
@@ -26,9 +26,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const n = chosen || boxes.length;
     button.value = chosen ? `Télécharger la sélection (${chosen})` : `Tout télécharger (${boxes.length})`;
     button.disabled = n > max;
-    if (partage) {
-      partage.value = chosen ? `Créer un lien de partage (${chosen})` : `Créer un lien de partage (${boxes.length})`;
-      partage.disabled = n > max;
+    if (share) {
+      share.value = chosen ? `Créer un lien de partage (${chosen})` : `Créer un lien de partage (${boxes.length})`;
+      share.disabled = n > max;
     }
     actions.forEach(([b, label]) => {
       b.disabled = !chosen || chosen > max;
@@ -38,16 +38,16 @@ document.addEventListener('DOMContentLoaded', () => {
     all.checked = chosen === boxes.length;
     all.indeterminate = chosen > 0 && chosen < boxes.length;
   };
-  // Les boutons qui ouvrent une page (GET) n'emportent pas le jeton du zip dans l'adresse.
-  const jeton = form.querySelector('input[name="jeton"]');
+  // Buttons that open a page (GET) do not carry the zip token in the address.
+  const token = form.querySelector('input[name="token"]');
   form.addEventListener('submit', (event) => {
-    if (jeton && event.submitter?.getAttribute('formmethod') === 'get') {
-      jeton.disabled = true;
-      setTimeout(() => { jeton.disabled = false; });
+    if (token && event.submitter?.getAttribute('formmethod') === 'get') {
+      token.disabled = true;
+      setTimeout(() => { token.disabled = false; });
     }
   });
   boxes.forEach((box) => box.addEventListener('change', refresh));
-  // Le navigateur peut rétablir les cases après un retour en arrière.
+  // The browser may restore the boxes after going back.
   window.addEventListener('pageshow', refresh);
   refresh();
 });

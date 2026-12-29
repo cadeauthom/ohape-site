@@ -1,7 +1,7 @@
-# DDEV uniquement (copié dans le conteneur web, jamais en prod).
-# Le client MariaDB 11.8 du conteneur web vérifie le certificat TLS de la base
-# MySQL 8.4 de DDEV, auto-signé : drush sql:*, site:install… échouaient avec
-# « TLS/SSL error: self-signed certificate ». La connexion reste interne à Docker.
+# DDEV only (copied into the web container, never in production).
+# The MariaDB 11.8 client of the web container checks the TLS certificate of
+# DDEV's MySQL 8.4 database, which is self-signed: drush sql:*, site:install…
+# failed with "TLS/SSL error: self-signed certificate". The connection stays inside Docker.
 command:
   sql:
     options:

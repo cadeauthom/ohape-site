@@ -6,9 +6,9 @@ name: Partothèque
 mail: contact@example.org
 slogan: ''
 page:
-  403: /user/login
+  403: /login
   404: ''
-  front: /partitions
+  front: /sheets
 weight_select_max: 100
 default_langcode: fr
 mail_notification: null

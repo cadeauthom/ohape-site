@@ -1,15 +1,15 @@
 <?php
-// Test rapide, sans Drupal : ddev exec php web/modules/custom/partotheque/tests/guesser.php
-// Pupitres de l'harmonie (pupitres/harmonie.yml), sauf les cas des autres listes en fin de fichier.
+// Quick test, without Drupal: ddev exec php web/modules/custom/partotheque/tests/guesser.php
+// Wind band sections (sections/wind-band.yml), except the cases of the other lists at the end of the file.
 require __DIR__ . '/../../../../../vendor/autoload.php';
-require_once __DIR__ . '/../src/Identite.php';
-require_once __DIR__ . '/../src/PupitreGuesser.php';
-require_once __DIR__ . '/../src/PupitresFichier.php';
-use Drupal\partotheque\PupitreGuesser as G;
-use Drupal\partotheque\PupitresFichier as F;
-$carte = F::carte(F::lire(__DIR__ . '/../pupitres/harmonie.yml'));
+require_once __DIR__ . '/../src/Identity.php';
+require_once __DIR__ . '/../src/SectionGuesser.php';
+require_once __DIR__ . '/../src/SectionsFile.php';
+use Drupal\partotheque\SectionGuesser as G;
+use Drupal\partotheque\SectionsFile as F;
+$map = F::map(F::read(__DIR__ . '/../sections/wind-band.yml'));
 $C = ['clarinets'];
-// Fichier => [titre, partie, pupitres].
+// File => [title, part, sections].
 $cases = [
   'Marche slave - Clarinette 1.pdf' => ['Marche slave', 'Clarinette 1', $C],
   'Marche_slave-Clarinette_1.pdf' => ['Marche slave', 'Clarinette 1', $C],
@@ -29,7 +29,7 @@ $cases = [
   'Suite - Allegro - Flûte 1.pdf' => ['Suite - Allegro', 'Flûte 1', ['flutes']],
   'Ouverture 1812 - Tuba.pdf' => ['Ouverture 1812', 'Tuba', ['low_brass']],
   '1812 - Tuba.pdf' => ['1812', 'Tuba', ['low_brass']],
-  // Instrument puis précision en anglais, percussions abrégées, parties sur deux morceaux.
+  // Instrument then English qualifier, abbreviated percussion, parts over two segments.
   'DANZON_2_ClarinetBass_Bb_A4.pdf' => ['DANZON 2', 'Clarinet Bass Bb', $C],
   '0486_RABBI_JACOB_Clarinet1-2-3_Bb_ClarinetBass_Bb_A4.pdf' => ['RABBI JACOB', 'Clarinet1-2-3 Bb Clarinet Bass Bb', $C],
   'DANZON_2_Flute1-2-Piccolo_A4.pdf' => ['DANZON 2', 'Flute1-2 Piccolo', ['flutes']],
@@ -56,7 +56,7 @@ $cases = [
   'Carmen - Piano.pdf' => ['Carmen', 'Piano', ['piano']],
   'Carmen - Annexe.pdf' => ['Carmen - Annexe', '', []],
   'Carmen SaxAlto1.pdf' => ['Carmen', 'Sax Alto1', ['saxophones']],
-  // Noms de fichiers réels.
+  // Real file names.
   '0486_RABBI_JACOB_Euphonium_Tuba_A4.pdf' => ['RABBI JACOB', 'Euphonium Tuba', ['low_brass']],
   '0486_RABBI_JACOB_Tuba_Sib_BC.pdf' => ['RABBI JACOB', 'Tuba Sib BC', ['low_brass']],
   'ARABESQUE- Bariton BC clé Fa.pdf' => ['ARABESQUE', 'Bariton BC clé Fa', ['low_brass']],
@@ -67,7 +67,7 @@ $cases = [
   'DANZON_2_Euphonium_Baritone_1-2_Bb_Bass1-2_Bb_A4.pdf' => ['DANZON 2', 'Euphonium Baritone 1-2 Bb Bass1-2 Bb', ['low_brass']],
   'HAPPY - Tuba au choix.pdf' => ['HAPPY', 'Tuba au choix', ['low_brass']],
   'Happy Concert Band_Basse MiB clé Sol.pdf' => ['Happy Concert Band', 'Basse Mib clé Sol', ['low_brass']],
-  // Petits mots inconnus après l'instrument, et ordre inverse.
+  // Small unknown words after the instrument, and reverse order.
   'Carmen - Clarinette 2 version simplifiée.pdf' => ['Carmen', 'Clarinette 2 version simplifiée', $C],
   'Carmen - Tuba (remplace basson).pdf' => ['Carmen', 'Tuba (remplace basson)', ['low_brass']],
   'Carmen - Tuba - Euphonium.pdf' => ['Carmen', 'Tuba Euphonium', ['low_brass']],
@@ -76,10 +76,10 @@ $cases = [
   'Clarinette 1 - Trumpet Voluntary.pdf' => ['Trumpet Voluntary', 'Clarinette 1', $C],
   'Clarinette Sib 1 Marche slave.pdf' => ['Marche slave', 'Clarinette Sib 1', $C],
   'Clarinettes 1 & 2.pdf' => ['', 'Clarinettes 1 & 2', $C], 'Trp2.pdf' => ['', 'Trp2', ['trumpets']],
-  // Instrument suivi d'indications, tirets collés : le titre est à la fin.
+  // Instrument followed by markings, dashes without spaces: the title is at the end.
   '0343-Bass Flut-cb-1-Arpege.pdf' => ['Arpege', 'Bass Flut-cb-1', ['flutes']],
   '10-OVER_THE_RAINBOW-VOCAL_PIANO.pdf' => ['OVER THE RAINBOW', 'VOCAL PIANO', ['other', 'piano']],
-  // Arrangeur et compositeur repérables : retirés du titre.
+  // Recognizable arranger and composer: removed from the title.
   '0227_Chant_des_Partisans-Anna_Marly-Arr_J.M.Ballada.pdf' => ['Chant des Partisans', '', []],
   'CONCERTO EN UT_A.VIVALDI_Score Vivaldi.pdf' => ['CONCERTO EN UT', 'Score Vivaldi', ['score']],
   'Marche slave - Tuba - Arr. Dupont.pdf' => ['Marche slave', 'Tuba', ['low_brass']],
@@ -106,44 +106,44 @@ foreach (['Clarinette basse' => 'clarinets', 'Cl. basse' => 'clarinets', 'Bass C
   'Contrebasson' => 'bassoons', 'Baryton' => 'low_brass', 'Bariton' => 'low_brass', 'Sax bariton' => 'saxophones', 'Harpe' => 'other', 'Accord' => ''] as $f => $p) { $cases["$f.pdf"] = [NULL, NULL, $p ? [$p] : []]; }
 $ko = 0;
 foreach ($cases as $f => [$title, $part, $want]) {
-  $got = G::parse($f, [], $carte); $p = $got['pupitres']; sort($p); sort($want);
-  if ($p !== $want || ($title !== NULL && [$got['titre'], $got['partie']] !== [$title, $part])) { $ko++; echo "KO $f : ", json_encode($got, JSON_UNESCAPED_UNICODE), "\n"; }
+  $got = G::parse($f, [], $map); $p = $got['sections']; sort($p); sort($want);
+  if ($p !== $want || ($title !== NULL && [$got['title'], $got['part']] !== [$title, $part])) { $ko++; echo "KO $f : ", json_encode($got, JSON_UNESCAPED_UNICODE), "\n"; }
 }
-// Tout ce qui est affiché comme reconnu doit l'être.
-foreach (G::INSTRUMENTS as $instrument => $noms) {
-  foreach (explode(', ', $noms) as $nom) {
-    $cases["=$nom"] = 1;
-    if (G::parse("Marche slave - $nom.pdf")['pupitres'] !== [$instrument]) { $ko++; echo "KO affiché $nom ($instrument)\n"; }
+// Everything shown as recognized must be.
+foreach (G::INSTRUMENTS as $instrument => $names) {
+  foreach (explode(', ', $names) as $name) {
+    $cases["=$name"] = 1;
+    if (G::parse("Marche slave - $name.pdf")['sections'] !== [$instrument]) { $ko++; echo "KO shown $name ($instrument)\n"; }
   }
 }
-// Autres listes fournies.
-foreach (['orchestre-symphonique' => ['Danse - Violon 1.pdf' => ['Danse', 'Violon 1', ['violins']], 'Danse - Alto.pdf' => ['Danse', 'Alto', ['violas']],
+// Other bundled lists.
+foreach (['symphony-orchestra' => ['Danse - Violon 1.pdf' => ['Danse', 'Violon 1', ['violins']], 'Danse - Alto.pdf' => ['Danse', 'Alto', ['violas']],
     'Danse - Violoncelle 2.pdf' => ['Danse', 'Violoncelle 2', ['cellos']], 'Danse - Contrebasse.pdf' => ['Danse', 'Contrebasse', ['double_basses']],
     'Danse - Cor 3 en Fa.pdf' => ['Danse', 'Cor 3 en Fa', ['brass']], 'Danse - Sax alto.pdf' => ['Danse', 'Sax alto', ['other']], 'Danse - Clarinette alto.pdf' => ['Danse', 'Clarinette alto', ['clarinets']]],
   'brass-band' => ['Fanfare - Cornet Sib 1.pdf' => ['Fanfare', 'Cornet Sib 1', ['cornets']], 'Fanfare - Soprano Cornet Mib.pdf' => ['Fanfare', 'Soprano Cornet Mib', ['cornets']],
     'Fanfare - Bugle.pdf' => ['Fanfare', 'Bugle', ['flugelhorn']], 'Fanfare - Saxhorn alto Mib 1.pdf' => ['Fanfare', 'Saxhorn alto Mib 1', ['saxhorns']],
     'Fanfare - Saxhorn baryton Sib.pdf' => ['Fanfare', 'Saxhorn baryton Sib', ['saxhorns']], 'Fanfare - Euphonium.pdf' => ['Fanfare', 'Euphonium', ['euphoniums']],
     'Fanfare - Basse Mib.pdf' => ['Fanfare', 'Basse Mib', ['tubas']], 'Fanfare - Tenor Horn 2.pdf' => ['Fanfare', 'Tenor Horn 2', ['saxhorns']]],
-] as $liste => $fichiers) {
-  $autre = F::carte(F::lire(__DIR__ . "/../pupitres/$liste.yml"));
-  foreach ($fichiers as $f => [$titre, $partie, $want]) {
-    $got = G::parse($f, [], $autre);
-    $cases["$liste:$f"] = 1;
-    if ([$got['titre'], $got['partie'], $got['pupitres']] !== [$titre, $partie, $want]) { $ko++; echo "KO $liste $f : ", json_encode($got, JSON_UNESCAPED_UNICODE), "\n"; }
+] as $list => $files) {
+  $otherMap = F::map(F::read(__DIR__ . "/../sections/$list.yml"));
+  foreach ($files as $f => [$title, $part, $want]) {
+    $got = G::parse($f, [], $otherMap);
+    $cases["$list:$f"] = 1;
+    if ([$got['title'], $got['part'], $got['sections']] !== [$title, $part, $want]) { $ko++; echo "KO $list $f : ", json_encode($got, JSON_UNESCAPED_UNICODE), "\n"; }
   }
 }
-// Instruments ajoutés par l'administrateur.
-$ajouts = ['accordions' => ['Accordéon', 'accordion'], 'harps' => ['harpe'], 'flutes' => ['flûte à bec', 'whistles']];
+// Instruments added by the administrator.
+$extras = ['accordions' => ['Accordéon', 'accordion'], 'harps' => ['harpe'], 'flutes' => ['flûte à bec', 'whistles']];
 foreach (['Carmen - Accordéons 1.pdf' => ['Carmen', ['accordions']], 'Carmen_ACCORDION_2.pdf' => ['Carmen', ['accordions']], 'Carmen - Accordéon basse.pdf' => ['Carmen', ['accordions']],
   'Carmen - Harpe.pdf' => ['Carmen', ['harps']], 'Carmen - Flûtes à bec.pdf' => ['Carmen', ['flutes']], 'Carmen - Tin whistle.pdf' => ['Carmen - Tin', ['flutes']],
-  'Accord parfait - Clarinette basse.pdf' => ['Accord parfait', ['clarinets']]] as $f => [$titre, $want]) {
-  $got = G::parse($f, $ajouts, $carte);
+  'Accord parfait - Clarinette basse.pdf' => ['Accord parfait', ['clarinets']]] as $f => [$title, $want]) {
+  $got = G::parse($f, $extras, $map);
   $cases["+$f"] = 1;
-  if ([$got['titre'], $got['pupitres']] !== [$titre, $want]) { $ko++; echo "KO ajout $f : ", json_encode($got, JSON_UNESCAPED_UNICODE), "\n"; }
+  if ([$got['title'], $got['sections']] !== [$title, $want]) { $ko++; echo "KO extra $f : ", json_encode($got, JSON_UNESCAPED_UNICODE), "\n"; }
 }
-if (G::key('L’Arlésienne, n°2') !== G::key("l'arlesienne N° 2")) { $ko++; echo "KO clé\n"; }
+if (G::key('L’Arlésienne, n°2') !== G::key("l'arlesienne N° 2")) { $ko++; echo "KO key\n"; }
 foreach (['RABBI JACOB' => 'Rabbi Jacob', 'footloose' => 'Footloose', 'Danses Arméniennes' => 'Danses Arméniennes'] as $t => $want) {
-  if (G::titrePropose($t) !== $want) { $ko++; echo "KO titre $t\n"; }
+  if (G::proposedTitle($t) !== $want) { $ko++; echo "KO title $t\n"; }
 }
 echo count($cases) + 1 - $ko, '/', count($cases) + 1, " OK\n";
 exit($ko ? 1 : 0);

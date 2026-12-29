@@ -15,7 +15,7 @@ use Drupal\node\NodeInterface;
 use Drupal\taxonomy\TermInterface;
 
 /**
- * Concerts, leur programme et ce qu'ils rendent visible.
+ * Concerts, their program and what they make visible.
  */
 final class Concerts {
 
@@ -26,68 +26,68 @@ final class Concerts {
   ) {}
 
   /**
-   * Du plus ancien au plus récent : id => [nom, date AAAA-MM-JJ ou vide si permanent, activé].
+   * Oldest to newest: id => [name, date YYYY-MM-DD or empty if permanent, active].
    */
   public function all(): array {
     $list = [];
     foreach ($this->entityTypeManager->getStorage('taxonomy_term')->loadByProperties(['vid' => 'concert', 'status' => 1]) as $id => $term) {
-      $list[$id] = [(string) $term->label(), (string) $term->get('field_date')->value, self::actif($term)];
+      $list[$id] = [(string) $term->label(), (string) $term->get('field_date')->value, self::isActive($term)];
     }
     uasort($list, static fn($a, $b) => $a[1] <=> $b[1]);
     return $list;
   }
 
   /**
-   * Du plus récent au plus ancien : id => « Nom (JJ/MM/AAAA) ».
+   * Newest to oldest: id => "Name (DD/MM/YYYY)".
    */
   public function options(bool $all): array {
     $options = [];
-    foreach (array_reverse($this->all(), TRUE) as $id => [$name, $date, $actif]) {
-      if ($all || $actif) {
-        $options[$id] = $name . ($date ? ' (' . implode('/', array_reverse(explode('-', $date))) . ')' : ' (permanent)') . ($actif ? '' : ' – désactivé');
+    foreach (array_reverse($this->all(), TRUE) as $id => [$name, $date, $active]) {
+      if ($all || $active) {
+        $options[$id] = $name . ($date ? ' (' . implode('/', array_reverse(explode('-', $date))) . ')' : ' (permanent)') . ($active ? '' : ' – désactivé');
       }
     }
     return $options;
   }
 
   /**
-   * Prochain concert activé, jour même compris.
+   * Next active concert, same day included.
    */
   public function next(): ?string {
     $today = $this->dateFormatter->format($this->time->getRequestTime(), 'custom', 'Y-m-d');
-    foreach ($this->all() as $id => [, $date, $actif]) {
-      if ($actif && $date >= $today) {
+    foreach ($this->all() as $id => [, $date, $active]) {
+      if ($active && $date >= $today) {
         return (string) $id;
       }
     }
     return NULL;
   }
 
-  public static function actif(TermInterface $concert): bool {
-    return $concert->get('field_actif')->isEmpty() || (bool) $concert->get('field_actif')->value;
+  public static function isActive(TermInterface $concert): bool {
+    return $concert->get('field_active')->isEmpty() || (bool) $concert->get('field_active')->value;
   }
 
   /**
-   * Les musiciens voient les œuvres au programme d'un concert activé, et
-   * celles rendues visibles à part (field_visible).
+   * Musicians see the pieces on the program of an active concert, and those
+   * made visible separately (field_visible).
    */
-  public static function visible(?NodeInterface $oeuvre): bool {
-    return self::visibleSeule($oeuvre) || self::auProgramme($oeuvre);
+  public static function visible(?NodeInterface $piece): bool {
+    return self::visibleAlone($piece) || self::onProgram($piece);
   }
 
   /**
-   * Rendue visible même sans concert.
+   * Made visible even without a concert.
    */
-  public static function visibleSeule(?NodeInterface $oeuvre): bool {
-    return (bool) ($oeuvre?->hasField('field_visible') && $oeuvre->get('field_visible')->value);
+  public static function visibleAlone(?NodeInterface $piece): bool {
+    return (bool) ($piece?->hasField('field_visible') && $piece->get('field_visible')->value);
   }
 
   /**
-   * Au programme d'un concert activé.
+   * On the program of an active concert.
    */
-  public static function auProgramme(?NodeInterface $oeuvre): bool {
-    foreach ($oeuvre?->get('field_concerts')->referencedEntities() ?? [] as $concert) {
-      if (self::actif($concert)) {
+  public static function onProgram(?NodeInterface $piece): bool {
+    foreach ($piece?->get('field_concerts')->referencedEntities() ?? [] as $concert) {
+      if (self::isActive($concert)) {
         return TRUE;
       }
     }
@@ -95,94 +95,94 @@ final class Concerts {
   }
 
   /**
-   * Ces œuvres ne sont au programme d'aucun concert activé.
+   * These pieces are on the program of no active concert.
    */
-  public static function avertissement(array $titres): MarkupInterface {
-    return Markup::create('Pas encore visible par les musiciens : ' . Html::escape(implode(', ', $titres))
-      . '. Pour cela, <a href="' . Url::fromRoute('partotheque.concerts')->toString() . '">ajoutez-le au programme d’un concert activé ou rendez-le visible</a>.');
+  public static function warning(array $titles): MarkupInterface {
+    return Markup::create('Pas encore visible par les musiciens : ' . Html::escape(implode(', ', $titles))
+      . '. Pour cela, <a href="' . Url::fromRoute('partotheque.programs')->toString() . '">ajoutez-le au programme d’un concert activé ou rendez-le visible</a>.');
   }
 
   /**
-   * Œuvres au programme d'un concert, par titre.
+   * Pieces on a concert's program, by title.
    *
    * @return \Drupal\node\NodeInterface[]
    */
-  public function programme(int|string $concert): array {
+  public function program(int|string $concert): array {
     $storage = $this->entityTypeManager->getStorage('node');
     return $storage->loadMultiple($storage->getQuery()->accessCheck(FALSE)
-      ->condition('type', 'oeuvre')->condition('field_concerts', $concert)->sort('title')->execute());
+      ->condition('type', 'piece')->condition('field_concerts', $concert)->sort('title')->execute());
   }
 
   /**
-   * Œuvres au programme d'aucun concert.
+   * Pieces on no concert's program.
    *
    * @return \Drupal\node\NodeInterface[]
    */
-  public function sansConcert(): array {
+  public function withoutConcert(): array {
     $storage = $this->entityTypeManager->getStorage('node');
     return $storage->loadMultiple($storage->getQuery()->accessCheck(FALSE)
-      ->condition('type', 'oeuvre')->notExists('field_concerts')->execute());
+      ->condition('type', 'piece')->notExists('field_concerts')->execute());
   }
 
   /**
-   * Œuvres rendues visibles qui ne sont au programme d'aucun concert activé.
+   * Pieces made visible that are on no active concert's program.
    *
    * @return \Drupal\node\NodeInterface[]
    */
-  public function visiblesSansConcert(): array {
+  public function visibleWithoutConcert(): array {
     $storage = $this->entityTypeManager->getStorage('node');
-    $oeuvres = $storage->loadMultiple($storage->getQuery()->accessCheck(FALSE)
-      ->condition('type', 'oeuvre')->condition('field_visible', 1)->execute());
-    return array_filter($oeuvres, static fn($oeuvre) => !self::auProgramme($oeuvre));
+    $pieces = $storage->loadMultiple($storage->getQuery()->accessCheck(FALSE)
+      ->condition('type', 'piece')->condition('field_visible', 1)->execute());
+    return array_filter($pieces, static fn($piece) => !self::onProgram($piece));
   }
 
   /**
-   * Partitions d'une œuvre, à valider comprises.
+   * Sheets of a piece, including those awaiting validation.
    *
    * @return int[]
    */
-  public function partitions(int|string $oeuvre): array {
+  public function sheets(int|string $piece): array {
     return array_values($this->entityTypeManager->getStorage('media')->getQuery()->accessCheck(FALSE)
-      ->condition('bundle', 'partition')->condition('field_oeuvre', $oeuvre)->execute());
+      ->condition('bundle', 'sheet')->condition('field_piece', $piece)->execute());
   }
 
   /**
-   * Vrai si ce pupitre a une partition publiée dans ce concert et cette œuvre.
+   * TRUE if this section has a published sheet in this concert and this piece.
    */
-  public function jouePar(int|string $pupitre, mixed $concert, mixed $oeuvre): bool {
+  public function playedBy(int|string $section, mixed $concert, mixed $piece): bool {
     $query = $this->entityTypeManager->getStorage('media')->getQuery()->accessCheck(FALSE)
-      ->condition('bundle', 'partition')->condition('status', 1)->condition('field_pupitres', $pupitre);
+      ->condition('bundle', 'sheet')->condition('status', 1)->condition('field_sections', $section);
     if (is_scalar($concert) && ctype_digit((string) $concert)) {
-      $query->condition('field_oeuvre.entity:node.field_concerts', $concert);
+      $query->condition('field_piece.entity:node.field_concerts', $concert);
     }
-    if (is_scalar($oeuvre) && ctype_digit((string) $oeuvre)) {
-      $query->condition('field_oeuvre', $oeuvre);
+    if (is_scalar($piece) && ctype_digit((string) $piece)) {
+      $query->condition('field_piece', $piece);
     }
     return (bool) $query->range(0, 1)->execute();
   }
 
   /**
-   * Titres des œuvres qui n'auraient plus rien sans ces partitions.
+   * Titles of the pieces that would have nothing left without these sheets.
    */
-  public function videsSans(array $partitions): array {
-    $titres = [];
-    foreach ($this->entityTypeManager->getStorage('media')->loadMultiple($partitions) as $media) {
-      $oeuvre = $media->get('field_oeuvre')->entity;
-      if ($oeuvre && !isset($titres[$oeuvre->id()]) && !array_diff($this->partitions($oeuvre->id()), $partitions)) {
-        $titres[$oeuvre->id()] = (string) $oeuvre->label();
+  public function emptiedBy(array $sheets): array {
+    $titles = [];
+    foreach ($this->entityTypeManager->getStorage('media')->loadMultiple($sheets) as $media) {
+      $piece = $media->get('field_piece')->entity;
+      if ($piece && !isset($titles[$piece->id()]) && !array_diff($this->sheets($piece->id()), $sheets)) {
+        $titles[$piece->id()] = (string) $piece->label();
       }
     }
-    return array_values($titres);
+    return array_values($titles);
   }
 
   /**
-   * Ajoute l'œuvre au programme du concert, ou l'en retire.
+   * Adds the piece to the concert's program, or removes it.
    */
-  public function programmer(NodeInterface $oeuvre, int|string $concert, bool $present): void {
-    $ids = array_column($oeuvre->get('field_concerts')->getValue(), 'target_id');
+  public function schedule(NodeInterface $piece, int|string $concert, bool $present): void {
+    $ids = array_column($piece->get('field_concerts')->getValue(), 'target_id');
     if (in_array($concert, $ids) !== $present) {
       $ids = $present ? [...$ids, $concert] : array_values(array_filter($ids, static fn($id) => $id != $concert));
-      $oeuvre->set('field_concerts', $ids)->save();
+      $piece->set('field_concerts', $ids)->save();
     }
   }
 

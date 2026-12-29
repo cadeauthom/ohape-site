@@ -1,0 +1,23 @@
+uuid: 151a5e95-d941-4786-8407-ee86ce264eb5
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_visible
+    - node.type.piece
+id: node.piece.field_visible
+field_name: field_visible
+entity_type: node
+bundle: piece
+label: 'Visible sans concert'
+description: 'Les musiciens voient cette œuvre même si elle n’est au programme d’aucun concert activé.'
+required: false
+translatable: true
+default_value:
+  -
+    value: 0
+default_value_callback: ''
+settings:
+  on_label: Visible
+  off_label: Cachée
+field_type: boolean

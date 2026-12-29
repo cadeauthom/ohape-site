@@ -111,7 +111,7 @@ Les étapes complètes (préparation en local, envoi par `scripts/deploy-ftp.sh`
 
 ## 2. Mises à jour du code
 
-Rien à faire dans l'espace client : la procédure (maintenance, `scripts/deploy-ftp.sh update`,
+Rien à faire dans l'espace client : la procédure (maintenance, `scripts/deploy-ftp.sh update TAG`,
 `/update.php`, import de la configuration) est dans [`partitions/INSTALL.md`](partitions/INSTALL.md) §2.
 Pendant la phase de test, on peut réimporter la base locale à volonté (§1.8, étape 3). **Après la mise en
 service**, ne plus jamais écraser la base de prod (le contenu vit en ligne) : seule la configuration descend.
@@ -128,20 +128,20 @@ service**, ne plus jamais écraser la base de prod (le contenu vit en ligne) : s
   lendemain). Mises à jour courantes : une fois par mois.
 
 ### Procédure
-1. **Sauvegarde** : onglet Bases de données > Sauvegarder (pour chaque base) + télécharger `private/partitions/`
+1. **Sauvegarde** : onglet Bases de données > Sauvegarder (pour chaque base) + télécharger `private/sheets/`
    et `web/sites/default/files/` par FTP (FileZilla ou lftp). OVH garde aussi des sauvegardes automatiques
    (onglet Bases de données > Restaurer une sauvegarde ; sauvegardes de fichiers via FTP `/.snapshot`).
 2. Local : récupérer une copie de la base de prod (export OVH) et l'importer dans DDEV pour tester sur des
    données réelles.
 3. Local : `ddev composer update "drupal/core-*" --with-all-dependencies` (et modules contrib),
-   `ddev drush updb`, `ddev drush cex`, tests, commit.
+   `ddev drush updb`, `ddev drush cex`, tests, commit, étiquette git (version à déployer).
 4. Déployer (`partitions/INSTALL.md` §2 : maintenance → script d'envoi → update.php → import config → caches).
 5. Changement de version PHP chez OVH : d'abord changer la version dans DDEV et tester, puis §1.4.
 6. Montée de version majeure (Drupal 11 → 12) : prévoir une session dédiée, d'abord sur `new` en test.
 
 ### Sauvegardes hors OVH
-- Mensuel (ou après chaque concert) : exporter les bases + copier `partitions/private/partitions/` sur un autre
-  support (`private/partage/` et `private/tmp/` contiennent des zips jetables).
+- Mensuel (ou après chaque concert) : exporter les bases + copier `partitions/private/sheets/` sur un autre
+  support (`private/shares/` et `private/tmp/` contiennent des zips jetables).
 
 ### Sécurité
 - Compte OVH (souvent partagé : administrateur + technique + facturation) : activer la **double authentification**.

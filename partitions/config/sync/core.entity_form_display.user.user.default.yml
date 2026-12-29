@@ -3,9 +3,9 @@ langcode: fr
 status: true
 dependencies:
   config:
-    - field.field.user.user.field_nom
-    - field.field.user.user.field_prenom
-    - field.field.user.user.field_pupitre
+    - field.field.user.user.field_last_name
+    - field.field.user.user.field_first_name
+    - field.field.user.user.field_section
   module:
     - user
 id: user.user.default
@@ -18,19 +18,19 @@ content:
     region: content
     settings: {  }
     third_party_settings: {  }
-  field_nom:
-    type: string_textfield
-    weight: -19
-    region: content
-    settings: {  }
-    third_party_settings: {  }
-  field_prenom:
+  field_first_name:
     type: string_textfield
     weight: -20
     region: content
     settings: {  }
     third_party_settings: {  }
-  field_pupitre:
+  field_last_name:
+    type: string_textfield
+    weight: -19
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_section:
     type: options_select
     weight: -18
     region: content

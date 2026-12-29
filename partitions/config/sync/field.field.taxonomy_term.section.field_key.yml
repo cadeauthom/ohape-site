@@ -1,0 +1,19 @@
+uuid: e42d8131-95af-4834-a2b2-2defbd052d68
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_key
+    - taxonomy.vocabulary.section
+id: taxonomy_term.section.field_key
+field_name: field_key
+entity_type: taxonomy_term
+bundle: section
+label: 'Clé (fichier des pupitres)'
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

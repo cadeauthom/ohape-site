@@ -1,0 +1,25 @@
+uuid: 273bead0-4467-4c37-909c-bce4c895c715
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.storage.media.field_piece
+    - media.type.sheet
+    - node.type.piece
+id: media.sheet.field_piece
+field_name: field_piece
+entity_type: media
+bundle: sheet
+label: Œuvre
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      piece: piece
+    auto_create: false
+field_type: entity_reference

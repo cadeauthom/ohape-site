@@ -1,132 +1,132 @@
-partotheque.envoi:
-  path: '/gestion/envoyer'
+partotheque.upload:
+  path: '/manage/upload'
   defaults:
-    _controller: '\Drupal\partotheque\Controller\EnvoiController::page'
+    _controller: '\Drupal\partotheque\Controller\UploadController::page'
   requirements:
-    _permission: 'create partition media+create oeuvre content+edit any oeuvre content'
-partotheque.valider:
-  path: '/gestion/valider'
+    _permission: 'create sheet media+create piece content+edit any piece content'
+partotheque.import:
+  path: '/manage/import'
   defaults:
-    _form: '\Drupal\partotheque\Form\ValiderForm'
+    _form: '\Drupal\partotheque\Form\ImportForm'
     _title: 'Import'
     _title_context: 'partotheque'
   requirements:
-    _permission: 'edit any partition media+create oeuvre content+edit any oeuvre content+create terms in concert'
-partotheque.dossier:
-  path: '/gestion/dossier'
+    _permission: 'edit any sheet media+create piece content+edit any piece content+create terms in concert'
+partotheque.folder:
+  path: '/manage/folder'
   defaults:
-    _form: '\Drupal\partotheque\Form\DossierForm'
+    _form: '\Drupal\partotheque\Form\FolderForm'
     _title: 'PDF du dossier absents de la partothèque'
   requirements:
-    _permission: 'create partition media+delete any partition media'
-partotheque.envoi_fichier:
-  path: '/gestion/envoyer/fichier'
+    _permission: 'create sheet media+delete any sheet media'
+partotheque.upload_file:
+  path: '/manage/upload/file'
   defaults:
-    _controller: '\Drupal\partotheque\Controller\EnvoiController::fichier'
+    _controller: '\Drupal\partotheque\Controller\UploadController::uploadFile'
   methods: [POST]
   requirements:
-    _permission: 'create partition media+create oeuvre content+edit any oeuvre content'
+    _permission: 'create sheet media+create piece content+edit any piece content'
     _csrf_request_header_token: 'TRUE'
 partotheque.zip:
-  path: '/partitions/zip'
+  path: '/sheets/zip'
   defaults:
-    _controller: '\Drupal\partotheque\Controller\ZipController::telecharger'
+    _controller: '\Drupal\partotheque\Controller\ZipController::download'
   methods: [POST]
   requirements:
     _permission: 'view media'
-partotheque.modifier:
-  path: '/gestion/partitions/modifier'
+partotheque.edit_sheets:
+  path: '/manage/sheets/edit'
   defaults:
-    _form: '\Drupal\partotheque\Form\ModifierForm'
+    _form: '\Drupal\partotheque\Form\EditSheetsForm'
     _title: 'Modifier des partitions'
   requirements:
-    _permission: 'edit any partition media'
-partotheque.supprimer:
-  path: '/gestion/partitions/supprimer'
+    _permission: 'edit any sheet media'
+partotheque.delete_sheets:
+  path: '/manage/sheets/delete'
   defaults:
-    _form: '\Drupal\partotheque\Form\SupprimerForm'
+    _form: '\Drupal\partotheque\Form\DeleteSheetsForm'
     _title: 'Supprimer des partitions'
   requirements:
-    _permission: 'delete any partition media'
-partotheque.import_comptes:
-  path: '/gestion/musiciens/importer'
+    _permission: 'delete any sheet media'
+partotheque.import_accounts:
+  path: '/manage/musicians/import'
   defaults:
-    _form: '\Drupal\partotheque\Form\ImportComptesForm'
+    _form: '\Drupal\partotheque\Form\ImportAccountsForm'
     _title: 'Ajouter plusieurs musiciens'
   requirements:
     _permission: 'administer users'
-partotheque.relance:
-  path: '/gestion/musiciens/relancer'
+partotheque.resend:
+  path: '/manage/musicians/resend'
   defaults:
-    _form: '\Drupal\partotheque\Form\RelanceForm'
+    _form: '\Drupal\partotheque\Form\ResendForm'
     _title: 'Envoyer les liens de connexion'
   requirements:
     _permission: 'administer users'
-partotheque.instruments:
-  path: '/gestion/instruments'
+partotheque.sections:
+  path: '/manage/sections'
   defaults:
-    _form: '\Drupal\partotheque\Form\InstrumentsForm'
+    _form: '\Drupal\partotheque\Form\SectionsForm'
     _title: 'Pupitres'
     _title_context: 'partotheque'
   requirements:
     _permission: 'administer taxonomy'
-partotheque.concerts:
-  path: '/concerts'
+partotheque.programs:
+  path: '/programs'
   defaults:
-    _controller: '\Drupal\partotheque\Controller\ConcertsController::page'
+    _controller: '\Drupal\partotheque\Controller\ProgramsController::page'
     _title: 'Programmes'
     _title_context: 'partotheque'
   requirements:
     _permission: 'view media'
-partotheque.vue:
-  path: '/vue/{mode}'
+partotheque.view_mode:
+  path: '/view/{mode}'
   defaults:
-    _controller: '\Drupal\partotheque\Controller\VueController::choisir'
+    _controller: '\Drupal\partotheque\Controller\ViewModeController::choose'
   requirements:
-    _permission: 'edit any partition media'
-    mode: 'musicien|edition'
+    _permission: 'edit any sheet media'
+    mode: 'musician|edit'
     _csrf_token: 'TRUE'
   options:
     no_cache: TRUE
-partotheque.partage_creer:
-  path: '/gestion/partage/creer'
+partotheque.share_create:
+  path: '/manage/shares/new'
   defaults:
-    _form: '\Drupal\partotheque\Form\PartageForm'
+    _form: '\Drupal\partotheque\Form\ShareForm'
     _title: 'Créer un lien de partage'
   requirements:
-    _permission: 'share partitions'
-partotheque.partages:
-  path: '/gestion/partage'
+    _permission: 'share sheets'
+partotheque.shares:
+  path: '/manage/shares'
   defaults:
-    _form: '\Drupal\partotheque\Form\PartagesForm'
+    _form: '\Drupal\partotheque\Form\SharesForm'
     _title: 'Partages'
     _title_context: 'partotheque'
   requirements:
-    _permission: 'share partitions'
-partotheque.partage:
-  path: '/partage/{jeton}'
+    _permission: 'share sheets'
+partotheque.share:
+  path: '/share/{token}'
   defaults:
-    _controller: '\Drupal\partotheque\Controller\PartageController::page'
+    _controller: '\Drupal\partotheque\Controller\ShareController::page'
     _title: 'Partitions partagées'
   requirements:
     _access: 'TRUE'
-    jeton: '[A-Za-z0-9_-]{43}'
+    token: '[A-Za-z0-9_-]{43}'
   options:
     no_cache: TRUE
-partotheque.partage_zip:
-  path: '/partage/{jeton}/zip'
+partotheque.share_zip:
+  path: '/share/{token}/zip'
   defaults:
-    _controller: '\Drupal\partotheque\Controller\PartageController::telecharger'
+    _controller: '\Drupal\partotheque\Controller\ShareController::download'
   methods: [POST]
   requirements:
     _access: 'TRUE'
-    jeton: '[A-Za-z0-9_-]{43}'
+    token: '[A-Za-z0-9_-]{43}'
   options:
     no_cache: TRUE
-partotheque.comptes_action:
-  path: '/gestion/musiciens/action'
+partotheque.accounts_action:
+  path: '/manage/musicians/action'
   defaults:
-    _form: '\Drupal\partotheque\Form\ComptesActionForm'
+    _form: '\Drupal\partotheque\Form\AccountsActionForm'
     _title: 'Plusieurs comptes'
   requirements:
     _permission: 'administer users'

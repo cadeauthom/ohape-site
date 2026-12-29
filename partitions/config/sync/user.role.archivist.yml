@@ -1,0 +1,34 @@
+uuid: 1dc7c43f-9b1c-4b04-8827-ee8bd237e5c6
+langcode: fr
+status: true
+dependencies:
+  config:
+    - media.type.sheet
+    - node.type.piece
+    - taxonomy.vocabulary.concert
+  module:
+    - media
+    - node
+    - partotheque
+    - system
+    - taxonomy
+id: archivist
+label: Archiviste
+weight: 3
+is_admin: false
+permissions:
+  - 'access content'
+  - 'access content overview'
+  - 'access media overview'
+  - 'access taxonomy overview'
+  - 'create piece content'
+  - 'create sheet media'
+  - 'create terms in concert'
+  - 'delete any piece content'
+  - 'delete any sheet media'
+  - 'delete terms in concert'
+  - 'edit any piece content'
+  - 'edit any sheet media'
+  - 'edit terms in concert'
+  - 'share sheets'
+  - 'view media'

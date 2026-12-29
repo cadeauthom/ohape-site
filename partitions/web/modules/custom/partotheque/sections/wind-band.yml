@@ -1,0 +1,79 @@
+# Sections of a wind band (harmonie).
+#
+# List chosen at installation (setting 'sections' in settings.local.php) and
+# applied to the site on every cache rebuild. Format and rules:
+# partitions/CONFIGURATION.md, "Pupitres et instruments". Check before deploying:
+#   ddev exec php web/modules/custom/partotheque/tests/sections.php
+#
+# For each section, in display order:
+#   KEY:            fixed identifier (lowercase, digits, _); never change it
+#     name:         name shown to musicians, free text
+#     instruments:  instruments recognized in file names that go into this
+#                   section (keys: see CONFIGURATION.md); each in one section only
+#     extra:        other names to recognize, specific to the orchestra
+# The "other" section is mandatory and comes last.
+
+flutes:
+  name: Flûtes
+  instruments: [flute]
+  extra: []
+
+oboes:
+  name: Hautbois
+  instruments: [oboe]
+  extra: []
+
+bassoons:
+  name: Basson
+  instruments: [bassoon]
+  extra: []
+
+clarinets:
+  name: Clarinettes
+  instruments: [clarinet]
+  extra: []
+
+saxophones:
+  name: Saxophones
+  instruments: [saxophone]
+  extra: []
+
+trumpets:
+  name: Trompettes
+  instruments: [trumpet, cornet, flugelhorn]
+  extra: []
+
+horns:
+  name: Cors
+  instruments: [horn]
+  extra: []
+
+trombones:
+  name: Trombones
+  instruments: [trombone]
+  extra: []
+
+low_brass:
+  name: Basses/Euphoniums
+  instruments: [tuba, euphonium, baritone, alto_horn, double_bass, bass_guitar]
+  extra: []
+
+percussion:
+  name: Percussions
+  instruments: [percussion]
+  extra: []
+
+piano:
+  name: Piano
+  instruments: [piano]
+  extra: []
+
+score:
+  name: Conducteur
+  instruments: [score]
+  extra: []
+
+other:
+  name: Autre
+  instruments: [harp, organ, synth, cello, guitar, voice, extra_parts]
+  extra: []

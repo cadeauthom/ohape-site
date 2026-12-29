@@ -1,0 +1,29 @@
+uuid: dd9e3fa2-ed2a-45d2-8143-5da7578bf311
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.field.node.piece.field_concerts
+    - field.field.node.piece.field_file_names
+    - field.field.node.piece.field_visible
+    - node.type.piece
+  module:
+    - user
+id: node.piece.default
+targetEntityType: node
+bundle: piece
+mode: default
+content:
+  field_concerts:
+    type: entity_reference_label
+    label: inline
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 3
+    region: content
+hidden:
+  field_file_names: true
+  field_visible: true
+  langcode: true
+  links: true

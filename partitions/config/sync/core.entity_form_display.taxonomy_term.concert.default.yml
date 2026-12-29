@@ -3,7 +3,7 @@ langcode: fr
 status: true
 dependencies:
   config:
-    - field.field.taxonomy_term.concert.field_actif
+    - field.field.taxonomy_term.concert.field_active
     - field.field.taxonomy_term.concert.field_date
     - taxonomy.vocabulary.concert
   module:
@@ -14,7 +14,7 @@ targetEntityType: taxonomy_term
 bundle: concert
 mode: default
 content:
-  field_actif:
+  field_active:
     type: boolean_checkbox
     weight: 3
     region: content

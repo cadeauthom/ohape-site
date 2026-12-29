@@ -1,0 +1,12 @@
+uuid: f400eba5-890a-4a5e-8fea-bd11e020d0ee
+langcode: fr
+status: true
+dependencies:
+  module:
+    - partotheque
+id: sharer
+label: Partage
+weight: 5
+is_admin: false
+permissions:
+  - 'share sheets'

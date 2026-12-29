@@ -1,0 +1,61 @@
+# Sections of a brass band.
+#
+# List chosen at installation (setting 'sections' in settings.local.php) and
+# applied to the site on every cache rebuild. Format and rules:
+# partitions/CONFIGURATION.md, "Pupitres et instruments". Check before deploying:
+#   ddev exec php web/modules/custom/partotheque/tests/sections.php
+#
+# For each section, in display order:
+#   KEY:            fixed identifier (lowercase, digits, _); never change it
+#     name:         name shown to musicians, free text
+#     instruments:  instruments recognized in file names that go into this
+#                   section (keys: see CONFIGURATION.md); each in one section only
+#     extra:        other names to recognize, specific to the orchestra
+# The "other" section is mandatory and comes last.
+# Bb and Eb (soprano) cornets go together; "saxhorn alto" (Eb) and
+# "saxhorn baryton" (Bb) in Saxhorns, "saxhorn basse" in Euphoniums.
+
+cornets:
+  name: Cornets
+  instruments: [cornet, trumpet]
+  extra: []
+
+flugelhorn:
+  name: Bugle
+  instruments: [flugelhorn]
+  extra: []
+
+saxhorns:
+  name: Saxhorns
+  instruments: [alto_horn, baritone]
+  extra: []
+
+euphoniums:
+  name: Euphoniums
+  instruments: [euphonium]
+  extra: []
+
+trombones:
+  name: Trombones
+  instruments: [trombone]
+  extra: []
+
+tubas:
+  name: Tubas
+  instruments: [tuba]
+  extra: []
+
+percussion:
+  name: Percussions
+  instruments: [percussion]
+  extra: []
+
+score:
+  name: Conducteur
+  instruments: [score]
+  extra: []
+
+other:
+  name: Autre
+  instruments: [horn, double_bass, bass_guitar, piano, synth, organ, harp, guitar, voice, extra_parts]
+  extra: []

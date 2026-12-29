@@ -1,5 +1,5 @@
-# Partothèque : toujours en HTTPS, sauf en développement local (DDEV, localhost).
-# En tête : après les règles de Drupal, l'adresse demandée serait perdue.
+# Partothèque: always HTTPS, except in local development (DDEV, localhost).
+# At the top: after Drupal's rules, the requested address would be lost.
 <IfModule mod_rewrite.c>
   RewriteEngine on
   RewriteCond %{HTTP_HOST} !(\.ddev\.site|^localhost|^127\.0\.0\.1)(:[0-9]+)?$ [NC]
@@ -9,8 +9,8 @@
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 </IfModule>
 
-# Partothèque : installeur de Drupal inaccessible, le site est déjà installé
-# (failles SA-CORE-2026-017 et 019).
+# Partothèque: Drupal installer blocked, the site is already installed
+# (vulnerabilities SA-CORE-2026-017 and 019).
 <Files "install.php">
   Require all denied
 </Files>
@@ -226,17 +226,17 @@ AddType image/webp .webp
 </IfModule>
 
 
-# Partothèque : ne jamais indexer la partothèque.
+# Partothèque: never index the partothèque.
 <IfModule mod_headers.c>
   Header always set X-Robots-Tag "noindex, nofollow"
 </IfModule>
 
-# Partothèque : entêtes de sécurité.
+# Partothèque: security headers.
 <IfModule mod_headers.c>
-  # Ne pas transmettre l'adresse des pages de la partothèque aux autres sites.
+  # Do not send the address of the partothèque pages to other sites.
   Header always set Referrer-Policy "same-origin"
-  # HTTPS imposé par le navigateur pendant un an, sauf en développement local
-  # (DDEV, localhost). Ignoré par les navigateurs en HTTP.
+  # HTTPS enforced by the browser for a year, except in local development
+  # (DDEV, localhost). Ignored by browsers over HTTP.
   <If "! %{HTTP_HOST} =~ /(\.ddev\.site|^localhost|^127\.0\.0\.1)(:[0-9]+)?$/">
     Header always set Strict-Transport-Security "max-age=31536000"
   </If>

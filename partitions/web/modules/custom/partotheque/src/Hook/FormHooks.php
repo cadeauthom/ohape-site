@@ -9,113 +9,113 @@ use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Password\PasswordGeneratorInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
-use Drupal\partotheque\Comptes;
+use Drupal\partotheque\Accounts;
 use Drupal\partotheque\Concerts;
-use Drupal\partotheque\MotDePasse;
-use Drupal\partotheque\PupitreGuesser;
-use Drupal\partotheque\Titres;
+use Drupal\partotheque\PasswordRules;
+use Drupal\partotheque\SectionGuesser;
+use Drupal\partotheque\Titles;
 use Drupal\user\NotificationHandler;
 
 /**
- * Réduit les formulaires de gestion aux champs utiles.
+ * Reduces the management forms to the useful fields.
  */
 final class FormHooks {
 
   /**
-   * Du plus élevé au plus simple : libellé, droits.
+   * From highest to simplest: label, permissions.
    */
   private const ROLES = [
-    'administrateur' => ['Administrateur', 'Gère tout, y compris les comptes.'],
-    'archiviste' => ['Archiviste', 'Consulte les partitions, les envoie et gère les œuvres et les concerts.'],
-    'musicien' => ['Musicien', 'Consulte et télécharge les partitions.'],
+    'administrator' => ['Administrateur', 'Gère tout, y compris les comptes.'],
+    'archivist' => ['Archiviste', 'Consulte les partitions, les envoie et gère les œuvres et les concerts.'],
+    'musician' => ['Musicien', 'Consulte et télécharge les partitions.'],
   ];
 
   public function __construct(
     private readonly AccountInterface $currentUser,
     private readonly PasswordGeneratorInterface $passwordGenerator,
-    private readonly Titres $titres,
+    private readonly Titles $titles,
   ) {}
 
   /**
-   * Œuvre : titre et concerts.
+   * Piece: title and concerts.
    */
-  #[Hook('form_node_oeuvre_form_alter')]
-  public function oeuvreForm(array &$form): void {
+  #[Hook('form_node_piece_form_alter')]
+  public function pieceForm(array &$form): void {
     $this->hide($form, ['menu', 'advanced', 'meta', 'author', 'options', 'revision', 'revision_information', 'revision_log', 'status']);
-    $this->hide($form, ['field_noms_fichiers']);
+    $this->hide($form, ['field_file_names']);
     $form['actions']['submit']['#value'] = 'Enregistrer';
-    $form['actions']['submit']['#submit'][] = [self::class, 'goToOeuvres'];
+    $form['actions']['submit']['#submit'][] = [self::class, 'goToPieces'];
   }
 
-  #[Hook('form_node_oeuvre_edit_form_alter')]
-  public function oeuvreEditForm(array &$form): void {
+  #[Hook('form_node_piece_edit_form_alter')]
+  public function pieceEditForm(array &$form): void {
     $this->hide($form, ['menu', 'advanced', 'meta', 'author', 'options', 'revision', 'revision_information', 'revision_log', 'status']);
-    $form['actions']['submit']['#submit'][] = [self::class, 'goToOeuvres'];
+    $form['actions']['submit']['#submit'][] = [self::class, 'goToPieces'];
   }
 
-  public static function goToOeuvres(array $form, FormStateInterface $form_state): void {
-    $form_state->setRedirect('partotheque.concerts', [], ['fragment' => 'oeuvres']);
+  public static function goToPieces(array $form, FormStateInterface $form_state): void {
+    $form_state->setRedirect('partotheque.programs', [], ['fragment' => 'pieces']);
   }
 
   /**
-   * Partition seule : fichier, œuvre, pupitres.
+   * Single sheet: file, piece, sections.
    */
-  #[Hook('form_media_partition_edit_form_alter')]
-  public function partitionForm(array &$form, FormStateInterface $form_state): void {
+  #[Hook('form_media_sheet_edit_form_alter')]
+  public function sheetForm(array &$form, FormStateInterface $form_state): void {
     $this->hide($form, ['advanced', 'revision', 'revision_information', 'revision_log_message', 'status']);
-    // Le nom est celui du fichier.
+    // The name is the file's.
     $this->hide($form, ['name']);
 
-    // Mêmes règles que « À valider » : une œuvre existante, ou un nouveau titre.
-    $this->hide($form, ['field_oeuvre']);
+    // Same rules as « Import »: an existing piece, or a new title.
+    $this->hide($form, ['field_piece']);
     $media = $form_state->getFormObject()->getEntity();
-    $form['oeuvre'] = [
+    $form['piece'] = [
       '#type' => 'select',
       '#title' => 'Titre',
-      '#options' => $this->titres->options(),
-      '#default_value' => $media->get('field_oeuvre')->entity?->id() ?? 'nouveau',
+      '#options' => $this->titles->options(),
+      '#default_value' => $media->get('field_piece')->entity?->id() ?? 'new',
       '#description' => 'Change l’œuvre de cette partition seulement. Pour renommer l’œuvre, passez par la page Programmes.',
       '#weight' => 2,
     ];
-    $form['nouveau_titre'] = [
+    $form['new_title'] = [
       '#type' => 'textfield',
       '#title' => 'Nouveau titre',
       '#maxlength' => 255,
-      '#default_value' => $media->get('field_titre_propose')->value,
-      '#states' => ['visible' => [':input[name="oeuvre"]' => ['value' => 'nouveau']]],
+      '#default_value' => $media->get('field_proposed_title')->value,
+      '#states' => ['visible' => [':input[name="piece"]' => ['value' => 'new']]],
       '#weight' => 2.1,
     ];
-    $form['#validate'][] = [self::class, 'checkTitre'];
-    // Entre la lecture du formulaire et l'enregistrement.
-    array_splice($form['actions']['submit']['#submit'], 1, 0, [[self::class, 'rattacher']]);
-    $form['actions']['submit']['#submit'][] = [self::class, 'goToPartitions'];
+    $form['#validate'][] = [self::class, 'checkTitle'];
+    // Between reading the form and saving.
+    array_splice($form['actions']['submit']['#submit'], 1, 0, [[self::class, 'attach']]);
+    $form['actions']['submit']['#submit'][] = [self::class, 'goToSheets'];
   }
 
-  public static function checkTitre(array $form, FormStateInterface $form_state): void {
-    if ($form_state->getValue('oeuvre') === 'nouveau' && PupitreGuesser::key((string) $form_state->getValue('nouveau_titre')) === '') {
-      $form_state->setErrorByName('nouveau_titre', 'Écrivez le nouveau titre.');
+  public static function checkTitle(array $form, FormStateInterface $form_state): void {
+    if ($form_state->getValue('piece') === 'new' && SectionGuesser::key((string) $form_state->getValue('new_title')) === '') {
+      $form_state->setErrorByName('new_title', 'Écrivez le nouveau titre.');
     }
   }
 
-  public static function rattacher(array $form, FormStateInterface $form_state): void {
+  public static function attach(array $form, FormStateInterface $form_state): void {
     $media = $form_state->getFormObject()->getEntity();
-    $choix = $form_state->getValue('oeuvre');
-    if ($choix == $media->get('field_oeuvre')->target_id) {
+    $choice = $form_state->getValue('piece');
+    if ($choice == $media->get('field_piece')->target_id) {
       return;
     }
-    $oeuvre = $choix === 'nouveau' ? NULL : \Drupal::entityTypeManager()->getStorage('node')->load($choix);
-    $oeuvre = \Drupal::service(Titres::class)->rattacher($media, $oeuvre, (string) $form_state->getValue('nouveau_titre'));
-    if (!Concerts::visible($oeuvre)) {
-      \Drupal::messenger()->addWarning(Concerts::avertissement([$oeuvre->label()]));
+    $piece = $choice === 'new' ? NULL : \Drupal::entityTypeManager()->getStorage('node')->load($choice);
+    $piece = \Drupal::service(Titles::class)->attach($media, $piece, (string) $form_state->getValue('new_title'));
+    if (!Concerts::visible($piece)) {
+      \Drupal::messenger()->addWarning(Concerts::warning([$piece->label()]));
     }
   }
 
-  public static function goToPartitions(array $form, FormStateInterface $form_state): void {
-    $form_state->setRedirect('view.partitions.page', [], ['query' => ['concert' => 'All', 'pupitre' => 'All', 'titre' => $form_state->getFormObject()->getEntity()->get('field_oeuvre')->target_id ?? 'All']]);
+  public static function goToSheets(array $form, FormStateInterface $form_state): void {
+    $form_state->setRedirect('view.sheets.page', [], ['query' => ['concert' => 'All', 'section' => 'All', 'title' => $form_state->getFormObject()->getEntity()->get('field_piece')->target_id ?? 'All']]);
   }
 
   /**
-   * Nouveau compte : pas de mot de passe à saisir, un lien part par email.
+   * New account: no password to type, a link is sent by email.
    */
   #[Hook('form_user_register_form_alter')]
   public function newUserForm(array &$form): void {
@@ -136,23 +136,23 @@ final class FormHooks {
     $form['account']['mail']['#required'] = TRUE;
     $form['account']['mail']['#weight'] = -9;
     $form['account']['status']['#access'] = FALSE;
-    $this->roleUnique($form, 'musicien');
+    $this->singleRole($form, 'musician');
     $form['account']['notify']['#title'] = 'Envoyer un email avec un lien pour choisir son mot de passe';
     $form['account']['notify']['#default_value'] = TRUE;
     $this->hide($form, ['language']);
     $form['actions']['submit']['#value'] = 'Créer le compte';
-    $form['actions']['submit']['#submit'][] = [self::class, 'goToMusiciens'];
+    $form['actions']['submit']['#submit'][] = [self::class, 'goToMusicians'];
   }
 
   /**
-   * Identifiant automatique, avant les contrôles de Drupal.
+   * Automatic username, before Drupal's checks.
    */
   public static function fillName(array $element, FormStateInterface $form_state): void {
     if (trim((string) $form_state->getValue('name')) === '') {
-      $name = Comptes::identifiant(
-        (string) $form_state->getValue(['field_prenom', 0, 'value']),
-        (string) $form_state->getValue(['field_nom', 0, 'value']),
-        \Drupal::service(Comptes::class)->identifiants(),
+      $name = Accounts::username(
+        (string) $form_state->getValue(['field_first_name', 0, 'value']),
+        (string) $form_state->getValue(['field_last_name', 0, 'value']),
+        \Drupal::service(Accounts::class)->usernames(),
       );
       if ($name === '') {
         $form_state->setError($element, 'Indiquez un prénom ou un identifiant.');
@@ -161,24 +161,24 @@ final class FormHooks {
     }
   }
 
-  public static function goToMusiciens(array $form, FormStateInterface $form_state): void {
-    $form_state->setRedirect('view.musiciens.page');
+  public static function goToMusicians(array $form, FormStateInterface $form_state): void {
+    $form_state->setRedirect('view.musicians.page');
   }
 
   /**
-   * Après la connexion : les partitions, pas le compte.
+   * After login: the sheets, not the account.
    */
   #[Hook('form_user_login_form_alter')]
   public function loginForm(array &$form): void {
-    $form['#submit'][] = [self::class, 'goToListe'];
+    $form['#submit'][] = [self::class, 'goToList'];
   }
 
-  public static function goToListe(array $form, FormStateInterface $form_state): void {
-    $form_state->setRedirect('view.partitions.page');
+  public static function goToList(array $form, FormStateInterface $form_state): void {
+    $form_state->setRedirect('view.sheets.page');
   }
 
   /**
-   * Pas d'onglets « Voir » ou « Versions » : la page « Modifier » contient tout.
+   * No « Voir » or « Versions » tabs: the « Modifier » page contains everything.
    */
   #[Hook('local_tasks_alter')]
   public function localTasks(array &$tasks): void {
@@ -197,27 +197,27 @@ final class FormHooks {
   public function userForm(array &$form, FormStateInterface $form_state): void {
     $this->hide($form, ['language']);
     $form['account']['mail']['#description'] = '';
-    $form['account']['pass']['#description'] = MotDePasse::regles();
+    $form['account']['pass']['#description'] = PasswordRules::rules();
     $form['#validate'][] = [self::class, 'checkPassword'];
     $account = $form_state->getFormObject()->getEntity();
-    // Un ancien compte à plusieurs rôles garde le plus élevé.
-    $this->roleUnique($form, array_values(array_intersect(array_keys(self::ROLES), $account->getRoles()))[0] ?? NULL, $account->hasRole('partage'));
-    $this->ordre($form);
+    // An old account with several roles keeps the highest.
+    $this->singleRole($form, array_values(array_intersect(array_keys(self::ROLES), $account->getRoles()))[0] ?? NULL, $account->hasRole('sharer'));
+    $this->order($form);
     if ($account->id() == $this->currentUser->id()) {
-      // L'identifiant n'est affiché qu'une fois : pas en titre de page.
+      // The username is displayed only once: not as page title.
       $form['#title'] = 'Mon compte';
       if (empty($form['account']['name']['#access'])) {
-        $form['account']['identifiant'] = [
+        $form['account']['username'] = [
           '#type' => 'item',
           '#title' => 'Identifiant',
           '#plain_text' => $account->getAccountName(),
           '#weight' => -10,
         ];
       }
-      // Choix gardé dans le navigateur (theme.js), pas dans le compte.
-      $form['apparence'] = [
+      // Choice kept in the browser (theme.js), not in the account.
+      $form['appearance'] = [
         '#type' => 'inline_template',
-        '#template' => '<div class="form-item theme-choix" hidden><label for="theme-choix">Thème</label><select id="theme-choix" data-theme-select><option value="auto">Auto (comme l’appareil)</option><option value="light">Clair</option><option value="dark">Sombre</option></select></div>',
+        '#template' => '<div class="form-item theme-choice" hidden><label for="theme-choice">Thème</label><select id="theme-choice" data-theme-select><option value="auto">Auto (comme l’appareil)</option><option value="light">Clair</option><option value="dark">Sombre</option></select></div>',
         '#weight' => 50,
       ];
     }
@@ -236,12 +236,12 @@ final class FormHooks {
   }
 
   /**
-   * Ordre du compte : identifiant ; cadre email et mot de passe (le mot de
-   * passe actuel ne sert qu'à ce cadre) ; statut et rôle ; prénom, nom, pupitre.
+   * Account order: username; email and password frame (the current
+   * password only serves this frame); status and role; first name, last name, section.
    */
-  private function ordre(array &$form): void {
-    // L'affichage du formulaire repose les poids après les « alter ».
-    $form['#after_build'][] = [self::class, 'ordreApres'];
+  private function order(array &$form): void {
+    // Rendering the form resets the weights after the « alter » hooks.
+    $form['#after_build'][] = [self::class, 'orderAfterBuild'];
     $account = &$form['account'];
     if (isset($account['name'])) {
       $account['name']['#title'] = 'Identifiant';
@@ -249,36 +249,36 @@ final class FormHooks {
       $account['name']['#description'] = 'Caractères autorisés : a-z A-Z 0-9 à-ÿ . - \' _ @ + et l’espace.';
     }
     $account['mail']['#title'] = 'Adresse email';
-    $poids = ['current_pass' => -5, 'mail' => -4, 'pass' => -3];
-    $cadre = [];
-    foreach ($poids as $cle => $p) {
-      if (isset($account[$cle])) {
-        $account[$cle]['#weight'] = $p;
-        if ($account[$cle]['#access'] ?? TRUE) {
-          $cadre[] = $cle;
+    $weights = ['current_pass' => -5, 'mail' => -4, 'pass' => -3];
+    $frame = [];
+    foreach ($weights as $key => $weight) {
+      if (isset($account[$key])) {
+        $account[$key]['#weight'] = $weight;
+        if ($account[$key]['#access'] ?? TRUE) {
+          $frame[] = $key;
         }
       }
     }
     if (isset($account['pass'])) {
-      $account['pass']['#after_build'][] = [self::class, 'nouveauMotDePasse'];
+      $account['pass']['#after_build'][] = [self::class, 'newPassword'];
     }
     if (isset($account['current_pass'])) {
       $account['current_pass']['#description'] = 'Oublié ? <a href="' . Url::fromRoute('user.pass')->toString() . '">Recevoir un lien par email</a>.';
     }
-    if ($cadre) {
-      $titre = in_array('pass', $cadre, TRUE) ? 'Email et mot de passe' : 'Email';
-      $intro = in_array('current_pass', $cadre, TRUE) ? '<p class="description">Votre mot de passe actuel est demandé pour changer ces champs.</p>' : '';
-      // Pas de <fieldset> : le filtre des #prefix ne le laisse pas passer.
-      $account[$cadre[0]]['#prefix'] = '<div class="cadre" role="group" aria-labelledby="cadre-titre"><p class="cadre-titre" id="cadre-titre">' . $titre . '</p>' . $intro . ($account[$cadre[0]]['#prefix'] ?? '');
-      $dernier = end($cadre);
-      $account[$dernier]['#suffix'] = ($account[$dernier]['#suffix'] ?? '') . '</div>';
+    if ($frame) {
+      $title = in_array('pass', $frame, TRUE) ? 'Email et mot de passe' : 'Email';
+      $intro = in_array('current_pass', $frame, TRUE) ? '<p class="description">Votre mot de passe actuel est demandé pour changer ces champs.</p>' : '';
+      // No <fieldset>: the #prefix filter does not let it through.
+      $account[$frame[0]]['#prefix'] = '<div class="frame" role="group" aria-labelledby="frame-title"><p class="frame-title" id="frame-title">' . $title . '</p>' . $intro . ($account[$frame[0]]['#prefix'] ?? '');
+      $last = end($frame);
+      $account[$last]['#suffix'] = ($account[$last]['#suffix'] ?? '') . '</div>';
     }
   }
 
   /**
-   * « Nouveau mot de passe » et message de concordance plus clair.
+   * « Nouveau mot de passe » and a clearer match message.
    */
-  public static function nouveauMotDePasse(array $element): array {
+  public static function newPassword(array $element): array {
     if (isset($element['pass1'], $element['pass2'])) {
       $element['pass1']['#title'] = 'Nouveau mot de passe';
       $element['pass2']['#title'] = 'Confirmer le nouveau mot de passe';
@@ -290,13 +290,13 @@ final class FormHooks {
   }
 
   /**
-   * Compte d'abord, puis prénom, nom et pupitre.
+   * Account first, then first name, last name and section.
    */
-  public static function ordreApres(array $form): array {
+  public static function orderAfterBuild(array $form): array {
     $form['account']['#weight'] = -50;
-    foreach (['field_prenom' => -40, 'field_nom' => -39, 'field_pupitre' => -38] as $champ => $poids) {
-      if (isset($form[$champ])) {
-        $form[$champ]['#weight'] = $poids;
+    foreach (['field_first_name' => -40, 'field_last_name' => -39, 'field_section' => -38] as $field => $weight) {
+      if (isset($form[$field])) {
+        $form[$field]['#weight'] = $weight;
       }
     }
     $form['#sorted'] = FALSE;
@@ -304,7 +304,7 @@ final class FormHooks {
   }
 
   /**
-   * Refuse un nouveau mot de passe trop faible ; vide = inchangé.
+   * Refuses a too weak new password; empty = unchanged.
    */
   public static function checkPassword(array $form, FormStateInterface $form_state): void {
     $pass = $form_state->getValue('pass');
@@ -312,13 +312,13 @@ final class FormHooks {
       return;
     }
     $account = $form_state->getFormObject()->getEntity();
-    $erreur = MotDePasse::erreur($pass, [
-      (string) ($form_state->getValue(['field_prenom', 0, 'value']) ?? $account->get('field_prenom')->value),
-      (string) ($form_state->getValue(['field_nom', 0, 'value']) ?? $account->get('field_nom')->value),
+    $error = PasswordRules::error($pass, [
+      (string) ($form_state->getValue(['field_first_name', 0, 'value']) ?? $account->get('field_first_name')->value),
+      (string) ($form_state->getValue(['field_last_name', 0, 'value']) ?? $account->get('field_last_name')->value),
       (string) ($form_state->getValue('name') ?: $account->getAccountName()),
     ]);
-    if ($erreur) {
-      $form_state->setErrorByName('pass', $erreur);
+    if ($error) {
+      $form_state->setErrorByName('pass', $error);
     }
   }
 
@@ -333,12 +333,12 @@ final class FormHooks {
   }
 
   /**
-   * Un seul rôle par compte : chacun comprend les droits du précédent.
+   * A single role per account: each includes the permissions of the previous one.
    *
-   * Plus, pour un musicien, le rôle « partage » (créer des liens de partage),
-   * que l'archiviste et l'administrateur ont déjà.
+   * Plus, for a musician, the « sharer » role (create share links),
+   * which the archivist and the administrator already have.
    */
-  private function roleUnique(array &$form, ?string $default, bool $partage = FALSE): void {
+  private function singleRole(array &$form, ?string $default, bool $share = FALSE): void {
     if (!isset($form['account']['roles'])) {
       return;
     }
@@ -351,25 +351,25 @@ final class FormHooks {
       '#access' => $form['account']['roles']['#access'] ?? TRUE,
       '#element_validate' => [[self::class, 'roleValue']],
     ];
-    $form['account']['partage'] = [
+    $form['account']['share'] = [
       '#type' => 'checkbox',
       '#title' => 'Peut créer des liens de partage',
-      '#default_value' => $partage,
+      '#default_value' => $share,
       '#access' => $form['account']['roles']['#access'],
       '#weight' => ($form['account']['roles']['#weight'] ?? 0) + 0.1,
-      '#states' => ['visible' => [':input[name="roles"]' => ['value' => 'musicien']]],
+      '#states' => ['visible' => [':input[name="roles"]' => ['value' => 'musician']]],
     ];
   }
 
   /**
-   * Drupal attend une liste de rôles.
+   * Drupal expects a list of roles.
    */
   public static function roleValue(array $element, FormStateInterface $form_state): void {
     $role = $form_state->getValue('roles');
     if (is_string($role) && $role !== '') {
       $roles = [$role => $role];
-      if ($role === 'musicien' && $form_state->getValue('partage')) {
-        $roles['partage'] = 'partage';
+      if ($role === 'musician' && $form_state->getValue('share')) {
+        $roles['sharer'] = 'sharer';
       }
       $form_state->setValue('roles', $roles);
     }

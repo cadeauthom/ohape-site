@@ -1,0 +1,19 @@
+uuid: 9fb8756c-7298-4ab9-8094-5fea9d71f9c6
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.storage.media.field_proposed_title
+    - media.type.sheet
+id: media.sheet.field_proposed_title
+field_name: field_proposed_title
+entity_type: media
+bundle: sheet
+label: 'Titre proposé (à valider)'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

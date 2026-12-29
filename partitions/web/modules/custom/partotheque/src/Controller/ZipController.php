@@ -10,7 +10,7 @@ use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Url;
-use Drupal\partotheque\Telechargements;
+use Drupal\partotheque\Downloads;
 use Drupal\partotheque\Zip;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Télécharge plusieurs partitions dans un fichier zip.
+ * Downloads several sheets in a zip file.
  */
 final class ZipController implements ContainerInjectionInterface {
 
@@ -28,52 +28,52 @@ final class ZipController implements ContainerInjectionInterface {
   public const MAX = Zip::MAX;
 
   /**
-   * Valeur du jeton CSRF du formulaire zip.
+   * CSRF token value of the zip form.
    */
-  public const JETON = 'partotheque_zip';
+  public const TOKEN = 'partotheque_zip';
 
   /**
-   * Préfixe des zips temporaires (effacés par le cron après une heure).
+   * Prefix of temporary zips (deleted by cron after one hour).
    */
-  public const PREFIXE = 'zip';
+  public const PREFIX = 'zip';
 
   public function __construct(
     private readonly Zip $zip,
     private readonly FileSystemInterface $fileSystem,
     private readonly MessengerInterface $messenger,
-    private readonly Telechargements $telechargements,
+    private readonly Downloads $downloads,
     #[Autowire(service: 'csrf_token')]
     private readonly CsrfTokenGenerator $csrfToken,
   ) {}
 
-  public function telecharger(Request $request): Response {
-    if (!$this->csrfToken->validate($request->request->getString('jeton'), self::JETON)) {
-      return $this->refus('La page a expiré : rechargez-la puis recommencez.');
+  public function download(Request $request): Response {
+    if (!$this->csrfToken->validate($request->request->getString('token'), self::TOKEN)) {
+      return $this->refuse('La page a expiré : rechargez-la puis recommencez.');
     }
-    // Sans case cochée : toutes les partitions affichées.
-    $ids = Zip::ids($request->request->all()['ids'] ?? explode(',', $request->request->getString('tout')));
+    // No box checked: all displayed sheets.
+    $ids = Zip::ids($request->request->all()['ids'] ?? explode(',', $request->request->getString('all')));
 
-    $temp = $this->fileSystem->realpath($this->fileSystem->tempnam('temporary://', self::PREFIXE));
-    // Supprimé même si le téléchargement est interrompu.
+    $temp = $this->fileSystem->realpath($this->fileSystem->tempnam('temporary://', self::PREFIX));
+    // Deleted even if the download is interrupted.
     register_shutdown_function(static function () use ($temp): void {
       if (is_file($temp)) {
         unlink($temp);
       }
     });
-    [$mis, , $erreur] = $this->zip->construire($ids, $temp);
-    if ($erreur) {
-      return $this->refus($erreur);
+    [$added, , $error] = $this->zip->build($ids, $temp);
+    if ($error) {
+      return $this->refuse($error);
     }
-    $this->telechargements->ajouter($mis);
+    $this->downloads->add($added);
     $response = new BinaryFileResponse($temp, 200, ['Content-Type' => 'application/zip'], FALSE);
     $response->setContentDisposition('attachment', 'partitions.zip');
     $response->headers->set('Cache-Control', 'private, no-store');
     return $response;
   }
 
-  private function refus(string $message): Response {
+  private function refuse(string $message): Response {
     $this->messenger->addError($message);
-    return new RedirectResponse(Url::fromRoute('view.partitions.page')->toString(), 303);
+    return new RedirectResponse(Url::fromRoute('view.sheets.page')->toString(), 303);
   }
 
 }

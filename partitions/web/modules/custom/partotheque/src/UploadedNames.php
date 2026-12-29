@@ -8,14 +8,14 @@ use Drupal\Core\File\Event\FileUploadSanitizeNameEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
- * Retient le nom des fichiers envoyés, avant dédoublonnage par Drupal.
+ * Remembers the name of uploaded files, before Drupal deduplicates them.
  */
 final class UploadedNames implements EventSubscriberInterface {
 
   private ?string $last = NULL;
 
   public static function getSubscribedEvents(): array {
-    // Après les nettoyages de sécurité du cœur.
+    // After core's security sanitizing.
     return [FileUploadSanitizeNameEvent::class => ['remember', -1000]];
   }
 
@@ -24,7 +24,7 @@ final class UploadedNames implements EventSubscriberInterface {
   }
 
   /**
-   * « Tuba.pdf » pour « Tuba_0.pdf » si c'est bien le fichier envoyé.
+   * "Tuba.pdf" for "Tuba_0.pdf" if it really is the uploaded file.
    */
   public function original(string $stored): string {
     if ($this->last === NULL) {

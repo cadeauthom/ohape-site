@@ -2,41 +2,44 @@ services:
   Drupal\partotheque\UploadedNames:
     tags:
       - { name: event_subscriber }
-  Drupal\partotheque\Redirections:
+  Drupal\partotheque\Redirects:
     autowire: true
     tags:
       - { name: event_subscriber }
-  Drupal\partotheque\GestionThemeNegotiator:
+  Drupal\partotheque\ManageThemeNegotiator:
     tags:
       - { name: theme_negotiator, priority: 100 }
-  Drupal\partotheque\Telechargements:
+  Drupal\partotheque\Downloads:
     autowire: true
     tags:
       - { name: event_subscriber }
-  Drupal\partotheque\Vue:
+  Drupal\partotheque\ViewMode:
     autowire: true
-  cache_context.partotheque_vue:
-    class: Drupal\partotheque\VueCacheContext
+  cache_context.partotheque_view_mode:
+    class: Drupal\partotheque\ViewModeCacheContext
     autowire: true
     tags:
       - { name: cache.context }
-  Drupal\partotheque\Instruments:
+  Drupal\partotheque\Sections:
     autowire: true
   Drupal\partotheque\Zip:
     autowire: true
-  Drupal\partotheque\Partages:
+  Drupal\partotheque\Shares:
     autowire: true
-  Drupal\partotheque\Titres:
+  Drupal\partotheque\Titles:
     autowire: true
   Drupal\partotheque\Concerts:
     autowire: true
-  Drupal\partotheque\Brouillons:
+  Drupal\partotheque\Drafts:
     autowire: true
-  Drupal\partotheque\Comptes:
+  Drupal\partotheque\Accounts:
     autowire: true
-  Drupal\partotheque\PupitresFichier:
+  Drupal\partotheque\SectionsFile:
     autowire: true
-  Drupal\partotheque\PupitresImport:
+  Drupal\partotheque\SectionsImport:
     autowire: true
+    tags:
+      - { name: event_subscriber }
+  Drupal\partotheque\Routing\RouteSubscriber:
     tags:
       - { name: event_subscriber }

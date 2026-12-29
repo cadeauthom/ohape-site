@@ -1,18 +1,18 @@
-# macOS / éditeurs
+# macOS / editors
 .DS_Store
 .idea/
 .vscode/*
 !.vscode/extensions.json
 
-# Environnement local
+# Local environment
 .ddev/.global_commands/
 .ddev/db_snapshots/
 .env
 *.sql
 *.sql.gz
 
-# Drupal (pour chaque projet : new/ et partitions/)
-# Dépendances installées par Composer
+# Drupal (each project: new/ and partitions/)
+# Dependencies installed by Composer
 */vendor/
 */web/core/
 */web/modules/contrib/
@@ -21,19 +21,20 @@
 */web/libraries/
 */drush/Commands/contrib/
 
-# Fichiers envoyés sur le site et fichiers privés (PDF des partitions)
+# Files uploaded to the site and private files (sheet music PDFs)
 */web/sites/*/files/
 */private/
 
-# Réglages contenant des secrets
+# Settings holding secrets
 */web/sites/*/settings.local.php
 */web/sites/*/settings.*.local.php
 */web/sites/*/services.local.yml
 .htpasswd
 
-# Informations propres à l'orchestre (adresses, comptes) : jamais versionnées
+# Orchestra-specific information (addresses, accounts): never versioned
 CLAUDE.local.md
 *.local.md
 
-# Réglages du script de déploiement FTP (hôte, utilisateur)
+# FTP deployment script settings (host, user) and builds of the deployed tags
 *.local.conf
+*/.deploy/

@@ -1,0 +1,63 @@
+uuid: 059ec4d7-97f4-46cc-a7d2-6a1a797ceeea
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.field.node.piece.field_concerts
+    - field.field.node.piece.field_file_names
+    - field.field.node.piece.field_visible
+    - node.type.piece
+id: node.piece.default
+targetEntityType: node
+bundle: piece
+mode: default
+content:
+  field_concerts:
+    type: options_buttons
+    weight: 4
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_file_names:
+    type: string_textfield
+    weight: 20
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_visible:
+    type: boolean_checkbox
+    weight: 5
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  langcode:
+    type: language_select
+    weight: 2
+    region: content
+    settings:
+      include_locked: true
+    third_party_settings: {  }
+  status:
+    type: boolean_checkbox
+    weight: 120
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  title:
+    type: string_textfield
+    weight: 0
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+hidden:
+  created: true
+  path: true
+  promote: true
+  sticky: true
+  uid: true

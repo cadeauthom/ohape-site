@@ -1,0 +1,19 @@
+uuid: 86b42423-026f-4ffe-88d1-ce5038f17c2a
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.storage.taxonomy_term.field_file_aliases
+    - taxonomy.vocabulary.section
+id: taxonomy_term.section.field_file_aliases
+field_name: field_file_aliases
+entity_type: taxonomy_term
+bundle: section
+label: 'Instruments ajoutés'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string_long

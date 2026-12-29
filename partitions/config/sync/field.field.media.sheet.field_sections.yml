@@ -1,0 +1,25 @@
+uuid: 8e2e9ee7-dd05-4af5-a8a2-2d9084ce8cc3
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.storage.media.field_sections
+    - media.type.sheet
+    - taxonomy.vocabulary.section
+id: media.sheet.field_sections
+field_name: field_sections
+entity_type: media
+bundle: sheet
+label: Pupitres
+description: 'Laisser vide pour les déduire du nom de fichier.'
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      section: section
+    auto_create: false
+field_type: entity_reference

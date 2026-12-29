@@ -1,0 +1,48 @@
+uuid: cddc150e-0902-499e-aada-af5f93857d56
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.field.media.sheet.field_media_document
+    - field.field.media.sheet.field_piece
+    - field.field.media.sheet.field_sections
+    - field.field.media.sheet.field_proposed_title
+    - media.type.sheet
+  module:
+    - file
+id: media.sheet.default
+targetEntityType: media
+bundle: sheet
+mode: default
+content:
+  field_media_document:
+    type: file_default
+    label: inline
+    settings:
+      use_description_as_link_text: true
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  field_piece:
+    type: entity_reference_label
+    label: inline
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  field_sections:
+    type: entity_reference_label
+    label: inline
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 2
+    region: content
+hidden:
+  created: true
+  field_proposed_title: true
+  langcode: true
+  name: true
+  thumbnail: true
+  uid: true

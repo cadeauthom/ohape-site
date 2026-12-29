@@ -14,15 +14,15 @@ Signaler une faille : à l'administrateur du site qui l'héberge, ou à l'auteur
 |---|---|
 | Site fermé : un anonyme ne voit que la page de connexion (page 403 = connexion) | `config/sync/system.site.yml`, aucune permission pour Anonyme |
 | PDF hors de la racine web, servis par Drupal après contrôle d'accès | `private/`, `settings.php` (`file_private_path`) |
-| **Une seule règle d'accès** : un musicien ne lit que les partitions **publiées** d'une œuvre au programme d'un **concert activé** | `PartitionHooks::mediaAccess()` (`media_access`) |
+| **Une seule règle d'accès** : un musicien ne lit que les partitions **publiées** d'une œuvre au programme d'un **concert activé** | `SheetHooks::mediaAccess()` (`media_access`) |
 | La même règle pour le PDF seul, la liste et le zip | accès fichier Drupal, `ViewHooks::postExecute()`, `ZipController` |
 | Pages de gestion réservées : toutes les permissions demandées sont requises (`+`) | `partotheque.routing.yml` |
-| Jetons CSRF : formulaires Drupal, envoi (`X-CSRF-Token`), zip (champ `jeton`) | `EnvoiController`, `ZipController` |
-| Envoi : extension `.pdf` **et** contenu PDF, noms nettoyés par Drupal | `EnvoiController::fichier()`, `Brouillons::pdf()` |
+| Jetons CSRF : formulaires Drupal, envoi (`X-CSRF-Token`), zip (champ `token`) | `UploadController`, `ZipController` |
+| Envoi : extension `.pdf` **et** contenu PDF, noms nettoyés par Drupal | `UploadController::uploadFile()`, `Drafts::pdf()` |
 | HTTPS forcé, HSTS, `Referrer-Policy`, `noindex`, installeur bloqué | `scaffold/htaccess-*.txt` → `web/.htaccess` |
 | Zips temporaires dans `private/tmp`, pas dans le `/tmp` du mutualisé | `settings.php` (`file_temp_path`) |
 | Pas de journal en base (`dblog` absent), pas de suivi par personne | `config/sync/core.extension.yml` |
-| **Liens de partage** (seule exception au site fermé) : jeton aléatoire de 256 bits, durée (15 jours max) et nombre de téléchargements limités, compteur mis à jour en une requête (pas de dépassement), page puis bouton POST (les aperçus des messageries ne consomment rien), zip hors de tout accès Drupal (`private://partage`, refusé même à l'admin), effacé par le cron à l'expiration ; création réservée à la permission « Créer des liens de partage » (Administrateur, Archiviste) | `Partages`, `PartageController`, `CronHooks` |
+| **Liens de partage** (seule exception au site fermé) : jeton aléatoire de 256 bits, durée (15 jours max) et nombre de téléchargements limités, compteur mis à jour en une requête (pas de dépassement), page puis bouton POST (les aperçus des messageries ne consomment rien), zip hors de tout accès Drupal (`private://shares`, refusé même à l'admin), effacé par le cron à l'expiration ; création réservée à la permission « Créer des liens de partage » (Administrateur, Archiviste, rôle `sharer`) | `Shares`, `ShareController`, `CronHooks` |
 
 Rôles : **Musicien** (lecture), **Archiviste** (partitions, œuvres, concerts, liens de partage ; pas les comptes),
 **Administrateur** (tout). Seul « administer users » permet de créer des comptes ou de changer un rôle.
@@ -41,12 +41,12 @@ pour les retrouver.
 | Commande | Résultat attendu |
 |---|---|
 | `ddev exec composer audit` | `No security vulnerability advisories found` |
-| `bash scripts/test-acces.sh` | `Tous les essais sont OK.` |
-| `ddev exec php web/modules/custom/partotheque/tests/pupitres.php` | `… : OK` |
+| `bash scripts/test-access.sh` | `All tests OK.` |
+| `ddev exec php web/modules/custom/partotheque/tests/sections.php` | `… : OK` |
 | `ddev exec php web/modules/custom/partotheque/tests/guesser.php` | `… OK` |
 | `ddev exec vendor/bin/phpstan analyse` | 4 remarques connues (§4), pas de nouvelle |
 
-**`scripts/test-acces.sh`** fait de vrais essais HTTP sur le site local : il sauvegarde la base, crée deux
+**`scripts/test-access.sh`** fait de vrais essais HTTP sur le site local : il sauvegarde la base, crée deux
 concerts (activé, désactivé), publie deux partitions, crée un musicien et un archiviste de test, vérifie
 l'accès anonyme, musicien et archiviste (PDF, liste, zip avec et sans jeton, pages de gestion, entêtes),
 puis **restaure la base dans tous les cas**. Il faut au moins 2 partitions dans la base locale.
@@ -87,7 +87,7 @@ ddev exec vendor/bin/phpcbf             # corrige automatiquement la mise en for
 ```
 
 **Scan dynamique (OWASP ZAP)** — application gratuite pour Mac et Windows (zaproxy.org) :
-1. `bash scripts/test-acces.sh` ne suffit pas à tout trouver : ZAP essaie des injections et des
+1. `bash scripts/test-access.sh` ne suffit pas à tout trouver : ZAP essaie des injections et des
    contournements sur toutes les pages.
 2. Sur une **copie** de la base (`ddev snapshot` avant, `restore` après) : créer un compte Musicien de test.
 3. ZAP > Automated Scan sur `http://partotheque.ddev.site:30000`, avec une session connectée
@@ -117,15 +117,15 @@ ddev exec vendor/bin/phpcbf             # corrige automatiquement la mise en for
 - Compte Drupal `admin` (n° 1) : mot de passe long et unique. Security Review conseille de le bloquer et
   d'administrer avec un compte nominatif ayant le rôle Administrateur : à décider.
 - Départ d'un musicien : bloquer le compte (effet immédiat), le supprimer en fin de saison.
-- Sauvegardes hors de l'hébergeur : base + `private/partitions/`, et vérifier une restauration de temps en temps
-  (`private/partage/` et `private/tmp/` se recréent : inutile de les sauvegarder).
+- Sauvegardes hors de l'hébergeur : base + `private/sheets/`, et vérifier une restauration de temps en temps
+  (`private/shares/` et `private/tmp/` se recréent : inutile de les sauvegarder).
 
 ---
 
 ## 4. Dernière revue — 27/12/2026
 
 Revue du module (alors nommé autrement, ≈ 4 400 lignes), de la configuration, de `.htaccess` et des réglages,
-plus les essais de `scripts/test-acces.sh`. **Aucune faille grave.**
+plus les essais de `scripts/test-access.sh`. **Aucune faille grave.**
 
 Corrigé (commit « Sécurité : HSTS et Referrer-Policy… ») :
 
@@ -142,15 +142,15 @@ Résultats des outils :
 - Security Review : OK sauf « compte administrateur n° 1 actif » (§3) ; la vérification des entêtes échoue
   en local parce que le site refuse les anonymes (à contrôler en production, §2.3).
 - PHPStan niveau 1 : 4 remarques de qualité, sans impact sécurité —
-  `FileSystemInterface::basename()` déprécié (`Brouillons.php`), `$groupId` « peut-être indéfini »
-  (`ValiderForm.php`, faux positif), 2 appels `\Drupal::` au lieu de l'injection de dépendances (`ViewHooks.php`).
+  `FileSystemInterface::basename()` déprécié (`Drafts.php`), `$groupId` « peut-être indéfini »
+  (`ImportForm.php`, faux positif), 2 appels `\Drupal::` au lieu de l'injection de dépendances (`ViewHooks.php`).
 - Coder : ≈ 220 remarques de style (mise en forme, textes sans `t()`), non bloquantes.
 
 Non couvert : pas de scan ZAP, pas de revue externe (voir §5).
 
-Ajouté depuis cette revue, **à relire à la prochaine** : liens de partage (accès sans compte, `PartageController`,
-`Partages`), actions sur plusieurs comptes (`ComptesActionForm`), envoi de PDF sans limite de nombre, vue musicien
-(`Vue`, contexte de cache `partotheque_vue`), ménage des zips par le cron (`CronHooks`).
+Ajouté depuis cette revue, **à relire à la prochaine** : liens de partage (accès sans compte, `ShareController`,
+`Shares`), actions sur plusieurs comptes (`AccountsActionForm`), envoi de PDF sans limite de nombre, vue musicien
+(`ViewMode`, contexte de cache `partotheque_view_mode`), ménage des zips par le cron (`CronHooks`).
 
 ---
 

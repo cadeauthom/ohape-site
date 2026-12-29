@@ -3,9 +3,9 @@ langcode: fr
 status: true
 dependencies:
   config:
-    - field.field.user.user.field_nom
-    - field.field.user.user.field_prenom
-    - field.field.user.user.field_pupitre
+    - field.field.user.user.field_last_name
+    - field.field.user.user.field_first_name
+    - field.field.user.user.field_section
   module:
     - user
 id: user.user.default
@@ -13,16 +13,7 @@ targetEntityType: user
 bundle: user
 mode: default
 content:
-  field_nom:
-    type: string
-    label: inline
-    settings:
-      link_to_entity: false
-      link_rel: canonical
-    third_party_settings: {  }
-    weight: -1
-    region: content
-  field_prenom:
+  field_first_name:
     type: string
     label: inline
     settings:
@@ -31,8 +22,17 @@ content:
     third_party_settings: {  }
     weight: -2
     region: content
+  field_last_name:
+    type: string
+    label: inline
+    settings:
+      link_to_entity: false
+      link_rel: canonical
+    third_party_settings: {  }
+    weight: -1
+    region: content
 hidden:
   created: true
-  field_pupitre: true
+  field_section: true
   langcode: true
   member_for: true

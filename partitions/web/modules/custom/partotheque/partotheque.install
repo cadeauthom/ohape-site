@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Installation et mises à jour de la base.
+ * Database installation and updates.
  */
 
 declare(strict_types=1);
@@ -12,41 +12,31 @@ declare(strict_types=1);
  */
 function partotheque_schema(): array {
   return [
-    'partotheque_telechargements' => [
-      'description' => 'Nombre de téléchargements par partition, sans personne ni date.',
+    'partotheque_downloads' => [
+      'description' => 'Number of downloads per sheet, without person or date.',
       'fields' => [
         'mid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
-        'nombre' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+        'count' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
       ],
       'primary key' => ['mid'],
     ],
-    'partotheque_partages' => [
-      'description' => 'Liens de partage : zip téléchargeable sans compte, durée et nombre de téléchargements limités.',
+    'partotheque_shares' => [
+      'description' => 'Share links: zip downloadable without an account, limited duration and number of downloads.',
       'fields' => [
         'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
-        'jeton' => ['type' => 'varchar_ascii', 'length' => 64, 'not null' => TRUE],
-        'libelle' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE, 'default' => ''],
-        'fichier' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE],
-        'partitions' => ['type' => 'text', 'size' => 'medium', 'not null' => TRUE],
-        'nombre' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
-        'taille' => ['type' => 'int', 'size' => 'big', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
-        'cree' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
-        'expire' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+        'token' => ['type' => 'varchar_ascii', 'length' => 64, 'not null' => TRUE],
+        'label' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE, 'default' => ''],
+        'file' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE],
+        'sheets' => ['type' => 'text', 'size' => 'medium', 'not null' => TRUE],
+        'count' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+        'size' => ['type' => 'int', 'size' => 'big', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+        'created' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+        'expires' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
         'max' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 1],
-        'telechargements' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+        'downloads' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
       ],
       'primary key' => ['id'],
-      'unique keys' => ['jeton' => ['jeton']],
+      'unique keys' => ['token' => ['token']],
     ],
   ];
-}
-
-/**
- * Table des liens de partage.
- */
-function partotheque_update_11002(): void {
-  $schema = \Drupal::database()->schema();
-  if (!$schema->tableExists('partotheque_partages')) {
-    $schema->createTable('partotheque_partages', partotheque_schema()['partotheque_partages']);
-  }
 }

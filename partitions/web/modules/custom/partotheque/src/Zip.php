@@ -8,15 +8,15 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\FileSystemInterface;
 
 /**
- * Fabrique un zip de partitions : un dossier par œuvre, le nom du PDF tel quel.
+ * Builds a zip of sheets: one folder per piece, the PDF name as is.
  *
- * Utilisé par le téléchargement des musiciens et par les liens de partage.
+ * Used by the musicians' download and by share links.
  */
 final class Zip {
 
   public const MAX = 200;
 
-  public const MAX_OCTETS = 300 * 1024 * 1024;
+  public const MAX_BYTES = 300 * 1024 * 1024;
 
   public function __construct(
     private readonly EntityTypeManagerInterface $entityTypeManager,
@@ -24,7 +24,7 @@ final class Zip {
   ) {}
 
   /**
-   * Ids de partitions reçus d'un formulaire (chiffres seulement, sans doublon).
+   * Sheet ids received from a form (digits only, no duplicates).
    *
    * @return string[]
    */
@@ -33,27 +33,27 @@ final class Zip {
   }
 
   /**
-   * Écrit le zip dans $chemin (chemin réel).
+   * Writes the zip to $target (real path).
    *
-   * Seulement les partitions publiées que la personne connectée peut ouvrir.
+   * Only published sheets that the logged-in person can open.
    *
    * @return array{0: int[], 1: int, 2: ?string}
-   *   Ids des partitions mises dans le zip, taille totale des PDF, erreur.
+   *   Ids of the sheets put in the zip, total size of the PDFs, error.
    */
-  public function construire(array $ids, string $chemin): array {
+  public function build(array $ids, string $target): array {
     if (count($ids) > self::MAX) {
       return [[], 0, 'Un zip contient au maximum ' . self::MAX . ' partitions. Choisissez un concert ou un pupitre.'];
     }
     $files = [];
     $size = 0;
     foreach ($this->entityTypeManager->getStorage('media')->loadMultiple($ids) as $media) {
-      // Même contrôle que pour ouvrir le PDF seul.
-      if ($media->bundle() !== 'partition' || !$media->isPublished() || !$media->access('view')) {
+      // Same check as for opening the PDF alone.
+      if ($media->bundle() !== 'sheet' || !$media->isPublished() || !$media->access('view')) {
         continue;
       }
       $path = $this->fileSystem->realpath((string) $media->get('field_media_document')->entity?->getFileUri());
-      $folder = $this->nom((string) $media->get('field_oeuvre')->entity?->label()) ?: 'Sans titre';
-      $base = $folder . '/' . ($this->nom(preg_replace('/\.pdf$/i', '', (string) $media->label())) ?: 'Partition');
+      $folder = $this->safeName((string) $media->get('field_piece')->entity?->label()) ?: 'Sans titre';
+      $base = $folder . '/' . ($this->safeName(preg_replace('/\.pdf$/i', '', (string) $media->label())) ?: 'Partition');
       if (!$path || !is_file($path)) {
         return [[], 0, 'Le fichier de « ' . $base . ' » est introuvable. Prévenez l’archiviste.'];
       }
@@ -67,13 +67,13 @@ final class Zip {
     if (!$files) {
       return [[], 0, 'Aucune partition à télécharger.'];
     }
-    if ($size > self::MAX_OCTETS) {
+    if ($size > self::MAX_BYTES) {
       return [[], 0, 'Cette sélection est trop lourde (300 Mo au maximum). Choisissez un concert ou un pupitre.'];
     }
     $zip = new \ZipArchive();
-    $ok = $zip->open($chemin, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) === TRUE;
+    $ok = $zip->open($target, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) === TRUE;
     foreach ($files as [$path, $name]) {
-      // Un PDF est déjà compressé.
+      // A PDF is already compressed.
       $ok = $ok && $zip->addFile($path, $name, 0, 0, \ZipArchive::FL_ENC_UTF_8)
         && $zip->setCompressionName($name, \ZipArchive::CM_STORE);
     }
@@ -84,9 +84,9 @@ final class Zip {
   }
 
   /**
-   * Nom accepté par Windows, macOS et Linux.
+   * Name accepted by Windows, macOS and Linux.
    */
-  private function nom(string $name): string {
+  private function safeName(string $name): string {
     $name = preg_replace('/[\\\\\/:*?"<>|\x00-\x1f]+/u', ' ', $name);
     return trim(mb_substr(trim(preg_replace('/\s+/u', ' ', $name)), 0, 100), ' .');
   }

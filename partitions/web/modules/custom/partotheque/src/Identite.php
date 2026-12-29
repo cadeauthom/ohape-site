@@ -13,7 +13,7 @@ use Drupal\Core\Site\Settings;
  * $settings['partotheque'] = [
  *   'orchestre' => 'Harmonie municipale',
  *   'contact' => 'contact@exemple.fr',
- *   'couleur' => '#ff9632',
+ *   'couleur' => '#2a6f97',
  *   'logo' => 'sites/default/files/logo.png',
  *   'favicon' => 'sites/default/files/favicon.ico',
  *   'hebergeur' => 'OVHcloud',

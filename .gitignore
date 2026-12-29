@@ -30,3 +30,7 @@
 */web/sites/*/settings.*.local.php
 */web/sites/*/services.local.yml
 .htpasswd
+
+# Informations propres à l'orchestre (adresses, comptes) : jamais versionnées
+CLAUDE.local.md
+*.local.md

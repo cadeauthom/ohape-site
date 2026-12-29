@@ -1,15 +1,16 @@
-# Site OHAPE — nouveau site Drupal (remplacement du WordPress)
+# Sites Drupal d'un orchestre — site public et partothèque
 
 Contexte pour reprendre le projet (Claude Code / VS Code). Partothèque construite (`partitions/`, en test local) ;
 site public pas encore commencé (`new/`). Déploiement de la partothèque : `partitions/README.md`.
-Site actuel à remplacer : https://www.ohape.fr (WordPress, jugé trop chargé).
-OHAPE = orchestre d'harmonie amateur (~65 musiciens). Thomas = admin/développeur.
+Le site public remplace un ancien site (WordPress, jugé trop chargé). L'orchestre : harmonie amateur, quelques dizaines de musiciens.
+Les fichiers commités sont **neutres** (`exemple.fr`, « l'orchestre ») : les informations propres à l'orchestre
+(adresses réelles, comptes, relevé OVH, avancement) sont dans `CLAUDE.local.md`, ignoré par git. Ne jamais les commiter.
 Choix technique : **Drupal** (Django envisagé puis abandonné).
 Procédures OVHcloud (mise en place, tests, mises à jour, bascule) : voir `OVH.md`.
 
 Deux usages, **deux points d'entrée séparés** :
-1. le **site public** de l'orchestre : développé et testé sur `new.ohape.fr`, puis basculé sur `www.ohape.fr` ;
-2. la **partothèque** : mise à disposition des partitions aux musiciens sur `partitions.ohape.fr`.
+1. le **site public** de l'orchestre : développé et testé sur `new.exemple.fr`, puis basculé sur `www.exemple.fr` ;
+2. la **partothèque** : mise à disposition des partitions aux musiciens sur `partitions.exemple.fr`.
 
 ---
 
@@ -25,8 +26,8 @@ Deux usages, **deux points d'entrée séparés** :
 - Ne pas résilier / casser ce qui dépend déjà du mutualisé (emails du domaine, DNS).
 
 ### Deux installations Drupal séparées
-- `www.ohape.fr` → Drupal « public ». Seuls les éditeurs/admin y ont un compte.
-- `partitions.ohape.fr` → Drupal « partothèque » (multisite OVH : sous-domaine → dossier dédié).
+- `www.exemple.fr` → Drupal « public ». Seuls les éditeurs/admin y ont un compte.
+- `partitions.exemple.fr` → Drupal « partothèque » (multisite OVH : sous-domaine → dossier dédié).
   Comptes musiciens uniquement ici.
 - Pourquoi séparer : une faille ou une erreur de config sur le site public n'expose pas les PDF ;
   le site public n'a pas de comptes musiciens ; chacun évolue à son rythme.
@@ -44,7 +45,7 @@ Deux usages, **deux points d'entrée séparés** :
   - `Anonyme` : rien (site entièrement fermé, redirection vers la page de connexion).
   - `Musicien` : lecture de toutes les partitions (pas de restriction par pupitre, tout le monde voit tout).
   - `Archiviste` : création/modif des œuvres, partitions, termes Concert.
-  - `Administrateur` (Thomas) : tout, gestion des comptes.
+  - `Administrateur` : tout, gestion des comptes.
 - Couper un accès = bloquer le compte (statut « bloqué », effet immédiat).
 - Page Musiciens : cases à cocher + action sur plusieurs comptes (envoyer le lien de connexion, bloquer, débloquer, supprimer),
   toujours après une page de confirmation (`ComptesActionForm`). Pas d'email au déblocage (`notify.status_activated` désactivé).
@@ -53,13 +54,13 @@ Deux usages, **deux points d'entrée séparés** :
   (prénom, sinon prénom + 1 lettre du nom, puis 2 lettres, puis le nom entier). Liens de connexion renvoyables aux comptes jamais connectés.
 - **Pupitre par défaut** (`field_pupitre`, facultatif) : rempli par le musicien dans son compte (page ouverte par le premier lien),
   il présélectionne le filtre Pupitre de la liste des partitions.
-- **Mot de passe** (`MotDePasse.php`, imposé par le serveur) : 8 caractères minimum avec minuscule, majuscule et chiffre, ni prénom, nom, identifiant ou « ohape »,
+- **Mot de passe** (`MotDePasse.php`, imposé par le serveur) : 8 caractères minimum avec minuscule, majuscule et chiffre, ni prénom, nom, identifiant ou nom de l'orchestre,
   ni mot trop courant. Drupal bloque déjà les essais (5 erreurs par compte en 6 h).
 - Données par compte : prénom, nom, pupitre, identifiant, email (reset mot de passe), mot de passe haché.
 - Drupal garde aussi la date de **dernière visite** (`access`) : mentionnée dans la note RGPD.
 - **Date de dernière connexion CONSERVÉE** (choix explicite, Drupal la stocke par défaut) :
   vérifier que les comptes sont utilisés, purger les inactifs. À mentionner dans la note RGPD.
-- Emails envoyés par Drupal depuis `contact@ohape.fr` ; contact affiché aux musiciens : `ohape91@gmail.com`.
+- Emails envoyés par Drupal depuis l'adresse d'envoi (`system.site.mail`) ; contact affiché aux musiciens : réglage `contact` (`settings.local.php`).
 
 ### RGPD — ne pas tracer l'usage
 - **Aucun suivi des téléchargements par personne** : seulement un nombre total par partition (table `partotheque_telechargements`,
@@ -79,7 +80,7 @@ Deux usages, **deux points d'entrée séparés** :
 
 ---
 
-## 2. Partothèque (Drupal `partitions.ohape.fr`)
+## 2. Partothèque (Drupal `partitions.exemple.fr`)
 
 ### Modèle
 - Vocabulaire de taxonomie **Pupitre** (liste fermée, pondérée pour l'ordre) :
@@ -139,7 +140,7 @@ Deux usages, **deux points d'entrée séparés** :
   (« clar », « cl. », « clarinette » → Clarinettes ; « tuba », « euph », « saxhorn » → Basses/Euphoniums ;
   « cond », « conducteur », « score » → Conducteur…). Harpe, violoncelle, guitare… → **Autre**.
   **Favicon** facultatif (réglage `favicon`). **Pupitres : fichier choisi à l'installation** (réglage `pupitres` de `settings.local.php`) parmi
-  `partotheque/pupitres/harmonie.yml` (défaut, OHAPE), `orchestre-symphonique.yml`, `brass-band.yml`, ou un fichier propre.
+  `partotheque/pupitres/harmonie.yml` (défaut), `orchestre-symphonique.yml`, `brass-band.yml`, ou un fichier propre.
   Le code ne connaît que des **instruments** (`PupitreGuesser::INSTRUMENTS`, clés anglaises : flute, cornet, viola…) ; chaque
   pupitre du fichier a une clé fixe (`field_cle`), un `nom` affiché, ses `instruments` et des `ajouts`. Seul `other` est
   obligatoire (dernier). Un instrument rangé nulle part est repéré (titre bien coupé) mais laisse le pupitre à choisir.
@@ -157,16 +158,16 @@ Deux usages, **deux points d'entrée séparés** :
 - Core : Media, Views, Taxonomy, File (privé), Field.
 - Contrib : aucun pour l'instant ; éventuellement « require login » si le verrouillage anonyme par permissions
   ne suffit pas.
-- `update` (core) : alerte de sécurité par email à `ohape91@gmail.com` ; envoie à drupal.org la version et les modules, rien sur les personnes.
+- `update` (core) : alerte de sécurité par email à l'adresse réglée dans `settings.local.php` ; envoie à drupal.org la version et les modules, rien sur les personnes.
 - Désinstallés : dblog, statistics, history (suivi de lecture des contenus), search si inutile.
 - Administration : barre **Navigation** et thème **Default Admin** (remplacent Toolbar et Claro, obsolètes en 11.5) ;
   `enable_html5_validation = FALSE` (futur défaut de Drupal 12) ; `settings.php`/`settings.local.php` en 444, `web/sites/default` en 555.
 
 ---
 
-## 3. Site public (Drupal `www.ohape.fr`)
+## 3. Site public (Drupal `www.exemple.fr`)
 
-Objectif : beaucoup plus sobre que le WordPress actuel (flux d'articles paginé sur ~14 pages,
+Objectif : beaucoup plus sobre que l'ancien site (flux d'articles paginé sur ~14 pages,
 vignettes répétées, navigation dupliquée).
 
 ### Arborescence
@@ -181,7 +182,7 @@ vignettes répétées, navigation dupliquée).
 - **Nous rejoindre** : répétitions (où/quand), niveau attendu, **pupitres recherchés**, contact.
 - **Nous soutenir** : dons (HelloAsso ou équivalent), sponsors, partenaires.
 - **Contact** : formulaire + email + Facebook.
-- **Newsletter** : gérée **en dehors du site** (probablement Mailchimp : DKIM `mcsv.net` dans la zone DNS) ; le site ne fait que l'inscription
+- **Newsletter** : gérée **en dehors du site** (outil de newsletter externe, ex. Mailchimp) ; le site ne fait que l'inscription
   (lien vers la page d'inscription de l'outil, ou formulaire qui poste directement vers l'outil).
   Ne rien stocker côté Drupal, ne pas intégrer le script JS de l'outil (traceurs).
 - **Pied de page** : réseaux (Facebook, Dailymotion), **mentions légales** (obligatoires, absentes du site
@@ -199,7 +200,7 @@ vignettes répétées, navigation dupliquée).
 ### Modules (site public)
 - Core : Contact (formulaire de contact, envoi mail ; **ne pas** stocker les messages), Views, Media, Olivero
   ou thème custom léger (starterkit).
-- Contrib : Pathauto (URL propres), **Redirect** (301 depuis les anciennes URL WordPress),
+- Contrib : Pathauto (URL propres), **Redirect** (301 depuis les anciennes URL),
   Metatag (Open Graph pour les partages Facebook + schema.org `Event`), Honeypot (anti-spam sans reCAPTCHA).
 - Optionnel : export `.ics` des concerts.
 
@@ -212,42 +213,42 @@ vignettes répétées, navigation dupliquée).
 ## 4. Domaines, phase de test et migration
 
 ### Domaines
-- `new.ohape.fr` : nouveau site public **en test** (multisite OVH → `new/web`),
-  sans toucher au WordPress de `www.ohape.fr`.
-- `partitions.ohape.fr` : partothèque (multisite OVH → `partitions/web`).
-- `www.ohape.fr` / `ohape.fr` : WordPress actuel, jusqu'à la bascule.
+- `new.exemple.fr` : nouveau site public **en test** (multisite OVH → `new/web`),
+  sans toucher à l'ancien site de `www.exemple.fr`.
+- `partitions.exemple.fr` : partothèque (multisite OVH → `partitions/web`).
+- `www.exemple.fr` / `exemple.fr` : ancien site, jusqu'à la bascule.
 
-### Pendant la phase de test (`new.ohape.fr`)
+### Pendant la phase de test (`new.exemple.fr`)
 - Protéger l'accès : authentification HTTP basique (`.htaccess`) + `noindex` / `robots.txt Disallow: /`,
   pour que Google n'indexe pas un doublon du site.
 - Activer le SSL (Let's Encrypt) sur le multisite dans l'espace client OVH.
-- `settings.php` : `trusted_host_patterns` incluant `new.ohape.fr` (et plus tard `www.ohape.fr`, `ohape.fr`).
-- Préparer la table des **redirections 301** (anciennes URL WordPress → nouvelles) avec le module Redirect.
+- `settings.php` : `trusted_host_patterns` incluant `new.exemple.fr` (et plus tard `www.exemple.fr`, `exemple.fr`).
+- Préparer la table des **redirections 301** (anciennes URL → nouvelles) avec le module Redirect.
 
 ### Bascule (migration) — simple et réversible
-1. Sauvegarde complète du WordPress (fichiers + base). **Ne rien supprimer.**
-2. Dans l'espace client OVH > Multisite : changer le **dossier racine** de `www.ohape.fr` et `ohape.fr`
+1. Sauvegarde complète de l'ancien site (fichiers + base). **Ne rien supprimer.**
+2. Dans l'espace client OVH > Multisite : changer le **dossier racine** de `www.exemple.fr` et `exemple.fr`
    pour pointer sur le dossier du nouveau Drupal. Pas de changement DNS → les **emails (MX) ne sont pas touchés**.
-3. Ajouter `www.ohape.fr` / `ohape.fr` à `trusted_host_patterns`, vérifier le SSL.
+3. Ajouter `www.exemple.fr` / `exemple.fr` à `trusted_host_patterns`, vérifier le SSL.
 4. **Retirer** l'auth basique, le `noindex` et le `Disallow` (piège classique : site invisible sur Google).
-5. Vérifier liens absolus contenant `new.ohape.fr` dans les contenus, tester les redirections 301.
-6. `new.ohape.fr` : redirection 301 vers `www.ohape.fr` (ou suppression du multisite).
+5. Vérifier liens absolus contenant `new.exemple.fr` dans les contenus, tester les redirections 301.
+6. `new.exemple.fr` : redirection 301 vers `www.exemple.fr` (ou suppression du multisite).
 - **Retour arrière** : remettre l'ancien dossier racine dans le multisite (quelques minutes).
-- Garder le WordPress (dossier + base) quelques mois avant de le supprimer.
+- Garder l'ancien site (dossier + base) quelques mois avant de le supprimer.
 
 ## 5. Organisation du dépôt et déploiement
 
-### Arborescence locale (`~/git/perso/ohape`)
+### Arborescence du dépôt
 ```
-ohape/
+(racine du dépôt)/
 ├── CLAUDE.md
-├── new/          # projet Composer Drupal du site public  → multisite new.ohape.fr (puis www)
+├── new/          # projet Composer Drupal du site public  → multisite new.exemple.fr (puis www)
 │   ├── composer.json
 │   ├── config/sync/      # config exportée, versionnée
 │   ├── web/              # RACINE WEB : c'est ce dossier que le multisite OVH doit cibler
 │   │   └── modules/custom/, themes/custom/
 │   └── vendor/           # généré par composer, non versionné
-└── partitions/   # projet Composer Drupal de la partothèque → multisite partitions.ohape.fr
+└── partitions/   # projet Composer Drupal de la partothèque → multisite partitions.exemple.fr
     ├── composer.json
     ├── config/sync/
     ├── private/          # fichiers privés (PDF) — HORS de web/, jamais dans git
@@ -274,19 +275,14 @@ ohape/
 - Messages de commit : une ligne, en français, sans `Co-Authored-By`.
 
 ### Déploiement (synchronisation FileZilla)
-- Thomas synchronise `new/` et `partitions/` vers l'hébergement avec **FileZilla**.
+- L'administrateur synchronise `new/` et `partitions/` vers l'hébergement avec **FileZilla**.
 - Avant envoi : `composer install --no-dev` en local (vendor et contrib doivent être envoyés, le mutualisé
   ne lance pas forcément composer).
 - **Ne jamais écraser** sur le serveur : `settings.local.php` de prod, `web/sites/default/files/`, `private/`
   (exclure ces chemins de la synchro / ne pas les envoyer depuis le local).
 - Après envoi : mises à jour de base + import de config (`drush deploy` si SSH, sinon `/update.php`
   puis import de config par l'interface « Configuration > Développement > Synchronisation »).
-- Sauvegardes : base(s) + dossier `private/` (sauvegardes OVH + copie régulière ailleurs, ex. Raspberry Pi 4).
+- Sauvegardes : base(s) + dossier `private/` (sauvegardes OVH + copie régulière ailleurs).
 
 ## 6. Prochaines étapes
-1. ✅ Offre vérifiée (Perso, PHP 8.5, pas de SSH, 3/5 bases), multisites créés (SSL).
-2. ✅ Partothèque construite (modèle, envoi, À valider, comptes, zip, thème, pupitres choisis à l'installation).
-3. Partothèque : corriger les points de la revue de sécurité, tests en local sur une copie de la base,
-   puis première mise en ligne (`partitions/README.md`, `OVH.md` §1.9).
-4. Site public : contenus, plan interactif, contact, mentions légales.
-5. Import des anciens concerts WordPress + redirections 301, puis bascule de `www` (voir §4).
+Voir `CLAUDE.local.md` (avancement propre à l'orchestre).

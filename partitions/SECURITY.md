@@ -1,11 +1,10 @@
-# Sécurité — partothèque OHAPE
+# Sécurité — partothèque
 
-Comment la partothèque (`partitions/`) protège les PDF, comment **lancer les audits** (sur le Mac ou le
-PC Windows) et ce que la dernière revue a trouvé. Le site public (`new/`) n'est pas encore construit :
-lui appliquer les mêmes audits quand il existera.
+Comment la partothèque protège les PDF, comment **lancer les audits** (macOS, Linux ou Windows) et ce que
+la dernière revue a trouvé.
 
-Signaler une faille : Thomas (administrateur du site) ou `ohape91@gmail.com`. Ne pas la décrire dans
-une issue publique.
+Signaler une faille : à l'administrateur du site qui l'héberge, ou à l'auteur du code (Thomas,
+`ohape91@gmail.com`). Ne pas la décrire dans une issue publique.
 
 ---
 
@@ -25,14 +24,14 @@ une issue publique.
 | Pas de journal en base (`dblog` absent), pas de suivi par personne | `config/sync/core.extension.yml` |
 | **Liens de partage** (seule exception au site fermé) : jeton aléatoire de 256 bits, durée (90 jours max) et nombre de téléchargements limités, compteur mis à jour en une requête (pas de dépassement), page puis bouton POST (les aperçus des messageries ne consomment rien), zip hors de tout accès Drupal (`private://partage`, refusé même à l'admin), effacé par le cron à l'expiration ; création réservée à la permission « Créer des liens de partage » (Administrateur, Archiviste) | `Partages`, `PartageController`, `CronHooks` |
 
-Rôles : **Musicien** (lecture), **Archiviste** (partitions, œuvres, concerts ; pas les comptes),
+Rôles : **Musicien** (lecture), **Archiviste** (partitions, œuvres, concerts, liens de partage ; pas les comptes),
 **Administrateur** (tout). Seul « administer users » permet de créer des comptes ou de changer un rôle.
 
 ---
 
 ## 2. Lancer les audits
 
-Tout se lance **dans `partitions/`**, dans DDEV : mêmes commandes sur Mac et Windows (WSL2 / Git Bash).
+Tout se lance **dans le dossier du projet** (`partitions/`), dans DDEV : mêmes commandes sur macOS, Linux et Windows (WSL2 / Git Bash).
 Les outils sont des dépendances de développement (`composer.json`, `require-dev`) : ils ne partent pas en
 production, déployée avec `composer install --no-dev`. **Après un `--no-dev`, relancer `ddev composer install`**
 pour les retrouver.
@@ -43,9 +42,9 @@ pour les retrouver.
 |---|---|
 | `ddev exec composer audit` | `No security vulnerability advisories found` |
 | `bash scripts/test-acces.sh` | `Tous les essais sont OK.` |
-| `ddev exec php web/modules/custom/ohape_partitions/tests/pupitres.php` | `… : OK` |
-| `ddev exec php web/modules/custom/ohape_partitions/tests/guesser.php` | `… OK` |
-| `ddev exec vendor/bin/phpstan analyse` | 5 remarques connues (§4), pas de nouvelle |
+| `ddev exec php web/modules/custom/partotheque/tests/pupitres.php` | `… : OK` |
+| `ddev exec php web/modules/custom/partotheque/tests/guesser.php` | `… OK` |
+| `ddev exec vendor/bin/phpstan analyse` | 4 remarques connues (§4), pas de nouvelle |
 
 **`scripts/test-acces.sh`** fait de vrais essais HTTP sur le site local : il sauvegarde la base, crée deux
 concerts (activé, désactivé), publie deux partitions, crée un musicien et un archiviste de test, vérifie
@@ -53,7 +52,7 @@ l'accès anonyme, musicien et archiviste (PDF, liste, zip avec et sans jeton, pa
 puis **restaure la base dans tous les cas**. Il faut au moins 2 partitions dans la base locale.
 
 Un `composer audit` qui signale une faille : `ddev composer update <paquet> -W`, relancer les audits,
-déployer (voir `partitions/README.md`).
+déployer (voir `README.md`).
 
 ### 2.2 Revue approfondie (avant la mise en ligne, puis une fois par an ou après un gros changement)
 
@@ -68,8 +67,8 @@ ddev exec vendor/bin/phpstan analyse --level=2       # plus strict : surtout des
 docker run --rm -v "$PWD/web/modules/custom:/src" -w /src semgrep/semgrep \
   semgrep scan --config p/php --config p/secrets --metrics=off
 ```
-Sur le Mac derrière le proxy Cisco seulement, ajouter avant `-w` :
-`-v "$PWD/.ddev/web-build/cisco-secure-access-root.crt:/cisco.crt:ro" -e REQUESTS_CA_BUNDLE=/cisco.crt`.
+Derrière un proxy d'entreprise qui remplace les certificats, monter son certificat racine dans le conteneur
+(`-v …/racine.crt:/racine.crt:ro -e REQUESTS_CA_BUNDLE=/racine.crt`).
 Sous Windows (PowerShell), remplacer `$PWD` par `${PWD}`.
 
 **Configuration Drupal (module Security Review)** — à n'activer qu'**en local, temporairement** :
@@ -100,38 +99,39 @@ ddev exec vendor/bin/phpcbf             # corrige automatiquement la mise en for
 
 ### 2.3 En production (adresse publique, sans risque)
 
-- `https://partitions.ohape.fr/admin/reports/status` en admin : aucune erreur.
+- `/admin/reports/status` du site en ligne, en admin : aucune erreur.
 - Entêtes et HTTPS : https://securityheaders.com, https://developer.mozilla.org/observatory,
   https://www.ssllabs.com/ssltest/ (note A attendue).
 - En navigation privée : la page d'accueil affiche la connexion ; l'adresse d'un PDF est refusée.
-- Alertes de sécurité Drupal : le module `update` écrit à `ohape91@gmail.com` ; appliquer les mises à jour
-  de sécurité dès leur sortie (`OVH.md` §3).
+- Alertes de sécurité Drupal : le module `update` écrit à l'adresse réglée dans `settings.local.php`
+  (`update.settings`) ; appliquer les mises à jour de sécurité dès leur sortie.
 
 ---
 
 ## 3. Hors du code (le plus important)
 
-- **Compte OVH** (`sv19491-ovh`, partagé, administrateur + technique + facturation) : activer la
-  **double authentification**. Ce compte donne accès à tout : fichiers, PDF, bases, emails.
+- **Compte de l'hébergeur** : activer la **double authentification**. Ce compte donne accès à tout :
+  fichiers, PDF, bases, emails.
 - Mots de passe FTP et base de données propres à chaque usage, dans un gestionnaire de mots de passe ;
   `settings.local.php` jamais versionné.
 - Compte Drupal `admin` (n° 1) : mot de passe long et unique. Security Review conseille de le bloquer et
   d'administrer avec un compte nominatif ayant le rôle Administrateur : à décider.
 - Départ d'un musicien : bloquer le compte (effet immédiat), le supprimer en fin de saison.
-- Sauvegardes hors OVH : base + `private/` (`OVH.md` §3), et vérifier une restauration de temps en temps.
+- Sauvegardes hors de l'hébergeur : base + `private/partitions/`, et vérifier une restauration de temps en temps
+  (`private/partage/` et `private/tmp/` se recréent : inutile de les sauvegarder).
 
 ---
 
 ## 4. Dernière revue — 27/12/2026
 
-Revue du module `ohape_partitions` (≈ 4 400 lignes), de la configuration, de `.htaccess` et des réglages,
+Revue du module (alors nommé autrement, ≈ 4 400 lignes), de la configuration, de `.htaccess` et des réglages,
 plus les essais de `scripts/test-acces.sh`. **Aucune faille grave.**
 
 Corrigé (commit « Sécurité : HSTS et Referrer-Policy… ») :
 
 | Gravité | Problème | Correctif |
 |---|---|---|
-| Moyenne | Pas de HSTS | `Strict-Transport-Security` (sur `ohape.fr` seulement) + `Referrer-Policy: same-origin` |
+| Moyenne | Pas de HSTS | `Strict-Transport-Security` (hors développement local) + `Referrer-Policy: same-origin` |
 | Faible à moyenne | Zips créés dans le `/tmp` du mutualisé | `file_temp_path` → `private/tmp` |
 | Faible | Virgule dans `_permission` = « l'une des permissions » | `+` : toutes requises |
 | Faible | Zip sans jeton CSRF | champ `jeton` vérifié par `ZipController` |
@@ -141,27 +141,32 @@ Résultats des outils :
 - Semgrep (`p/php`, `p/secrets`, 65 règles) : 0 problème.
 - Security Review : OK sauf « compte administrateur n° 1 actif » (§3) ; la vérification des entêtes échoue
   en local parce que le site refuse les anonymes (à contrôler en production, §2.3).
-- PHPStan niveau 1 : 5 remarques de qualité, sans impact sécurité —
+- PHPStan niveau 1 : 4 remarques de qualité, sans impact sécurité —
   `FileSystemInterface::basename()` déprécié (`Brouillons.php`), `$groupId` « peut-être indéfini »
-  (`ValiderForm.php`, faux positif), 3 appels `\Drupal::` au lieu de l'injection de dépendances.
+  (`ValiderForm.php`, faux positif), 2 appels `\Drupal::` au lieu de l'injection de dépendances (`ViewHooks.php`).
 - Coder : ≈ 220 remarques de style (mise en forme, textes sans `t()`), non bloquantes.
 
 Non couvert : pas de scan ZAP, pas de revue externe (voir §5).
 
+Ajouté depuis cette revue, **à relire à la prochaine** : liens de partage (accès sans compte, `PartageController`,
+`Partages`), actions sur plusieurs comptes (`ComptesActionForm`), envoi de PDF sans limite de nombre, vue musicien
+(`Vue`, contexte de cache `partotheque_vue`), ménage des zips par le cron (`CronHooks`).
+
 ---
 
-## 5. Revue externe (recommandée avant d'ouvrir aux 65 musiciens)
+## 5. Revue externe (recommandée avant d'ouvrir le site aux musiciens)
 
 1. **Qui** : un bénévole connaissant Drupal (réseau de l'association, communauté Drupal France) ou un petit
    audit payant (environ une journée). L'équipe sécurité de Drupal ne relit pas le code spécifique d'un site.
 2. **Quand** : maintenant que les correctifs du §4 sont faits, sur la copie locale, **avant** d'inviter les musiciens.
-3. **À lui fournir** : le dépôt, `CLAUDE.md`, ce fichier, un accès DDEV ou un export de base **anonymisé**
+3. **À lui fournir** : le dépôt, ce fichier, `README.md`, un accès DDEV ou un export de base **anonymisé**
    (noms et emails remplacés), quelques PDF de test (pas de partitions sous droits).
 4. **À lui demander** :
    - lire un PDF sans y avoir droit : anonyme, partition non validée, concert désactivé, URL directe, zip ;
    - passer de Musicien à Archiviste ou Administrateur ;
    - envoyer un fichier piégé (faux PDF, nom de fichier malveillant, très gros fichier) ;
-   - création de comptes en lot, liens de connexion, réinitialisation du mot de passe ;
-   - relecture de `ohape_partitions` (contrôleurs, formulaires, hooks d'accès).
+   - création de comptes en lot, actions sur plusieurs comptes, liens de connexion, réinitialisation du mot de passe ;
+   - **liens de partage** : deviner ou réutiliser un jeton, dépasser le nombre de téléchargements, lire un zip directement ;
+   - relecture du module `partotheque` (contrôleurs, formulaires, hooks d'accès).
 5. **À recevoir** : une liste de problèmes classés par gravité, avec un moyen de les reproduire ; puis une
    vérification des correctifs. Consigner le résultat au §4.

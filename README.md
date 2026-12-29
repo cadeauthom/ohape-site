@@ -5,13 +5,15 @@ Nouveau site de l'OHAPE (orchestre d'harmonie amateur), en remplacement du WordP
 - `new/` : site public, en test sur new.ohape.fr puis basculé sur www.ohape.fr
 - `partitions/` : partothèque réservée aux musiciens (partitions.ohape.fr) — déploiement et liste des pupitres : `partitions/README.md`
 
-Voir `CLAUDE.md` (décisions et conception), `OVH.md` (procédures OVHcloud) et `SECURITY.md` (audits de sécurité).
+Voir `CLAUDE.md` (décisions et conception), `OVH.md` (procédures OVHcloud, propres à l'OHAPE), `partitions/README.md`
+(installation de la partothèque, neutre) et `partitions/SECURITY.md` (sécurité et audits).
 
 ## Réutiliser la partothèque pour un autre orchestre
 
 Le code ne contient pas l'identité de l'OHAPE : nom, logo, couleur et adresses de contact
 se règlent dans `settings.local.php`, jamais versionné (voir `partitions/README.md`,
-« Identité de l'orchestre »). La liste des pupitres (`pupitres.yml`) est un exemple à adapter.
+« Identité de l'orchestre »). La liste des pupitres se choisit à l'installation : harmonie,
+orchestre symphonique, brass band, ou un fichier propre (« Pupitres et instruments »).
 
 Le site est en français uniquement ; les textes écrits dans le code sont listés dans
 `partitions/TRADUCTION.md`, pour préparer une traduction.

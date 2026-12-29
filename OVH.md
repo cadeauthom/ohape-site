@@ -146,7 +146,7 @@ Prérequis : base créée (§1.2) et multisite sur `partitions/web` avec SSL (§
    `TRUNCATE sessions` évite d'envoyer en prod les sessions ouvertes en local (comptes d'essai, admin).
    Ce fichier contient les comptes : ne pas le partager, le supprimer après l'import (`*.sql.gz` est ignoré par git).
 3. **Réglages de production** : copier `scaffold/settings.local.exemple.php` hors du dépôt, remplir les `A_REMPLIR`,
-   y compris l'identité de l'OHAPE en fin de fichier (nom, contact, couleur `#ff9632`, logo : `partitions/README.md` §1 bis).
+   y compris l'identité de l'OHAPE en fin de fichier (nom, contact, couleur `#ff9632`, logo, favicon : `partitions/README.md` §3).
 4. **FileZilla** : envoyer dans `partitions/` les dossiers `config/`, `private/`, `vendor/`, `web/` et les fichiers
    `composer.json`, `composer.lock`. **Ne pas envoyer** `.ddev/` ni `web/sites/default/settings.ddev.php`.
    Attention : `web/.htaccess` est un fichier caché, vérifier qu'il est bien arrivé.
@@ -166,6 +166,8 @@ Prérequis : base créée (§1.2) et multisite sur `partitions/web` avec SSL (§
    - en navigation privée : le lien d'un PDF est refusé ;
    - Gestion > Instruments : les pupitres et ajouts correspondent au fichier choisi (harmonie) (sinon : vider les caches) ;
    - envoi d'un PDF lourd, puis téléchargement d'un zip ;
+   - un lien de partage (Partitions > « Créer un lien de partage ») ouvert en navigation privée : le zip se
+     télécharge ; puis le supprimer dans Liens de partage ;
    - création d'un compte avec sa propre adresse : l'email arrive (regarder les indésirables), vient de
      `contact@ohape.fr` et son lien commence par `https://partitions.ohape.fr`.
 8. **Seulement ensuite** : Musiciens > Ajouter plusieurs musiciens. Commencer par 2 ou 3 personnes, puis le reste.
@@ -178,7 +180,7 @@ Après cette mise en ligne, ne plus réimporter la base locale : les données vi
 ## 2. Déploiement des tests (à chaque itération)
 
 1. Local : développer, `drush cex`, commit git, `composer install --no-dev`.
-   Partitions : `tests/pupitres.php` et `tests/guesser.php` doivent répondre « OK » (voir `partitions/README.md` §3).
+   Partitions : `tests/pupitres.php` et `tests/guesser.php` doivent répondre « OK » (voir `partitions/README.md` §7).
 2. Site en ligne : passer en **maintenance** (`/admin/config/development/maintenance`).
 3. FileZilla : synchroniser `new/` (ou `partitions/`), en **excluant** :
    - `web/sites/default/settings.local.php`
@@ -188,7 +190,7 @@ Après cette mise en ligne, ne plus réimporter la base locale : les données vi
    le fichier en 644 le temps de l'envoi, puis remettre 555 et 444.)
    - `.git/`, `.ddev/`, fichiers locaux.
    (FileZilla : Affichage > Filtres de noms de fichiers, à créer une fois.)
-4. Aller sur `/update.php` (mises à jour de base).
+4. Aller sur `/update.php` (mises à jour de base : nouvelles tables, par ex. celle des liens de partage).
 5. **Importer la configuration** : `/admin/config/development/configuration` > Importer tout.
    Partitions : l'import applique aussi la liste des pupitres ; vérifier ensuite Gestion > Instruments.
 6. Vider les caches : `/admin/config/development/performance`.
@@ -224,8 +226,23 @@ Notes :
 6. Montée de version majeure (Drupal 11 → 12) : prévoir une session dédiée, d'abord sur `new` en test.
 
 ### Sauvegardes hors OVH
-- Mensuel (ou après chaque concert) : exporter les deux bases + copier `partitions/private/`
-  vers le Mac / Raspberry Pi 4.
+- Mensuel (ou après chaque concert) : exporter les deux bases + copier `partitions/private/partitions/`
+  vers le Mac / Raspberry Pi 4 (`private/partage/` et `private/tmp/` contiennent des zips jetables).
+
+### Sécurité
+- Compte OVH `sv19491-ovh` (partagé, administrateur + technique + facturation) : activer la **double
+  authentification**. Il donne accès à tout : fichiers, PDF, bases, emails.
+- Audits avant chaque déploiement et revue annuelle : [`partitions/SECURITY.md`](partitions/SECURITY.md).
+- Contrôles en ligne : `https://partitions.ohape.fr/admin/reports/status` sans erreur, https://securityheaders.com
+  et https://www.ssllabs.com/ssltest/ sur `partitions.ohape.fr` (note A attendue).
+
+### Emails envoyés par le site
+- Fonction `mail()` de PHP (réglage par défaut de Drupal) : rien à configurer. Adresse d'envoi `contact@ohape.fr`,
+  autorisée par le SPF de la zone (`include:mx.ovh.com`). Faire suivre `contact@ohape.fr` vers `ohape91@gmail.com`
+  pour recevoir les réponses des musiciens.
+- Quota horaire d'envoi du mutualisé, et blocage possible en cas de soupçon de spam : état, historique et
+  déblocage dans l'espace client > Hébergement > onglet « Plus » > **Scripts emails**. Envoyer les liens de
+  connexion par groupes (page Musiciens, cases à cocher).
 
 ---
 

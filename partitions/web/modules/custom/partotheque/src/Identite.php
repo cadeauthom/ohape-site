@@ -18,6 +18,7 @@ use Drupal\Core\Site\Settings;
  *   'favicon' => 'sites/default/files/favicon.ico',
  *   'hebergeur' => 'OVHcloud',
  *   'pupitres' => 'harmonie',
+ *   'partage_place' => 1,
  * ];
  * @endcode
  *
@@ -40,6 +41,19 @@ final class Identite {
       return '';
     }
     return is_string($valeur) ? trim($valeur) : '';
+  }
+
+  /**
+   * Réglage numérique (0 s'il manque ou n'est pas un nombre).
+   */
+  public static function nombre(string $nom): float {
+    try {
+      $valeur = Settings::get('partotheque', [])[$nom] ?? 0;
+    }
+    catch (\Throwable) {
+      return 0;
+    }
+    return is_numeric($valeur) ? (float) $valeur : 0;
   }
 
   /**

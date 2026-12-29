@@ -29,10 +29,12 @@ final class Partages {
 
   public const TELECHARGEMENTS_MAX = 1000;
 
+  public const TELECHARGEMENTS_DEFAUT = 2;
+
   /**
-   * Place totale des zips de partage : 3 Go (l'hébergement est partagé avec le reste du site).
+   * Place totale des zips de partage sans réglage 'partage_place' : 1 Go.
    */
-  public const PLACE_MAX = 3221225472;
+  public const PLACE_DEFAUT = 1;
 
   public function __construct(
     private readonly Connection $database,
@@ -54,8 +56,9 @@ final class Partages {
       return [NULL, 'Le dossier des liens de partage ne peut pas être créé.'];
     }
     $occupe = $this->place();
-    if ($occupe >= self::PLACE_MAX) {
-      return [NULL, 'Les liens de partage occupent déjà toute la place prévue (3 Go) : supprimez-en dans « Liens de partage ».'];
+    $place = self::placeMax();
+    if ($occupe >= $place) {
+      return [NULL, 'Les liens de partage occupent déjà toute la place prévue (' . self::go($place) . ') : supprimez-en dans « Liens de partage ».'];
     }
     $jeton = Crypt::randomBytesBase64(32);
     $uri = self::DOSSIER . '/' . $jeton . '.zip';
@@ -67,9 +70,9 @@ final class Partages {
       }
       return [NULL, $erreur];
     }
-    if ($occupe + $taille > self::PLACE_MAX) {
+    if ($occupe + $taille > $place) {
       unlink($chemin);
-      return [NULL, 'Ce zip dépasserait la place prévue pour les liens de partage (3 Go) : supprimez des liens dans « Liens de partage » ou partagez moins de partitions.'];
+      return [NULL, 'Ce zip dépasserait la place prévue pour les liens de partage (' . self::go($place) . ') : supprimez des liens dans « Liens de partage » ou partagez moins de partitions.'];
     }
     $maintenant = $this->time->getRequestTime();
     $this->database->insert(self::TABLE)->fields([
@@ -80,7 +83,7 @@ final class Partages {
       'nombre' => count($mis),
       'taille' => $taille,
       'cree' => $maintenant,
-      'expire' => $maintenant + max(1, min(self::JOURS_MAX, $jours)) * 86400,
+      'expire' => $this->fin($jours),
       'max' => max(1, min(self::TELECHARGEMENTS_MAX, $max)),
       'telechargements' => 0,
     ])->execute();
@@ -116,14 +119,62 @@ final class Partages {
   }
 
   /**
-   * Nouvelle date de fin : maintenant + $jours (15 au plus).
+   * Place prévue pour les zips, en octets (réglage 'partage_place', en Go).
+   */
+  public static function placeMax(): int {
+    $go = Identite::nombre('partage_place');
+    return (int) round(($go > 0 ? $go : self::PLACE_DEFAUT) * 1073741824);
+  }
+
+  /**
+   * « 1 Go », « 2,5 Go ».
+   */
+  public static function go(int $octets): string {
+    return str_replace('.', ',', (string) round($octets / 1073741824, 2)) . ' Go';
+  }
+
+  /**
+   * Fin de validité : minuit à la fin du jour aujourd'hui + $jours (15 au plus).
+   */
+  public function fin(int $jours): int {
+    $jours = max(1, min(self::JOURS_MAX, $jours));
+    return (new \DateTimeImmutable('@' . $this->time->getRequestTime()))
+      ->setTimezone(new \DateTimeZone(date_default_timezone_get()))
+      ->setTime(0, 0)
+      ->modify('+' . ($jours + 1) . ' days')
+      ->getTimestamp();
+  }
+
+  /**
+   * Dernier jour de validité (la fin est à minuit, au début du jour suivant).
+   */
+  public static function dernierJour(object|int $lien): int {
+    return (is_object($lien) ? (int) $lien->expire : $lien) - 1;
+  }
+
+  /**
+   * Nouvelle date de fin, comptée à partir d'aujourd'hui.
    */
   public function prolonger(array $ids, int $jours): int {
     if (!$ids) {
       return 0;
     }
     return (int) $this->database->update(self::TABLE)
-      ->fields(['expire' => $this->time->getRequestTime() + max(1, min(self::JOURS_MAX, $jours)) * 86400])
+      ->fields(['expire' => $this->fin($jours)])
+      ->condition('id', $ids, 'IN')
+      ->execute();
+  }
+
+  /**
+   * Encore $n téléchargements à partir de maintenant (rouvre un lien épuisé).
+   */
+  public function autoriser(array $ids, int $n): int {
+    if (!$ids) {
+      return 0;
+    }
+    $n = max(1, min(self::TELECHARGEMENTS_MAX, $n));
+    return (int) $this->database->update(self::TABLE)
+      ->expression('max', 'telechargements + :n', [':n' => $n])
       ->condition('id', $ids, 'IN')
       ->execute();
   }

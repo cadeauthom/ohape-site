@@ -137,7 +137,7 @@ final class ValiderForm extends FormBase {
       }
       $form['reste'] = [
         '#type' => 'inline_template',
-        '#template' => '<nav class="pages" aria-label="Pages"><span>{{ total }} partitions à valider :</span>{% for l in liens %}{% if l.actuelle %}<strong aria-current="page" title="{{ l.titres }}">{{ l.n }} <small>{{ l.titres }} ({{ l.nombre }})</small></strong>{% else %}<a href="{{ l.url }}" title="{{ l.titres }}">{{ l.n }} <small>{{ l.titres }} ({{ l.nombre }})</small></a>{% endif %}{% endfor %}</nav>',
+        '#template' => '<nav class="pages" aria-label="Pages"><span>{{ total }} partitions à valider :</span>{% for l in liens %}{% if l.actuelle %}<strong aria-current="page" title="{{ l.titres }} ({{ l.nombre }})">{{ l.n }}</strong>{% else %}<a href="{{ l.url }}" title="{{ l.titres }} ({{ l.nombre }})">{{ l.n }}</a>{% endif %}{% endfor %}</nav>',
         '#context' => ['total' => $total, 'liens' => $liens],
         '#weight' => -50,
       ];

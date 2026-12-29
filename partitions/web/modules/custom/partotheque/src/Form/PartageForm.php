@@ -67,6 +67,7 @@ final class PartageForm extends FormBase {
     $form['jours'] = [
       '#type' => 'number',
       '#title' => 'Valable pendant (jours)',
+      '#description' => 'Jusqu’à minuit du dernier jour.',
       '#default_value' => Partages::JOURS_DEFAUT,
       '#min' => 1,
       '#max' => Partages::JOURS_MAX,
@@ -75,7 +76,7 @@ final class PartageForm extends FormBase {
     $form['max'] = [
       '#type' => 'number',
       '#title' => 'Nombre de téléchargements',
-      '#default_value' => 10,
+      '#default_value' => Partages::TELECHARGEMENTS_DEFAUT,
       '#min' => 1,
       '#max' => Partages::TELECHARGEMENTS_MAX,
       '#required' => TRUE,

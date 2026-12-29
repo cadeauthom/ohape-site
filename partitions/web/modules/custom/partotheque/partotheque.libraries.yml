@@ -37,3 +37,6 @@ comptes:
     js/comptes.js: {}
   dependencies:
     - partotheque/plage
+instruments:
+  js:
+    js/instruments.js: {}

@@ -292,22 +292,26 @@ main form.instruments .form-wrapper { max-width: none; }
 .programme .form-item { margin-bottom: .4rem; }
 
 /* Liens de partage. */
-.partages table { table-layout: fixed; width: 100%; }
+.partages table { table-layout: fixed; width: 100%; min-width: 46rem; }
+main:has(form.partages), body:has(form.partages) .site-header .wrap { max-width: 84rem; }
+main form.partages .form-wrapper { max-width: none; }
+.partages .table-scroll { overflow-x: auto; }
 .partages th.select-all { width: 2.5rem; }
-.partages th.col-qui { width: 13%; }
-.partages th.col-taille { width: 5.5rem; }
-.partages th.col-contenu { width: 17%; }
-.partages th.col-cree { width: 6.5rem; }
-.partages th.col-expire { width: 8.5rem; }
-.partages th.col-nombre { width: 8.5rem; }
-.partages th.col-lien { width: 32%; }
+.partages th.col-taille { width: 5rem; }
+.partages th.col-cree { width: 6rem; }
+.partages th.col-expire { width: 7rem; }
+.partages th.col-nombre { width: 8rem; }
+.partages th.col-lien { width: 28%; }
+.partages td strong { display: block; }
 .partages details ul { margin: .3rem 0 0; padding-left: 1.1rem; font-size: .85rem; }
-.partages td { overflow-wrap: anywhere; }
+.partages td { overflow-wrap: anywhere; vertical-align: top; }
 .partages .copier { display: flex; gap: .4rem; align-items: center; }
 .partages input[data-copier] { flex: 1; min-width: 0; font-family: ui-monospace, monospace; font-size: .8rem; cursor: copy; }
 .partages [data-copier-bouton] { flex: none; margin: 0; }
-.partages .form-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
-.partages .form-actions .form-item { margin: 0; }
+.barre--partages .form-item { display: flex; align-items: center; gap: .35rem; margin: 0; }
+.barre--partages label { margin: 0; font-weight: 400; color: var(--muted); }
+.barre--partages input[type="number"] { width: 5rem; }
+.barre--partages .button--danger { margin-left: auto; }
 .partages tr.ferme td { color: var(--muted); }
 .partage form { margin: 1rem 0; }
 /* Pages de « Nouveaux PDF » : 50 lignes au plus, une œuvre n'est pas coupée. */
@@ -317,7 +321,24 @@ main form.instruments .form-wrapper { max-width: none; }
 .pages strong { border-color: var(--couleur); background: var(--couleur); color: var(--sur-couleur, #111); }
 .pages small { font-weight: 400; opacity: .8; }
 /* Instruments : noms reconnus puis personnalisés, sur deux lignes. */
-.instruments .reconnus { margin-bottom: .35rem; color: var(--muted); font-size: .9rem; }
-.instruments .reconnus span, .instruments td .form-item label { font-weight: 600; color: var(--text); }
-.instruments td .form-item { display: flex; align-items: center; gap: .5rem; margin: 0; }
-.instruments td .form-item input { flex: 1; max-width: none; }
+.instruments .defaut { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-bottom: .4rem; }
+.instruments .intitule, .instruments td .form-item label { font-weight: 600; color: var(--text); font-size: .9rem; }
+.instruments td .form-item { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; margin: 0; }
+.instruments td .form-item input[type="text"]:not([hidden]) { flex: 1; max-width: none; }
+/* Cases : noms par défaut (cliquer neutralise) et personnalisés (cliquer modifie, croix retire). */
+.instruments .case { display: inline-flex; align-items: center; gap: .2rem; min-height: 0; margin: 0; padding: .1rem .5rem; border: 1px solid var(--line); border-radius: 1rem; background: transparent; color: var(--muted); font: inherit; font-size: .85rem; line-height: 1.5; cursor: pointer; }
+.instruments .case small { font-size: .75rem; }
+.instruments .case--defaut:hover { border-color: var(--muted); }
+.instruments .case--neutre, .instruments .case--remplace { opacity: .7; }
+.instruments :is(.case--neutre, .case--remplace) .case__mot { text-decoration: line-through; }
+.instruments .case--perso { border-color: var(--couleur); color: var(--text); padding: 0 .1rem 0 .5rem; cursor: default; }
+.instruments .case--perso.case--neutre { border-style: dashed; }
+.instruments .case__texte { display: inline-flex; align-items: center; gap: .25rem; }
+.instruments .case button { min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.instruments .case__retirer { width: 1.3rem; height: 1.3rem; border-radius: 50%; line-height: 1; opacity: .6; }
+.instruments .case__retirer:hover, .instruments .case__retirer:focus-visible { opacity: 1; background: var(--line); }
+.instruments .case input { width: auto; min-height: 0; padding: 0 .2rem; font-size: .85rem; }
+.instruments .cases { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3rem; flex: 1; }
+.instruments .case-ajout { width: 8rem; min-height: 0; padding: .1rem .5rem; border: 1px dashed var(--line); border-radius: 1rem; font-size: .85rem; }
+.instruments .note-instrument { flex-basis: 100%; font-size: .85rem; color: var(--muted); }
+.instruments .note-instrument:empty { display: none; }

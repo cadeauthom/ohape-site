@@ -50,6 +50,8 @@ $settings['partotheque'] = [
   // ou le chemin d'un fichier propre depuis le dossier du projet, hors de web/
   // (par exemple 'pupitres.yml'). À choisir avant d'ajouter des partitions.
   'pupitres' => 'harmonie',
+  // Place totale des zips des liens de partage, en Go (1 par défaut).
+  'partage_place' => 1,
 ];
 // Nom du site (titre des pages et des emails) et adresse d'envoi des emails.
 $config['system.site']['name'] = 'Partothèque A_REMPLIR';

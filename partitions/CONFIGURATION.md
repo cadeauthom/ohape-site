@@ -20,6 +20,7 @@ $settings['partotheque'] = [
   'favicon' => 'sites/default/files/favicon.png',  // icône de l'onglet (ico, png, svg, gif), facultatif
   'hebergeur' => 'OVHcloud',                       // note sur les données
   'pupitres' => 'harmonie',                        // §3 : harmonie, orchestre-symphonique, brass-band
+  'partage_place' => 1,                            // place des zips des liens de partage, en Go (1 par défaut)
 ];
 $config['system.site']['name'] = 'Partothèque Harmonie de Exemple';   // titre des pages et des emails
 $config['system.site']['mail'] = 'site@exemple.org';                  // adresse d'envoi des emails
@@ -115,7 +116,7 @@ accents ni des pluriels) :
 | `bass_guitar` | basse électrique, guitare basse, bass guitar |
 | `percussion` | percussions, batterie, timbales, xylophone, caisse claire… |
 | `piano` | piano, pno |
-| `keyboard` | célesta, orgue |
+| `keyboard` | clavier, keyboard, synthé, célesta, orgue |
 | `harp` | harpe |
 | `violin` | violon |
 | `viola` | alto (seul), viola |
@@ -129,12 +130,14 @@ La liste complète est sur la page **Gestion > Instruments** du site et dans
 
 ### Ajouter des noms d'instruments
 - **Sur le site**, page **Gestion > Instruments**, champ « Personnalisés » du pupitre : effet immédiat, gardé en
-  base (jamais effacé par l'alignement), propre à ce site.
+  base (jamais effacé par l'alignement), propre à ce site. Un nom personnalisé passe avant les noms par défaut
+  (code et fichier) : écrit dans un autre pupitre, il y déplace l'instrument (avertissement, sans blocage) ;
+  « -nom » (un clic sur le nom par défaut) le neutralise : l'instrument est repéré, le pupitre reste à choisir.
 - **Dans le fichier**, `ajouts: [...]` du bon pupitre : versionné, partagé, retrouvé après une
   réinstallation. Un nom ajouté sur le site puis recopié dans le fichier n'est pas compté deux fois.
 
-Dans les deux cas : inutile d'écrire les pluriels en « s », les majuscules ou les accents ; un nom déjà
-reconnu dans un autre pupitre, écrit deux fois ou d'une seule lettre est refusé. Les partitions de « Nouveaux PDF »
+Dans les deux cas : inutile d'écrire les pluriels en « s », les majuscules ou les accents ; un nom d'une seule
+lettre ou écrit dans deux pupitres est refusé (dans le fichier, un nom déjà reconnu ailleurs aussi). Les partitions de « Nouveaux PDF »
 encore sans pupitre sont relues aussitôt ; les partitions déjà classées ne changent pas.
 
 ### Modifier ou créer un fichier
@@ -174,5 +177,5 @@ dans Configuration > Système > Cron depuis un planificateur externe.
 
 ### Place occupée
 Les PDF dans `private/partitions/`. Un zip téléchargé par un musicien est effacé dès la fin du téléchargement ;
-ceux des liens de partage (300 Mo au plus chacun, 3 Go en tout) jusqu'à l'expiration du lien : la page Liens de
+ceux des liens de partage (300 Mo au plus chacun, 1 Go en tout par défaut, réglage `partage_place` en Go) jusqu'à l'expiration du lien : la page Liens de
 partage affiche la place qu'ils occupent. Supprimer une partition supprime aussi les liens qui la contiennent.

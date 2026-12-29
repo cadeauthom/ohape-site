@@ -121,8 +121,8 @@ Deux usages, **deux points d'entrée séparés** :
 - Téléchargement en zip de la sélection ou de toute la liste (200 partitions / 300 Mo max) ; compte +1 pour chaque partition du zip.
   Zip fabriqué dans `private/tmp/`, effacé à la fin de la requête ; le cron efface ceux de plus d'une heure.
 - **Liens de partage** (`/gestion/partage`, permission « Créer des liens de partage » : Administrateur, Archiviste, rôle `partage`) : depuis la liste,
-  « Créer un lien de partage » fabrique le zip une fois (`private/partage/`, 3 Go en tout), lien `/partage/{jeton}` ouvert **sans compte**, durée
-  (8 jours par défaut, 15 au plus, « Prolonger » repart d'aujourd'hui) et nombre de téléchargements limités ; compte +1 par partition à chaque téléchargement ; liens expirés ou épuisés
+  « Créer un lien de partage » fabrique le zip une fois (`private/partage/`, 1 Go en tout par défaut, réglage `partage_place` en Go), lien `/partage/{jeton}` ouvert **sans compte**, durée
+  (8 jours par défaut, 15 au plus, jusqu'à minuit du dernier jour ; « Prolonger » repart d'aujourd'hui) et nombre de téléchargements (2 par défaut ; « Autoriser » en redonne à partir de ceux déjà faits) limités ; actions par lot dans une barre collée en haut ; compte +1 par partition à chaque téléchargement ; liens expirés ou épuisés
   effacés par le cron avec leur zip, ainsi que ceux qui contiennent une partition supprimée ; suppression manuelle possible. Liste : taille, noms des PDF (sans lien), bouton « Copier » du lien.
   Table `partotheque_partages` (ni personne ni date de téléchargement). Note RGPD sur la page du lien.
 
@@ -154,7 +154,9 @@ Deux usages, **deux points d'entrée séparés** :
   Le site aligne les termes Pupitre dessus à chaque vidage des caches et après chaque import de config (`PupitresFichier`,
   carte instrument → pupitre gardée dans l'état `partotheque.carte`) ; un fichier en erreur ne change rien ; un pupitre
   retiré n'est supprimé que s'il est inutilisé. Sur `/gestion/instruments`, l'admin peut ajouter d'autres noms
-  d'instruments à un pupitre (« Personnalisés », `field_alias_site`, en base, jamais touché par l'alignement). Vérifier les fichiers avec
+  d'instruments à un pupitre (« Personnalisés », en cases, `field_alias_site`, en base, jamais touché par l'alignement) ;
+  ils passent avant les noms par défaut (avertissement, nom par défaut barré « → pupitre ») ; « -nom » (clic sur un nom par défaut)
+  le neutralise (instrument repéré, pupitre à choisir). Vérifier les fichiers avec
   `tests/pupitres.php` (et la lecture des noms avec `tests/guesser.php`) avant chaque déploiement.
   Titre sans arrangeur ni compositeur repérables (`PupitreGuesser::sansAuteurs` : morceau commençant par « Arr », « Orch »,
   « Transcr », « Adapt » retiré avec la suite et le nom de personne juste avant ; nom en initiales « A.VIVALDI » retiré).

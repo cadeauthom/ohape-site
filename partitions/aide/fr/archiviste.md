@@ -32,7 +32,9 @@ n’est pas reconnu, le pupitre reste à choisir avant de valider. L’administr
 pupitres. Une partition sans pupitre revient toujours dans « Nouveaux PDF ». Si vous corrigez un titre, il est
 retenu pour les prochains envois du même morceau.
 
-Noms d’instruments reconnus, liste complète : page Instruments du site.
+Noms d’instruments reconnus, liste complète : page Instruments du site. L’administrateur y ajoute des noms
+(« + Ajouter », clic sur un nom pour le modifier, croix pour le retirer) ; un nom ajouté passe avant les noms par
+défaut, et un clic sur un nom par défaut le neutralise (le pupitre sera à choisir).
 
 ## Valider plusieurs lignes d’un coup
 
@@ -88,12 +90,13 @@ partage »…) montrent toujours tout.
 ## Liens de partage
 
 Pour donner des partitions à quelqu’un qui n’a pas de compte (chef invité, remplaçant…) : dans l'onglet
-« Partitions », cochez-les ou filtrez la liste, puis « Créer un lien de partage ». Choisissez la durée et le nombre
-de téléchargements, puis envoyez le lien. Toute personne qui a le lien peut télécharger le zip, sans se connecter.
+« Partitions », cochez-les ou filtrez la liste, puis « Créer un lien de partage ». Choisissez la durée (8 jours par
+défaut, jusqu’à minuit du dernier jour) et le nombre de téléchargements (2 par défaut), puis envoyez le lien. Toute personne qui a le lien peut télécharger le zip, sans se connecter.
 
 La liste des liens est dans l'onglet « Liens de partage », avec le contenu de chacun (taille et liste des PDF) :
-« Copier » met le lien dans le presse-papiers. Un lien vaut 8 jours par défaut, 15 jours au plus ; « Prolonger les
-liens cochés » leur redonne le nombre de jours choisi (8 par défaut, 15 au plus) à partir d’aujourd’hui. Les liens expirés ou épuisés sont effacés
+« Copier » met le lien dans le presse-papiers. Cochez des liens, puis dans la barre du haut : « Prolonger » leur
+redonne le nombre de jours choisi (15 au plus) à partir d’aujourd’hui, « Autoriser » le nombre de téléchargements
+choisi en plus de ceux déjà faits (un lien épuisé repart), « Supprimer » les efface. Les liens expirés ou épuisés sont effacés
 automatiquement, comme ceux qui contiennent une partition supprimée ensuite, et vous pouvez en supprimer un à tout
 moment. L’administrateur peut donner ce droit à un musicien (case « Peut créer des liens de partage » de son
 compte, dans l'onglet « Musiciens »).

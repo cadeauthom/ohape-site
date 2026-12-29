@@ -542,315 +542,314 @@ langue source ou passer le code en anglais, et fournir un fichier `.po` par lang
 
 ### `web/modules/custom/partotheque/src/Controller/EnvoiController.php`
 
-425. L59 : Le titre et l’instrument sont lus dans le nom du fichier, par exemple « Marche slave - Clarinette 1.pdf ». Rien n’est visible par les musiciens avant validation.
-426. L60 : Fichiers PDF
-427. L62 : Glissez les fichiers ici ou choisissez-les ({{ size }} au maximum par fichier). Le titre et l’instrument sont lus dans le nom du fichier, par exemple « Marche slave - Clarinette 1.pdf ». Rien n’est visible par les musiciens avant validation.
-428. L64 : Avancement
-429. L67 : Afficher les partitions envoyées
-430. L69 : L’envoi demande JavaScript : activez-le dans votre navigateur.
-431. L94 : fichier non reçu, peut-être trop lourd
-432. L97 : fichier trop lourd
-433. L97 : envoi interrompu
-434. L100 : ce n’est pas un PDF
+425. L59 : Envoyer des PDF
+426. L61 : Glissez les fichiers ici ou choisissez-les ({{ size }} au maximum par fichier). Le titre et l’instrument sont lus dans le nom du fichier, par exemple « Marche slave - Clarinette 1.pdf ». Rien n’est visible par les musiciens avant validation.
+427. L63 : Avancement
+428. L66 : Afficher les partitions envoyées
+429. L68 : L’envoi demande JavaScript : activez-le dans votre navigateur.
+430. L93 : fichier non reçu, peut-être trop lourd
+431. L96 : fichier trop lourd
+432. L96 : envoi interrompu
+433. L99 : ce n’est pas un PDF
 
 ### `web/modules/custom/partotheque/src/Controller/PartageController.php`
 
-435. L40 : L’orchestre {{ orchestre }} vous partage
-436. L40 : On vous partage
-437. L40 : {{ n }} partition(s) dans un fichier zip ({{ taille }}).
-438. L40 : Télécharger le zip
-439. L40 : Lien valable jusqu’au {{ fin }}, encore {{ reste }} téléchargement(s).
-440. L40 : Vos données : ce lien ne demande aucun compte et ne dépose aucun cookie. Le site ne garde rien de votre visite, seulement le nombre de téléchargements de ce lien et de chaque partition. L’hébergeur{% if hebergeur %}, {{ hebergeur }},{% endif %} conserve ses propres journaux techniques, comme la loi l’y oblige.
-441. L46 : d/m/Y à H:i (format de la date de fin)
-442. L71 : Ce lien n’est plus valable : il a expiré, ou tous ses téléchargements ont été utilisés.
-443. L71 : Pour en obtenir un nouveau, écrivez à <a>{{ contact }}</a>.
+434. L40 : L’orchestre {{ orchestre }} vous partage
+435. L40 : On vous partage
+436. L40 : {{ n }} partition(s) dans un fichier zip ({{ taille }}).
+437. L40 : Télécharger le zip
+438. L40 : Lien valable jusqu’au {{ fin }}, encore {{ reste }} téléchargement(s).
+439. L40 : Vos données : ce lien ne demande aucun compte et ne dépose aucun cookie. Le site ne garde rien de votre visite, seulement le nombre de téléchargements de ce lien et de chaque partition. L’hébergeur{% if hebergeur %}, {{ hebergeur }},{% endif %} conserve ses propres journaux techniques, comme la loi l’y oblige.
+440. L46 : d/m/Y à H:i (format de la date de fin)
+441. L71 : Ce lien n’est plus valable : il a expiré, ou tous ses téléchargements ont été utilisés.
+442. L71 : Pour en obtenir un nouveau, écrivez à <a>{{ contact }}</a>.
 
 ### `web/modules/custom/partotheque/src/Controller/ZipController.php`
 
-444. L51 : La page a expiré : rechargez-la puis recommencez.
+443. L51 : La page a expiré : rechargez-la puis recommencez.
 
 ### `web/modules/custom/partotheque/src/Hook/ComptesHooks.php`
 
-445. L30 : Sélectionner {{ nom }} (lecteur d’écran)
+444. L30 : Sélectionner {{ nom }} (lecteur d’écran)
 
 ### `web/modules/custom/partotheque/src/Hook/ConcertHooks.php`
 
-446. L44 : Modifier le concert
-447. L44 : Ajouter un concert
-448. L48 : Laissez vide pour un programme permanent, comme les cérémonies.
-449. L51 : Programme
-450. L55 : Cochez les œuvres jouées. Une œuvre peut être au programme de plusieurs concerts.
-451. L55 : Aucune œuvre pour le moment : elles apparaissent ici après validation des partitions.
-452. L84 : (aussi au programme de :
-453. L89 : $n partitions
-454. L89 : $n partition
-455. L91 : Supprimer le concert «
-456. L91 : » ?
-457. L92 : <p>Cette action est définitive. Pour seulement cacher le concert aux musiciens, désactivez-le.</p>
-458. L96 : Que faire du programme ?
-459. L98 : Garder les œuvres et leurs partitions
-460. L99 : Supprimer aussi le programme :
-461. L99 : œuvres
-462. L99 : 1 œuvre
-463. L99 : et
-464. L99 : $count partitions (PDF)
-465. L99 : $count partition (PDF)
-466. L103 : Les musiciens ne les verront plus, sauf au programme d’un autre concert activé.
-467. L106 : <details open><summary>Seront supprimées si vous supprimez le programme</summary><ul>{% for t in oeuvres %}<li>{{ t }}</li>{% endfor %}</ul></details>
-468. L113 : <p>Toujours gardées, car jouées à un autre concert :</p><ul>{% for t in oeuvres %}<li>{{ t }}</li>{% endfor %}</ul>
+445. L44 : Modifier le concert
+446. L44 : Ajouter un concert
+447. L48 : Laissez vide pour un programme permanent, comme les cérémonies.
+448. L51 : Programme
+449. L55 : Cochez les œuvres jouées. Une œuvre peut être au programme de plusieurs concerts.
+450. L55 : Aucune œuvre pour le moment : elles apparaissent ici après validation des partitions.
+451. L84 : (aussi au programme de :
+452. L89 : $n partitions
+453. L89 : $n partition
+454. L91 : Supprimer le concert «
+455. L91 : » ?
+456. L92 : <p>Cette action est définitive. Pour seulement cacher le concert aux musiciens, désactivez-le.</p>
+457. L96 : Que faire du programme ?
+458. L98 : Garder les œuvres et leurs partitions
+459. L99 : Supprimer aussi le programme :
+460. L99 : œuvres
+461. L99 : 1 œuvre
+462. L99 : et
+463. L99 : $count partitions (PDF)
+464. L99 : $count partition (PDF)
+465. L103 : Les musiciens ne les verront plus, sauf au programme d’un autre concert activé.
+466. L106 : <details open><summary>Seront supprimées si vous supprimez le programme</summary><ul>{% for t in oeuvres %}<li>{{ t }}</li>{% endfor %}</ul></details>
+467. L113 : <p>Toujours gardées, car jouées à un autre concert :</p><ul>{% for t in oeuvres %}<li>{{ t }}</li>{% endfor %}</ul>
 
 ### `web/modules/custom/partotheque/src/Hook/FormHooks.php`
 
-469. L27 : Administrateur
-470. L27 : Gère tout, y compris les comptes.
-471. L28 : Archiviste
-472. L28 : Consulte les partitions, les envoie et gère les œuvres et les concerts.
-473. L29 : Musicien
-474. L29 : Consulte et télécharge les partitions.
-475. L45 : Enregistrer
-476. L73 : Titre
-477. L76 : Change l’œuvre de cette partition seulement. Pour renommer l’œuvre, passez par la page Concerts et œuvres.
-478. L81 : Nouveau titre
-479. L95 : Écrivez le nouveau titre.
-480. L128 : Identifiant
-481. L129 : Laissez vide pour utiliser le prénom : « marie ». S’il est déjà pris, ce sera « mariem », puis « mariema », puis « mariemartin ».
-482. L133 : Adresse email
-483. L139 : Envoyer un email avec un lien pour choisir son mot de passe
-484. L142 : Créer le compte
-485. L157 : Indiquez un prénom ou un identifiant.
-486. L208 : Identifiant
-487. L223 : Envoyer un email pour changer le mot de passe
-488. L255 : Email envoyé à
-489. L255 : . Le lien est valable 7 jours.
-490. L258 : L’email n’a pas pu être envoyé.
-491. L274 : Rôle
-492. L286 : Peut créer des liens de partage
-493. L287 : Envoyer un zip de partitions à une personne sans compte (chef invité, remplaçant…). Déjà compris pour l’archiviste et l’administrateur.
+468. L27 : Administrateur
+469. L27 : Gère tout, y compris les comptes.
+470. L28 : Archiviste
+471. L28 : Consulte les partitions, les envoie et gère les œuvres et les concerts.
+472. L29 : Musicien
+473. L29 : Consulte et télécharge les partitions.
+474. L45 : Enregistrer
+475. L73 : Titre
+476. L76 : Change l’œuvre de cette partition seulement. Pour renommer l’œuvre, passez par la page Concerts et œuvres.
+477. L81 : Nouveau titre
+478. L95 : Écrivez le nouveau titre.
+479. L128 : Identifiant
+480. L129 : Laissez vide pour utiliser le prénom : « marie ». S’il est déjà pris, ce sera « mariem », puis « mariema », puis « mariemartin ».
+481. L133 : Adresse email
+482. L139 : Envoyer un email avec un lien pour choisir son mot de passe
+483. L142 : Créer le compte
+484. L157 : Indiquez un prénom ou un identifiant.
+485. L208 : Identifiant
+486. L223 : Envoyer un email pour changer le mot de passe
+487. L255 : Email envoyé à
+488. L255 : . Le lien est valable 7 jours.
+489. L258 : L’email n’a pas pu être envoyé.
+490. L274 : Rôle
+491. L286 : Peut créer des liens de partage
+492. L287 : Envoyer un zip de partitions à une personne sans compte (chef invité, remplaçant…). Déjà compris pour l’archiviste et l’administrateur.
 
 ### `web/modules/custom/partotheque/src/Hook/LoginHooks.php`
 
-494. L17 : Identifiant
-495. L28 : L’orchestre
-496. L28 : L’association
+493. L17 : Identifiant
+494. L28 : L’orchestre
+495. L28 : L’association
 
 ### `web/modules/custom/partotheque/src/Hook/MenageHooks.php`
 
-497. L64 : L’œuvre « $titre » n’a plus de partition : elle a été supprimée.
-498. L86 : Supprimer la partition «
-499. L89 : <p>Le fichier PDF sera effacé. Cette action est définitive.</p>{% if titres %}<p><strong>Cette œuvre n’aura plus de partition et sera supprimée aussi :</strong> {{ titres|join(", ") }}.</p>{% endif %}
-500. L118 : Supprimer l’œuvre «
-501. L121 : <p>{% if n %}<strong>{{ n > 1 ? n ~ " partitions (PDF) seront supprimées" : "1 partition (PDF) sera supprimée" }} avec elle.</strong> {% endif %}Cette action est définitive.</p>{% if concerts %}<p>Elle est au programme de : {{ concerts|join(", ") }}. Pour la retirer d’un concert sans la supprimer, décochez-la dans son programme.</p>{% endif %}
-502. L140 : Bloquer le compte : plus d’accès, compte conservé
-503. L143 : Supprimer le compte et ses données personnelles (les partitions ajoutées restent)
+496. L64 : L’œuvre « $titre » n’a plus de partition : elle a été supprimée.
+497. L86 : Supprimer la partition «
+498. L89 : <p>Le fichier PDF sera effacé. Cette action est définitive.</p>{% if titres %}<p><strong>Cette œuvre n’aura plus de partition et sera supprimée aussi :</strong> {{ titres|join(", ") }}.</p>{% endif %}
+499. L118 : Supprimer l’œuvre «
+500. L121 : <p>{% if n %}<strong>{{ n > 1 ? n ~ " partitions (PDF) seront supprimées" : "1 partition (PDF) sera supprimée" }} avec elle.</strong> {% endif %}Cette action est définitive.</p>{% if concerts %}<p>Elle est au programme de : {{ concerts|join(", ") }}. Pour la retirer d’un concert sans la supprimer, décochez-la dans son programme.</p>{% endif %}
+501. L140 : Bloquer le compte : plus d’accès, compte conservé
+502. L143 : Supprimer le compte et ses données personnelles (les partitions ajoutées restent)
 
 ### `web/modules/custom/partotheque/src/Hook/ViewHooks.php`
 
-504. L137 : Jamais
-505. L144 : Supprimer
-506. L144 : Supprimer {{ nom }} (lecteur d’écran)
-507. L168 : Sélectionner {{ nom }} (lecteur d’écran)
-508. L196 : <a>Indiquez votre pupitre</a> dans votre compte pour voir directement vos partitions.
-509. L196 : Télécharger (zip)
-510. L196 : Modifier la sélection
-511. L196 : Créer un lien de partage
-512. L196 : Supprimer la sélection
-513. L274 : Rien pour ce pupitre
-514. L274 : Aucune partition
-515. L285 : Tous les concerts
-516. L303 : Titre
-517. L304 : Tous les titres
-518. L311 : Tous les pupitres
+503. L137 : Jamais
+504. L144 : Supprimer
+505. L144 : Supprimer {{ nom }} (lecteur d’écran)
+506. L168 : Sélectionner {{ nom }} (lecteur d’écran)
+507. L196 : <a>Indiquez votre pupitre</a> dans votre compte pour voir directement vos partitions.
+508. L196 : Télécharger (zip)
+509. L196 : Modifier la sélection
+510. L196 : Créer un lien de partage
+511. L196 : Supprimer la sélection
+512. L274 : Rien pour ce pupitre
+513. L274 : Aucune partition
+514. L285 : Tous les concerts
+515. L303 : Titre
+516. L304 : Tous les titres
+517. L311 : Tous les pupitres
 
 ### `web/themes/custom/partotheque_theme/js/theme.js`
 
-519. L7 : Auto
-520. L7 : Clair
-521. L7 : Sombre
-522. L23 : Thème : ${MODES[mode]}
+518. L7 : Auto
+519. L7 : Clair
+520. L7 : Sombre
+521. L23 : Thème : ${MODES[mode]}
 
 ### `web/themes/custom/partotheque_theme/templates/page.html.twig`
 
-523. L7 : Partothèque
+522. L7 : Partothèque
 
 ## 2. Textes longs
 
 ### Aide de l’archiviste : `web/modules/custom/partotheque/src/Controller/AideController.php` (L27-L88, exemples L112-L117)
 
-524. Ajouter des partitions
-525. Nommez les PDF avec le <strong>titre</strong>, un tiret, puis l’<strong>instrument</strong>.
-526. Dans <a href="{{ valider }}">Nouveaux PDF</a>, glissez les fichiers dans la zone d’envoi en haut de la page (ou choisissez-les). Ils s’affichent ensuite dans le tableau, par pages de 50. La pastille de l’onglet indique combien de partitions attendent.
-527. Vérifiez le titre et le pupitre proposés, puis validez.
-528. Dans <a href="{{ concerts }}">Concerts et œuvres</a>, créez ou modifiez le concert et cochez les œuvres de son programme. Les musiciens les voient à ce moment-là. Les œuvres sans concert sont affichées en haut de cette page.
-529. Bien nommer les fichiers
-530. Nom du fichier
-531. Titre lu
-532. Pupitre
-533. – à choisir –
-534. Marche slave - Clarinette 1.pdf
-535. Marche slave - Trompette 2 en Sib.pdf
-536. Marche slave - Flûte + Hautbois.pdf
-537. Marche slave - Violon 1.pdf
-538. Marche slave - Conducteur.pdf
-539. et (entre deux pupitres lus, ex. « Flûtes et Hautbois »)
-540. Le titre est tout ce qui précède l’instrument. Le nom du fichier est montré tel quel aux musiciens : gardez-y les précisions utiles (Sib, Ut, BC, TC, clé de Fa, « au choix »…).
-541. Les abréviations courantes et les noms anglais sont reconnus (« cl. », « sax alto », « horn »…). Si l’instrument n’est pas reconnu, le pupitre reste à choisir avant de valider. L’administrateur peut ajouter des instruments et des pupitres. Une partition sans pupitre revient toujours dans « Nouveaux PDF ». Si vous corrigez un titre, il est retenu pour les prochains envois du même morceau.
-542. Tous les noms d’instruments reconnus
-543. Noms reconnus
-544. Valider plusieurs lignes d’un coup
-545. Cochez les lignes, ou le titre du groupe pour toutes les prendre. Une barre apparaît : le titre ou le pupitre choisi s’applique à toutes les lignes cochées. Utilisez ensuite le bouton de validation des lignes cochées. Ce que vous ne validez pas reste dans « Nouveaux PDF ».
-546. Plusieurs écritures d’une même œuvre
-547. Quand un nouveau titre ressemble beaucoup à une œuvre existante ou à un autre nouveau titre (« Avengers Suite » et « Avengers », « 10 - Carmen » et « Carmen », une faute de frappe…), son groupe affiche « Même œuvre que … ? ». « Rattacher » range ses partitions sous ce titre ; elles restent à valider. Si ce n’est pas la même œuvre, ignorez la proposition.
-548. Beaucoup de fichiers à la fois
-549. L’administrateur peut déposer les PDF par FTP (FileZilla…) dans le dossier <code>private/partitions/</code>. Dans « Nouveaux PDF », cliquez ensuite sur « Chercher des PDF déposés dans le dossier » pour les ajouter.
-550. Rejouer une œuvre à un autre concert
-551. N’envoyez pas les PDF une deuxième fois. Dans <a href="{{ concerts }}">Concerts et œuvres</a>, cochez l’œuvre dans le programme du nouveau concert : toutes ses partitions suivent.
-552. Activer ou désactiver un concert
-553. Les musiciens voient seulement le programme des concerts activés. Après un concert, décochez « Activé » : il disparaît de leur liste, mais rien n’est supprimé. Vous le voyez toujours (en édition). Une œuvre jouée aussi à un autre concert activé reste visible.
-554. Un concert sans date est permanent : il n’est jamais rangé dans les concerts passés (les cérémonies, par exemple).
-555. Œuvre visible sans concert
-556. Une œuvre au programme d’aucun concert activé est cachée aux musiciens. Pour la leur montrer quand même (répertoire, lecture à vue…), cochez-la dans le tableau « Toutes les œuvres » en bas de <a href="{{ concerts }}">Concerts et œuvres</a> et choisissez « Rendre visible sans concert ». Les musiciens la trouvent dans « Autres œuvres disponibles ». « Cacher » la retire, sauf si elle est au programme d’un concert activé.
-557. Ce même tableau ajoute ou retire d’un concert plusieurs œuvres d’un coup : cochez-les (Maj + clic pour une plage), choisissez le concert, puis « Ajouter au concert » ou « Retirer du concert » ; « Rendre visible sans concert » et « Cacher » ne demandent pas de concert.
-558. Vue musicien et édition
-559. Dans <a href="{{ partitions }}">Partitions</a> et <a href="{{ concerts }}">Concerts et œuvres</a>, vous voyez d’abord le site comme un musicien : seulement les concerts activés et les œuvres visibles, sans les liens de modification. « Passer en édition », dans le bandeau, montre tout : œuvres cachées, concerts désactivés, liens « Modifier », tableau de toutes les œuvres. Ce choix ne vaut que pour vous et jusqu’à la déconnexion. Les pages de gestion (Nouveaux PDF, Liens de partage…) montrent toujours tout.
-560. Liens de partage
-561. Pour donner des partitions à quelqu’un qui n’a pas de compte (chef invité, remplaçant…) : dans <a href="{{ partitions }}">Partitions</a>, cochez-les ou filtrez la liste, puis « Créer un lien de partage ». Choisissez la durée et le nombre de téléchargements, puis envoyez le lien. Toute personne qui a le lien peut télécharger le zip, sans se connecter. La liste des liens est dans <a href="{{ partages }}">Liens de partage</a> : « Copier » met le lien dans le presse-papiers. Un lien vaut 15 jours au plus ; « Prolonger les liens cochés » leur redonne jusqu’à 15 jours à partir d’aujourd’hui. Les liens expirés ou épuisés sont effacés automatiquement, comme ceux qui contiennent une partition supprimée ensuite, et vous pouvez en supprimer un à tout moment. L’administrateur peut donner ce droit à un musicien (case « Peut créer des liens de partage » de son compte).
-562. Corriger ou supprimer
-563. <strong>Une partition :</strong> liens « Modifier » et « Supprimer » dans <a href="{{ partitions }}">Partitions</a>. Pour en traiter plusieurs, cochez-les puis « Modifier la sélection » (titre, pupitres) ou « Supprimer la sélection ». Le PDF est effacé aussi, définitivement. Une œuvre qui perd sa dernière partition est supprimée, donc retirée des programmes.
-564. <strong>Une œuvre :</strong> dans le tableau en bas de <a href="{{ concerts }}">Concerts et œuvres</a>, « Modifier ». La supprimer efface aussi toutes ses partitions et leurs PDF, définitivement.
-565. <strong>Un concert :</strong> dans <a href="{{ concerts }}">Concerts et œuvres</a>. Au moment de le supprimer, vous choisissez de garder son programme ou de supprimer aussi les œuvres et leurs PDF. Une œuvre jouée à un autre concert est toujours gardée.
-566. Un problème ? Écrivez à <a href="mailto:{{ contact }}">{{ contact }}</a>.
+523. Ajouter des partitions
+524. Nommez les PDF avec le <strong>titre</strong>, un tiret, puis l’<strong>instrument</strong>.
+525. Dans <a href="{{ valider }}">Nouveaux PDF</a>, glissez les fichiers dans la zone d’envoi en haut de la page (ou choisissez-les). Ils s’affichent ensuite dans le tableau, par pages de 50. La pastille de l’onglet indique combien de partitions attendent.
+526. Vérifiez le titre et le pupitre proposés, puis validez.
+527. Dans <a href="{{ concerts }}">Concerts et œuvres</a>, créez ou modifiez le concert et cochez les œuvres de son programme. Les musiciens les voient à ce moment-là. Les œuvres sans concert sont affichées en haut de cette page.
+528. Bien nommer les fichiers
+529. Nom du fichier
+530. Titre lu
+531. Pupitre
+532. – à choisir –
+533. Marche slave - Clarinette 1.pdf
+534. Marche slave - Trompette 2 en Sib.pdf
+535. Marche slave - Flûte + Hautbois.pdf
+536. Marche slave - Violon 1.pdf
+537. Marche slave - Conducteur.pdf
+538. et (entre deux pupitres lus, ex. « Flûtes et Hautbois »)
+539. Le titre est tout ce qui précède l’instrument. Le nom du fichier est montré tel quel aux musiciens : gardez-y les précisions utiles (Sib, Ut, BC, TC, clé de Fa, « au choix »…).
+540. Les abréviations courantes et les noms anglais sont reconnus (« cl. », « sax alto », « horn »…). Si l’instrument n’est pas reconnu, le pupitre reste à choisir avant de valider. L’administrateur peut ajouter des instruments et des pupitres. Une partition sans pupitre revient toujours dans « Nouveaux PDF ». Si vous corrigez un titre, il est retenu pour les prochains envois du même morceau.
+541. Tous les noms d’instruments reconnus
+542. Noms reconnus
+543. Valider plusieurs lignes d’un coup
+544. Cochez les lignes, ou le titre du groupe pour toutes les prendre. Une barre apparaît : le titre ou le pupitre choisi s’applique à toutes les lignes cochées. Utilisez ensuite le bouton de validation des lignes cochées. Ce que vous ne validez pas reste dans « Nouveaux PDF ».
+545. Plusieurs écritures d’une même œuvre
+546. Quand un nouveau titre ressemble beaucoup à une œuvre existante ou à un autre nouveau titre (« Avengers Suite » et « Avengers », « 10 - Carmen » et « Carmen », une faute de frappe…), son groupe affiche « Même œuvre que … ? ». « Rattacher » range ses partitions sous ce titre ; elles restent à valider. Si ce n’est pas la même œuvre, ignorez la proposition.
+547. Beaucoup de fichiers à la fois
+548. L’administrateur peut déposer les PDF par FTP (FileZilla…) dans le dossier <code>private/partitions/</code>. Dans « Nouveaux PDF », cliquez ensuite sur « Chercher des PDF déposés dans le dossier » pour les ajouter.
+549. Rejouer une œuvre à un autre concert
+550. N’envoyez pas les PDF une deuxième fois. Dans <a href="{{ concerts }}">Concerts et œuvres</a>, cochez l’œuvre dans le programme du nouveau concert : toutes ses partitions suivent.
+551. Activer ou désactiver un concert
+552. Les musiciens voient seulement le programme des concerts activés. Après un concert, décochez « Activé » : il disparaît de leur liste, mais rien n’est supprimé. Vous le voyez toujours (en édition). Une œuvre jouée aussi à un autre concert activé reste visible.
+553. Un concert sans date est permanent : il n’est jamais rangé dans les concerts passés (les cérémonies, par exemple).
+554. Œuvre visible sans concert
+555. Une œuvre au programme d’aucun concert activé est cachée aux musiciens. Pour la leur montrer quand même (répertoire, lecture à vue…), cochez-la dans le tableau « Toutes les œuvres » en bas de <a href="{{ concerts }}">Concerts et œuvres</a> et choisissez « Rendre visible sans concert ». Les musiciens la trouvent dans « Autres œuvres disponibles ». « Cacher » la retire, sauf si elle est au programme d’un concert activé.
+556. Ce même tableau ajoute ou retire d’un concert plusieurs œuvres d’un coup : cochez-les (Maj + clic pour une plage), choisissez le concert, puis « Ajouter au concert » ou « Retirer du concert » ; « Rendre visible sans concert » et « Cacher » ne demandent pas de concert.
+557. Vue musicien et édition
+558. Dans <a href="{{ partitions }}">Partitions</a> et <a href="{{ concerts }}">Concerts et œuvres</a>, vous voyez d’abord le site comme un musicien : seulement les concerts activés et les œuvres visibles, sans les liens de modification. « Passer en édition », dans le bandeau, montre tout : œuvres cachées, concerts désactivés, liens « Modifier », tableau de toutes les œuvres. Ce choix ne vaut que pour vous et jusqu’à la déconnexion. Les pages de gestion (Nouveaux PDF, Liens de partage…) montrent toujours tout.
+559. Liens de partage
+560. Pour donner des partitions à quelqu’un qui n’a pas de compte (chef invité, remplaçant…) : dans <a href="{{ partitions }}">Partitions</a>, cochez-les ou filtrez la liste, puis « Créer un lien de partage ». Choisissez la durée et le nombre de téléchargements, puis envoyez le lien. Toute personne qui a le lien peut télécharger le zip, sans se connecter. La liste des liens est dans <a href="{{ partages }}">Liens de partage</a> : « Copier » met le lien dans le presse-papiers. Un lien vaut 15 jours au plus ; « Prolonger les liens cochés » leur redonne jusqu’à 15 jours à partir d’aujourd’hui. Les liens expirés ou épuisés sont effacés automatiquement, comme ceux qui contiennent une partition supprimée ensuite, et vous pouvez en supprimer un à tout moment. L’administrateur peut donner ce droit à un musicien (case « Peut créer des liens de partage » de son compte).
+561. Corriger ou supprimer
+562. <strong>Une partition :</strong> liens « Modifier » et « Supprimer » dans <a href="{{ partitions }}">Partitions</a>. Pour en traiter plusieurs, cochez-les puis « Modifier la sélection » (titre, pupitres) ou « Supprimer la sélection ». Le PDF est effacé aussi, définitivement. Une œuvre qui perd sa dernière partition est supprimée, donc retirée des programmes.
+563. <strong>Une œuvre :</strong> dans le tableau en bas de <a href="{{ concerts }}">Concerts et œuvres</a>, « Modifier ». La supprimer efface aussi toutes ses partitions et leurs PDF, définitivement.
+564. <strong>Un concert :</strong> dans <a href="{{ concerts }}">Concerts et œuvres</a>. Au moment de le supprimer, vous choisissez de garder son programme ou de supprimer aussi les œuvres et leurs PDF. Une œuvre jouée à un autre concert est toujours gardée.
+565. Un problème ? Écrivez à <a href="mailto:{{ contact }}">{{ contact }}</a>.
 
 ### Note RGPD de la page de connexion : `web/modules/custom/partotheque/src/Hook/LoginHooks.php` (L23-L32)
 
-567. Accès réservé aux musiciens{% if orchestre %} de l’orchestre {{ orchestre }}{% endif %}. Pour obtenir un compte ou de l’aide : <a href="mailto:{{ contact }}">{{ contact }}</a>.
-568. Vos données personnelles
-569. {{ orchestre ? 'L’orchestre ' ~ orchestre : 'L’association' }} enregistre votre prénom, votre nom, votre pupitre si vous l’indiquez, votre identifiant, votre adresse email, votre mot de passe (sous forme hachée, donc illisible) ainsi que les dates de votre dernière connexion et de votre dernière visite. Ces données servent uniquement à donner aux adhérents l’accès aux partitions et à repérer les comptes inutilisés.
-570. Pour chaque partition, le site enregistre seulement le nombre total de téléchargements, sans savoir qui les a faits. L’hébergeur{% if hebergeur %}, {{ hebergeur }},{% endif %} conserve ses propres journaux techniques, comme la loi l’y oblige. Le seul cookie utilisé sert à rester connecté.
-571. Votre compte est conservé pendant votre adhésion, puis bloqué et supprimé. Pour consulter, corriger ou faire supprimer vos données, écrivez à <a href="mailto:{{ contact }}">{{ contact }}</a>. Vous pouvez aussi adresser une réclamation à la CNIL.
+566. Accès réservé aux musiciens{% if orchestre %} de l’orchestre {{ orchestre }}{% endif %}. Pour obtenir un compte ou de l’aide : <a href="mailto:{{ contact }}">{{ contact }}</a>.
+567. Vos données personnelles
+568. {{ orchestre ? 'L’orchestre ' ~ orchestre : 'L’association' }} enregistre votre prénom, votre nom, votre pupitre si vous l’indiquez, votre identifiant, votre adresse email, votre mot de passe (sous forme hachée, donc illisible) ainsi que les dates de votre dernière connexion et de votre dernière visite. Ces données servent uniquement à donner aux adhérents l’accès aux partitions et à repérer les comptes inutilisés.
+569. Pour chaque partition, le site enregistre seulement le nombre total de téléchargements, sans savoir qui les a faits. L’hébergeur{% if hebergeur %}, {{ hebergeur }},{% endif %} conserve ses propres journaux techniques, comme la loi l’y oblige. Le seul cookie utilisé sert à rester connecté.
+570. Votre compte est conservé pendant votre adhésion, puis bloqué et supprimé. Pour consulter, corriger ou faire supprimer vos données, écrivez à <a href="mailto:{{ contact }}">{{ contact }}</a>. Vous pouvez aussi adresser une réclamation à la CNIL.
 
 ## 3. Configuration (`config/sync`)
 
 ### `config/sync/block.block.partotheque_compte.yml`
 
-572. L17 : Compte
+571. L17 : Compte
 
 ### `config/sync/block.block.partotheque_menu.yml`
 
-573. L19 : Gestion
+572. L19 : Gestion
 
 ### `config/sync/field.field.media.partition.field_media_document.yml`
 
-574. L14 : Fichier PDF
+573. L14 : Fichier PDF
 
 ### `config/sync/field.field.media.partition.field_oeuvre.yml`
 
-575. L13 : Œuvre
+574. L13 : Œuvre
 
 ### `config/sync/field.field.media.partition.field_pupitres.yml`
 
-576. L13 : Pupitres
-577. L14 : Laisser vide pour les déduire du nom de fichier.
+575. L13 : Pupitres
+576. L14 : Laisser vide pour les déduire du nom de fichier.
 
 ### `config/sync/field.field.node.oeuvre.field_concerts.yml`
 
-578. L13 : Concerts
+577. L13 : Concerts
 
 ### `config/sync/field.field.node.oeuvre.field_noms_fichiers.yml`
 
-579. L12 : Titres reconnus dans les noms de fichiers
-580. L13 : Rempli automatiquement à l’envoi : un fichier portant l’un de ces titres est rattaché à cette œuvre.
+578. L12 : Titres reconnus dans les noms de fichiers
+579. L13 : Rempli automatiquement à l’envoi : un fichier portant l’un de ces titres est rattaché à cette œuvre.
 
 ### `config/sync/field.field.node.oeuvre.field_visible.yml`
 
-581. L12 : Visible sans concert
-582. L13 : Les musiciens voient cette œuvre même si elle n’est au programme d’aucun concert activé.
+580. L12 : Visible sans concert
+581. L13 : Les musiciens voient cette œuvre même si elle n’est au programme d’aucun concert activé.
 
 ### `config/sync/field.field.taxonomy_term.concert.field_actif.yml`
 
-583. L12 : Activé
-584. L13 : Les musiciens voient le programme de ce concert.
+582. L12 : Activé
+583. L13 : Les musiciens voient le programme de ce concert.
 
 ### `config/sync/field.field.taxonomy_term.concert.field_date.yml`
 
-585. L14 : Date
+584. L14 : Date
 
 ### `config/sync/field.field.user.user.field_nom.yml`
 
-586. L13 : Nom
+585. L13 : Nom
 
 ### `config/sync/field.field.user.user.field_prenom.yml`
 
-587. L13 : Prénom
+586. L13 : Prénom
 
 ### `config/sync/field.field.user.user.field_pupitre.yml`
 
-588. L14 : Pupitre
-589. L15 : La liste des partitions s’ouvre directement sur ce pupitre. Vous pourrez toujours voir les autres.
+587. L14 : Pupitre
+588. L15 : La liste des partitions s’ouvre directement sur ce pupitre. Vous pourrez toujours voir les autres.
 
 ### `config/sync/media.type.partition.yml`
 
-590. L6 : Partition
+589. L6 : Partition
 
 ### `config/sync/node.type.oeuvre.yml`
 
-591. L5 : Œuvre
+590. L5 : Œuvre
 
 ### `config/sync/system.site.yml`
 
-592. L5 : Partothèque
+591. L5 : Partothèque
 
 ### `config/sync/taxonomy.vocabulary.concert.yml`
 
-593. L5 : Concert
+592. L5 : Concert
 
 ### `config/sync/views.view.musiciens.yml`
 
-594. L12 : Musiciens
-595. L25 : Musiciens
-596. L33 : Prénom
-597. L43 : Nom
-598. L55 : Identifiant
-599. L65 : Pupitre
-600. L77 : Email
-601. L85 : Rôle
-602. L96 : Accès
-603. L110 : Dernière connexion
-604. L128 : Action
-605. L129 : Modifier
-606. L148 : Aucun compte.
+593. L12 : Musiciens
+594. L25 : Musiciens
+595. L33 : Prénom
+596. L43 : Nom
+597. L55 : Identifiant
+598. L65 : Pupitre
+599. L77 : Email
+600. L85 : Rôle
+601. L96 : Accès
+602. L110 : Dernière connexion
+603. L128 : Action
+604. L129 : Modifier
+605. L148 : Aucun compte.
 
 ### `config/sync/views.view.partitions.yml`
 
-607. L17 : Partitions
-608. L30 : Partitions
-609. L40 : Titre
-610. L51 : Pupitre
-611. L66 : Fichier
-612. L76 : Téléchargements
-613. L85 : Action
-614. L86 : Modifier
-615. L94 : Afficher
-616. L111 : Aucune partition pour ces critères.
-617. L154 : Concert
-618. L175 : Pupitre
-619. L206 : Œuvre
+606. L17 : Partitions
+607. L30 : Partitions
+608. L40 : Titre
+609. L51 : Pupitre
+610. L66 : Fichier
+611. L76 : Téléchargements
+612. L85 : Action
+613. L86 : Modifier
+614. L94 : Afficher
+615. L111 : Aucune partition pour ces critères.
+616. L154 : Concert
+617. L175 : Pupitre
+618. L206 : Œuvre
 
 ### `config/sync/user.role.*.yml`
 
-620. label : Musicien
-621. label : Archiviste
-622. label : Administrateur
-623. label : Partage
+619. label : Musicien
+620. label : Archiviste
+621. label : Administrateur
+622. label : Partage
 
 ### `config/sync/user.mail.yml (password_reset, register_admin_created)`
 
-624. subject : Votre mot de passe – [site:name]
-625. body : Bonjour,
-626. body : Voici un lien pour choisir un nouveau mot de passe sur [site:name]. Il est valable 7 jours et utilisable une seule fois :
-627. body : Votre identifiant : [user:name]
-628. body : Si vous n’avez rien demandé, ignorez cet email : votre mot de passe actuel reste valable.
-629. body : Une question ? Écrivez à [partotheque:contact].
-630. subject : Votre accès – [site:name]
-631. body : Un compte a été créé pour vous sur [site:name].
-632. body : Choisissez votre mot de passe avec ce lien, valable 7 jours et utilisable une seule fois :
-633. body : Ensuite, connectez-vous ici : [site:login-url]
+623. subject : Votre mot de passe – [site:name]
+624. body : Bonjour,
+625. body : Voici un lien pour choisir un nouveau mot de passe sur [site:name]. Il est valable 7 jours et utilisable une seule fois :
+626. body : Votre identifiant : [user:name]
+627. body : Si vous n’avez rien demandé, ignorez cet email : votre mot de passe actuel reste valable.
+628. body : Une question ? Écrivez à [partotheque:contact].
+629. subject : Votre accès – [site:name]
+630. body : Un compte a été créé pour vous sur [site:name].
+631. body : Choisissez votre mot de passe avec ce lien, valable 7 jours et utilisable une seule fois :
+632. body : Ensuite, connectez-vous ici : [site:login-url]

@@ -56,8 +56,7 @@ final class EnvoiController implements ContainerInjectionInterface {
       '#type' => 'inline_template',
       '#template' => <<<'TWIG'
 <div class="envoi" data-envoi>
-  <p>Le titre et l’instrument sont lus dans le nom du fichier, par exemple « Marche slave - Clarinette 1.pdf ». Rien n’est visible par les musiciens avant validation.</p>
-  <label for="envoi-fichiers">Fichiers PDF</label>
+  <label for="envoi-fichiers">Envoyer des PDF</label>
   <input type="file" id="envoi-fichiers" multiple accept=".pdf,application/pdf" aria-describedby="envoi-aide">
   <p class="description" id="envoi-aide">Glissez les fichiers ici ou choisissez-les ({{ size }} au maximum par fichier). Le titre et l’instrument sont lus dans le nom du fichier, par exemple « Marche slave - Clarinette 1.pdf ». Rien n’est visible par les musiciens avant validation.</p>
   <div data-envoi-suivi hidden>

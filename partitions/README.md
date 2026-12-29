@@ -20,7 +20,7 @@ s'il n'est pas sauvegardé.
 | Concerts, œuvres, partitions (fiches), comptes, noms d'instruments ajoutés sur le site | base de données | non |
 | PDF des partitions | `private/` | non (jamais) |
 | Identifiants de la base de prod, `hash_salt` | `web/sites/default/settings.local.php` (sur le serveur) | non (jamais) |
-| Identité de l'orchestre : nom, contact, couleur, logo, pupitres (§1 bis) | `settings.local.php` ; logo dans `web/sites/default/files/` | non (jamais) |
+| Identité de l'orchestre : nom, contact, couleur, logo, favicon, pupitres (§1 bis) | `settings.local.php` ; logo et favicon dans `web/sites/default/files/` | non (jamais) |
 
 Après la première mise en ligne, **la base et `private/` de prod sont la référence** : ne plus jamais les
 écraser avec la version locale. Seuls le code et la configuration descendent vers la prod.
@@ -37,6 +37,7 @@ $settings['partotheque'] = [
   'contact' => 'contact@exemple.org',              // page de connexion, aide, emails
   'couleur' => '#2a6f97',                          // les autres teintes en sont déduites
   'logo' => 'sites/default/files/logo.png',        // depuis web/
+  'favicon' => 'sites/default/files/favicon.png',  // icône de l'onglet (ico, png, svg, gif), facultatif
   'hebergeur' => 'OVHcloud',                       // note sur les données
   'pupitres' => 'harmonie',                        // §2 : harmonie, orchestre-symphonique, brass-band
 ];
@@ -46,7 +47,8 @@ $config['update.settings']['notification']['emails'] = ['admin@exemple.org'];  /
 ```
 
 - Le **logo** se dépose **une fois** par FileZilla dans `web/sites/default/files/` (dossier jamais écrasé
-  par la synchronisation). PNG, JPG, SVG ou WebP ; affiché sur 52 px de haut.
+  par la synchronisation). PNG, JPG, SVG ou WebP ; affiché sur 52 px de haut. Le **favicon** aussi
+  (carré, 32 à 64 px) ; sans lui, l'icône du thème est gardée.
 - Les emails envoyés aux musiciens utilisent `[site:name]` et `[partotheque:contact]` : rien à modifier
   dans la configuration.
 - Le mot de passe des musiciens ne peut pas contenir le nom de l'orchestre.

@@ -67,6 +67,9 @@ final class AideController implements ContainerInjectionInterface {
   <p>Une œuvre au programme d’aucun concert activé est cachée aux musiciens. Pour la leur montrer quand même (répertoire, lecture à vue…), cochez-la dans le tableau « Toutes les œuvres » en bas de <a href="{{ concerts }}">Concerts et œuvres</a> et choisissez « Rendre visible sans concert ». Les musiciens la trouvent dans « Autres œuvres disponibles ». « Cacher » la retire, sauf si elle est au programme d’un concert activé.</p>
   <p>Ce même tableau ajoute ou retire d’un concert plusieurs œuvres d’un coup : cochez-les (Maj + clic pour une plage), choisissez l’action et le concert, puis « Appliquer ».</p>
 
+  <h2>Vue musicien</h2>
+  <p>Le lien « Vue musicien » du bandeau montre le site comme le voit un musicien : seulement les concerts activés et les œuvres visibles, sans les liens de modification ni les partitions à valider. « Revenir à l’édition » rend tout. Le choix ne vaut que pour vous et jusqu’à la déconnexion.</p>
+
   <p>Un concert sans date est permanent : il n’est jamais rangé dans les concerts passés (les cérémonies, par exemple).</p>
 
   <h2>Corriger ou supprimer</h2>

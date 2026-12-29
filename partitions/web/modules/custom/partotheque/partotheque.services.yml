@@ -13,6 +13,13 @@ services:
     autowire: true
     tags:
       - { name: event_subscriber }
+  Drupal\partotheque\Vue:
+    autowire: true
+  cache_context.partotheque_vue:
+    class: Drupal\partotheque\VueCacheContext
+    autowire: true
+    tags:
+      - { name: cache.context }
   Drupal\partotheque\Instruments:
     autowire: true
   Drupal\partotheque\Titres:

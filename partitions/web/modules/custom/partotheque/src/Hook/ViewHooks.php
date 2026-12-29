@@ -10,10 +10,12 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Link;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Template\Attribute;
 use Drupal\Core\Url;
 use Drupal\media\MediaInterface;
 use Drupal\partotheque\Concerts;
 use Drupal\partotheque\Controller\ZipController;
+use Drupal\partotheque\Vue;
 use Drupal\views\Plugin\views\query\QueryPluginBase;
 use Drupal\views\ViewExecutable;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -31,6 +33,7 @@ final class ViewHooks {
     private readonly AccountInterface $currentUser,
     #[Autowire(service: 'csrf_token')]
     private readonly CsrfTokenGenerator $csrfToken,
+    private readonly Vue $vue,
   ) {}
 
   /**
@@ -75,6 +78,8 @@ final class ViewHooks {
     // Colonne utile à ceux qui gèrent les partitions, pas aux musiciens.
     if (!$this->gere()) {
       $view->removeHandler($view->current_display, 'field', 'telechargements');
+      // Archiviste en vue musicien : pas de lien « Modifier ».
+      $view->removeHandler($view->current_display, 'field', 'edit_media');
     }
     // Déjà affiché dans le filtre : inutile de le répéter à chaque ligne.
     $titre = $input['titre'] ?? 'All';
@@ -133,7 +138,7 @@ final class ViewHooks {
       return;
     }
     $field = $variables['field']->field;
-    if ($variables['view']->id() === 'partitions' && $field === 'edit_media' && $variables['row']->_entity->access('delete')) {
+    if ($variables['view']->id() === 'partitions' && $field === 'edit_media' && $this->gere() && $variables['row']->_entity->access('delete')) {
       $variables['output'] = [
         '#type' => 'inline_template',
         '#template' => '{{ modifier }} <a class="supprimer" href="{{ url }}" aria-label="Supprimer {{ nom }}">Supprimer</a>',
@@ -178,6 +183,14 @@ final class ViewHooks {
       return;
     }
     $ids = array_map(static fn($row) => $row->_entity->id(), $view->result);
+    // Liste vide : les œuvres sans partition sont quand même nommées.
+    if (!$view->result && $rien = $this->rien($view)) {
+      $variables['empty'] = [
+        '#type' => 'inline_template',
+        '#template' => '<table class="rien"><tbody>{% for t in titres %}<tr class="rien"><td>{{ t }}</td><td><em>{{ texte }}</em></td></tr>{% endfor %}</tbody></table>',
+        '#context' => ['titres' => array_values($rien), 'texte' => $this->texteRien($view)],
+      ];
+    }
     $variables['attachment_before'] = [
       '#type' => 'inline_template',
       '#template' => '{% if compte %}<p class="description"><a href="{{ compte }}">Indiquez votre pupitre</a> dans votre compte pour voir directement vos partitions.</p>{% endif %}{% if ids %}<form id="zip" class="zip" method="post" action="{{ url }}" data-max="{{ max }}"><input type="hidden" name="tout" value="{{ ids }}"><input type="hidden" name="jeton" value="{{ jeton }}"><input type="submit" class="button--secondary" value="Télécharger (zip)">{% if modifier or supprimer %}<input type="hidden" name="destination" value="{{ retour }}">{% endif %}{% if modifier %}<input type="submit" class="button--secondary" value="Modifier la sélection" formaction="{{ modifier }}" formmethod="get" data-selection>{% endif %}{% if supprimer %}<input type="submit" class="button--danger" value="Supprimer la sélection" formaction="{{ supprimer }}" formmethod="get" data-selection>{% endif %}<span data-zip-note role="status"></span></form>{% endif %}',
@@ -188,12 +201,76 @@ final class ViewHooks {
         'compte' => $this->pupitre() ? NULL : Url::fromRoute('entity.user.edit_form', ['user' => $this->currentUser->id()])->toString(),
         'max' => ZipController::MAX,
         'modifier' => $this->gere() ? Url::fromRoute('partotheque.modifier')->toString() : NULL,
-        'supprimer' => $this->currentUser->hasPermission('delete any partition media') ? Url::fromRoute('partotheque.supprimer')->toString() : NULL,
+        'supprimer' => $this->gere() && $this->currentUser->hasPermission('delete any partition media') ? Url::fromRoute('partotheque.supprimer')->toString() : NULL,
         'retour' => $this->retour(),
         'ids' => implode(',', $ids),
       ],
       '#attached' => ['library' => ['partotheque/zip']],
     ];
+  }
+
+  /**
+   * Ligne « rien » pour chaque œuvre choisie (ou du concert choisi) sans
+   * partition dans la liste : le musicien voit qu'il n'a rien à jouer.
+   */
+  #[Hook('preprocess_views_view_table')]
+  public function preprocessTable(array &$variables): void {
+    $view = $variables['view'];
+    if (!in_array($view->id(), self::VIEWS, TRUE) || !$variables['rows'] || !$rien = $this->rien($view)) {
+      return;
+    }
+    $texte = $this->texteRien($view);
+    $lignes = [];
+    foreach (array_values($variables['rows']) as $i => $row) {
+      $lignes[] = [(string) $view->result[$i]?->_entity->get('field_oeuvre')->entity?->label(), $row];
+    }
+    foreach ($rien as $titre) {
+      $row = ['attributes' => new Attribute(['class' => ['rien']]), 'columns' => []];
+      foreach ($variables['rows'][array_key_first($variables['rows'])]['columns'] as $cle => $colonne) {
+        $contenu = match ($cle) {
+          'title' => $titre,
+          'name' => ['#markup' => '<em>' . $texte . '</em>'],
+          default => '',
+        };
+        $row['columns'][$cle] = [
+          'default_classes' => $colonne['default_classes'] ?? FALSE,
+          'fields' => $colonne['fields'] ?? [],
+          'attributes' => new Attribute(),
+          'wrapper_element' => '',
+          'content' => [['separator' => '', 'field_output' => $contenu]],
+        ];
+      }
+      $lignes[] = [$titre, $row];
+    }
+    // Rangées par titre, comme les partitions.
+    usort($lignes, static fn($a, $b) => strnatcasecmp($a[0], $b[0]));
+    $variables['rows'] = array_column($lignes, 1);
+  }
+
+  /**
+   * Œuvres choisies, ou du concert choisi, sans partition dans la liste.
+   *
+   * @return array<int|string, string>
+   *   Id de l'œuvre => titre.
+   */
+  private function rien(ViewExecutable $view): array {
+    $input = $view->getExposedInput();
+    $titre = (string) ($input['titre'] ?? 'All');
+    $concert = (string) ($input['concert'] ?? 'All');
+    $oeuvres = match (TRUE) {
+      ctype_digit($titre) => array_intersect_key($this->titles('All'), [$titre => 1]),
+      ctype_digit($concert) => $this->titles($concert),
+      default => [],
+    };
+    foreach ($view->result as $row) {
+      unset($oeuvres[$row->_entity->get('field_oeuvre')->target_id]);
+    }
+    return $oeuvres;
+  }
+
+  private function texteRien(ViewExecutable $view): string {
+    $pupitre = $view->getExposedInput()['pupitre'] ?? 'All';
+    return is_scalar($pupitre) && ctype_digit((string) $pupitre) ? 'Rien pour ce pupitre' : 'Aucune partition';
   }
 
   /**
@@ -260,8 +337,11 @@ final class ViewHooks {
     return \Drupal::request()->getRequestUri();
   }
 
+  /**
+   * Archiviste ou administrateur, hors vue musicien.
+   */
   private function gere(): bool {
-    return $this->currentUser->hasPermission('edit any partition media');
+    return $this->vue->edition();
   }
 
   /**

@@ -15,6 +15,7 @@ use Drupal\Core\Site\Settings;
  *   'contact' => 'contact@exemple.fr',
  *   'couleur' => '#ff9632',
  *   'logo' => 'sites/default/files/logo.png',
+ *   'favicon' => 'sites/default/files/favicon.ico',
  *   'hebergeur' => 'OVHcloud',
  *   'pupitres' => 'harmonie',
  * ];
@@ -94,6 +95,17 @@ final class Identite {
       return NULL;
     }
     return is_file(DRUPAL_ROOT . '/' . $logo) ? $logo : NULL;
+  }
+
+  /**
+   * Icône de l'onglet du navigateur (chemin depuis web/), ou NULL.
+   */
+  public static function favicon(): ?string {
+    $icone = ltrim(self::reglage('favicon'), '/');
+    if ($icone === '' || str_contains($icone, '..') || !preg_match('/\.(?:ico|png|svg|gif)$/i', $icone)) {
+      return NULL;
+    }
+    return is_file(DRUPAL_ROOT . '/' . $icone) ? $icone : NULL;
   }
 
   /**

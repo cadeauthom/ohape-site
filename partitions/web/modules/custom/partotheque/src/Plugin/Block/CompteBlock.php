@@ -6,25 +6,60 @@ namespace Drupal\partotheque\Plugin\Block;
 
 use Drupal\Core\Block\Attribute\Block;
 use Drupal\Core\Block\BlockBase;
+use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\Routing\RedirectDestinationInterface;
+use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
+use Drupal\partotheque\Vue;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
- * Liens « Compte » et « Se déconnecter ».
+ * Liens « Compte » et « Se déconnecter » ; vue musicien ou édition.
  */
 #[Block(id: 'partotheque_compte', admin_label: new TranslatableMarkup('Compte'))]
-final class CompteBlock extends BlockBase {
+final class CompteBlock extends BlockBase implements ContainerFactoryPluginInterface {
+
+  public function __construct(
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+    protected readonly AccountInterface $currentUser,
+    protected readonly Vue $vue,
+    protected readonly RedirectDestinationInterface $destination,
+  ) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition);
+  }
+
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
+    return new static($configuration, $plugin_id, $plugin_definition, $container->get('current_user'), $container->get(Vue::class), $container->get('redirect.destination'));
+  }
 
   public function build(): array {
-    $user = \Drupal::currentUser();
-    $build = ['#cache' => ['contexts' => ['user'], 'tags' => ['user:' . $user->id()]]];
+    $user = $this->currentUser;
+    $build = ['#cache' => ['contexts' => ['user', 'partotheque_vue', 'url'], 'tags' => ['user:' . $user->id()]]];
     if ($user->isAnonymous()) {
       return $build;
     }
+    $vue = NULL;
+    if (Vue::gestionnaire($user)) {
+      $musicien = $this->vue->musicien();
+      $vue = [
+        '#type' => 'link',
+        '#title' => $musicien ? 'Vue musicien : revenir à l’édition' : 'Vue musicien',
+        // Retour sur la même page.
+        '#url' => Url::fromRoute('partotheque.vue', ['mode' => $musicien ? 'edition' : 'musicien'], ['query' => $this->destination->getAsArray()]),
+        '#attributes' => [
+          'class' => $musicien ? ['vue', 'vue--musicien'] : ['vue'],
+          'title' => $musicien ? 'Vous voyez le site comme un musicien' : 'Voir le site comme un musicien',
+        ],
+      ];
+    }
     return $build + [
       '#type' => 'inline_template',
-      '#template' => '{{ compte }}{{ sortir }}',
+      '#template' => '{{ vue }}{{ compte }}{{ sortir }}',
       '#context' => [
+        'vue' => $vue,
         'compte' => ['#type' => 'link', '#title' => 'Compte', '#url' => Url::fromRoute('entity.user.edit_form', ['user' => $user->id()], ['set_active_class' => TRUE])],
         'sortir' => ['#type' => 'link', '#title' => 'Se déconnecter', '#url' => Url::fromRoute('user.logout')],
       ],

@@ -83,3 +83,13 @@ partotheque.concerts:
     _title: 'Concerts et œuvres'
   requirements:
     _permission: 'view media'
+partotheque.vue:
+  path: '/vue/{mode}'
+  defaults:
+    _controller: '\Drupal\partotheque\Controller\VueController::choisir'
+  requirements:
+    _permission: 'edit any partition media'
+    mode: 'musicien|edition'
+    _csrf_token: 'TRUE'
+  options:
+    no_cache: TRUE

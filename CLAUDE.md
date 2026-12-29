@@ -108,6 +108,8 @@ Deux usages, **deux points d'entrée séparés** :
 - Filtres exposés : **Concert** (via la relation Partition → Œuvre → Concerts ; défaut : prochain concert,
   option « tous ») et **Pupitre** (défaut : tous, inclut Autre et Conducteur).
 - Un seul tableau (une colonne déjà choisie dans un filtre n'est pas répétée) : titre, pupitre, **nom du fichier tel quel** (aucun libellé interprété) ; tri par titre puis pupitre.
+- Œuvre choisie, ou au programme du concert choisi, sans partition pour ce choix : ligne grisée « Rien pour ce pupitre » / « Aucune partition ».
+- **Vue musicien** (lien du bandeau, archiviste et admin) : le site tel que le voit un musicien, choix gardé dans la session (contexte de cache `partotheque_vue`).
 - Téléchargement en zip de la sélection ou de toute la liste (200 partitions / 300 Mo max) ; compte +1 pour chaque partition du zip.
 
 ### Saisie archiviste
@@ -129,7 +131,7 @@ Deux usages, **deux points d'entrée séparés** :
   le déduire du nom de fichier via une table d'alias
   (« clar », « cl. », « clarinette » → Clarinettes ; « tuba », « euph », « saxhorn » → Basses/Euphoniums ;
   « cond », « conducteur », « score » → Conducteur…). Harpe, violoncelle, guitare… → **Autre**.
-  **Pupitres : fichier choisi à l'installation** (réglage `pupitres` de `settings.local.php`) parmi
+  **Favicon** facultatif (réglage `favicon`). **Pupitres : fichier choisi à l'installation** (réglage `pupitres` de `settings.local.php`) parmi
   `partotheque/pupitres/harmonie.yml` (défaut, OHAPE), `orchestre-symphonique.yml`, `brass-band.yml`, ou un fichier propre.
   Le code ne connaît que des **instruments** (`PupitreGuesser::INSTRUMENTS`, clés anglaises : flute, cornet, viola…) ; chaque
   pupitre du fichier a une clé fixe (`field_cle`), un `nom` affiché, ses `instruments` et des `ajouts`. Seul `other` est

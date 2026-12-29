@@ -27,6 +27,28 @@ final class IdentiteHooks {
   }
 
   /**
+   * Icône de l'onglet : celle de l'orchestre à la place de celle de Drupal.
+   */
+  #[Hook('page_attachments_alter')]
+  public function pageAttachmentsAlter(array &$attachments): void {
+    $icone = Identite::favicon();
+    if ($icone === NULL) {
+      return;
+    }
+    foreach ($attachments['#attached']['html_head_link'] ?? [] as $i => [$lien]) {
+      if (in_array($lien['rel'] ?? '', ['icon', 'shortcut icon'], TRUE)) {
+        unset($attachments['#attached']['html_head_link'][$i]);
+      }
+    }
+    $types = ['ico' => 'image/vnd.microsoft.icon', 'png' => 'image/png', 'svg' => 'image/svg+xml', 'gif' => 'image/gif'];
+    $attachments['#attached']['html_head_link'][] = [[
+      'rel' => 'icon',
+      'href' => base_path() . $icone,
+      'type' => $types[strtolower(pathinfo($icone, PATHINFO_EXTENSION))],
+    ], TRUE];
+  }
+
+  /**
    * Nom et logo du bandeau.
    */
   #[Hook('preprocess_page')]

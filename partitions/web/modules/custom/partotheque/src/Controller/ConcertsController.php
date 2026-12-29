@@ -13,6 +13,7 @@ use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
 use Drupal\partotheque\Concerts;
 use Drupal\partotheque\Form\OeuvresForm;
+use Drupal\partotheque\Vue;
 
 /**
  * Tous les concerts : nom, date et programme. Sans date : permanent.
@@ -28,13 +29,14 @@ final class ConcertsController implements ContainerInjectionInterface {
   public function __construct(
     private readonly Concerts $concerts,
     private readonly FormBuilderInterface $formBuilder,
+    private readonly Vue $vue,
     private readonly AccountInterface $currentUser,
     private readonly TimeInterface $time,
     private readonly DateFormatterInterface $dateFormatter,
   ) {}
 
   public function page(): array {
-    $gere = $this->currentUser->hasPermission('edit terms in concert');
+    $gere = $this->vue->edition() && $this->currentUser->hasPermission('edit terms in concert');
     $today = $this->dateFormatter->format($this->time->getRequestTime(), 'custom', 'Y-m-d');
     $retour = ['query' => ['destination' => Url::fromRoute('partotheque.concerts')->toString()]];
 
@@ -88,7 +90,6 @@ final class ConcertsController implements ContainerInjectionInterface {
     <ul>{% for o in seules %}<li><a href="{{ o.url }}">{{ o.titre }}</a>{% if o.visible %} <span class="etat">visible</span>{% endif %} <a class="action" href="{{ o.modifier }}" aria-label="Choisir les concerts de {{ o.titre }}">Choisir un concert</a></li>{% endfor %}</ul>
   </section>
 {% endif %}
-{% if toutes %}<p><a href="#oeuvres">Toutes les œuvres, à modifier par lot</a></p>{% endif %}
 {% if not venir and not permanents and not passes %}<p>Aucun concert pour le moment.</p>{% endif %}
 {% for groupe in [{titre: '', liste: venir}, {titre: '', liste: permanents}, {titre: 'Concerts passés', liste: passes}] %}
   {% if groupe.titre and groupe.liste %}<h2>{{ groupe.titre }}</h2>{% endif %}

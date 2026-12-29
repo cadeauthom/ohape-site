@@ -165,6 +165,10 @@ main ul:has(> li > a[data-drupal-link-system-path]) { display: flex; flex-wrap: 
 main .theme-toggle { border-color: var(--control); color: var(--text); }
 main .theme-toggle:hover { border-color: var(--link); color: var(--link); }
 .site-account div { display: flex; align-items: center; gap: 1.1rem; }
+.site-account a.vue--musicien { padding: .1rem .5rem; border-radius: .25rem; background: var(--couleur); color: var(--sur-couleur, #111); font-weight: 600; text-decoration: none; }
+
+/* Œuvres choisies sans partition pour ce choix. */
+tr.rien td, table.rien td { color: var(--muted); font-style: italic; }
 /* Sur ces pages, ce menu remplace l'onglet du compte de la barre Drupal. */
 #toolbar-administration .toolbar-tab:has(> #toolbar-item-user) { display: none; }
 

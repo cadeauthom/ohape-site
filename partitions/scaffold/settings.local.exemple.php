@@ -42,6 +42,8 @@ $settings['partotheque'] = [
   // Logo, depuis le dossier web/ : à déposer une fois dans
   // web/sites/default/files/ (dossier jamais écrasé par la synchronisation).
   'logo' => 'sites/default/files/logo.png',
+  // Icône de l'onglet du navigateur (ICO, PNG, SVG), déposée au même endroit.
+  'favicon' => 'sites/default/files/favicon.ico',
   // Hébergeur, cité dans la note sur les données.
   'hebergeur' => 'OVHcloud',
   // Pupitres : 'harmonie' (par défaut), 'orchestre-symphonique', 'brass-band',

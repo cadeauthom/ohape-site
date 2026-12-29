@@ -14,6 +14,7 @@ use Drupal\media\MediaInterface;
 use Drupal\partotheque\Concerts;
 use Drupal\partotheque\Instruments;
 use Drupal\partotheque\UploadedNames;
+use Drupal\partotheque\Vue;
 
 /**
  * Pré-remplit les partitions à l'enregistrement.
@@ -24,6 +25,7 @@ final class PartitionHooks {
     private readonly EntityTypeManagerInterface $entityTypeManager,
     private readonly UploadedNames $uploadedNames,
     private readonly Instruments $instruments,
+    private readonly Vue $vue,
   ) {}
 
   /**
@@ -67,16 +69,22 @@ final class PartitionHooks {
   }
 
   /**
-   * Un musicien ne lit que les partitions validées d'un concert activé.
+   * Un musicien ne lit que les partitions validées d'une œuvre visible.
+   *
+   * Un archiviste en vue musicien est traité comme un musicien.
    */
   #[Hook('media_access')]
   public function mediaAccess(MediaInterface $media, string $operation, AccountInterface $account): AccessResultInterface {
     if ($operation !== 'view' || $media->bundle() !== 'partition') {
       return AccessResult::neutral();
     }
-    $manager = AccessResult::allowedIfHasPermission($account, 'edit any partition media')->addCacheableDependency($media);
-    if ($manager->isAllowed() || !$media->isPublished()) {
+    $manager = AccessResult::allowedIf($this->vue->edition($account))
+      ->cachePerPermissions()->addCacheContexts(['partotheque_vue'])->addCacheableDependency($media);
+    if ($manager->isAllowed()) {
       return $manager;
+    }
+    if (!$media->isPublished()) {
+      return Vue::gestionnaire($account) ? AccessResult::forbidden()->addCacheableDependency($manager) : $manager;
     }
     $oeuvre = $media->get('field_oeuvre')->entity;
     $result = AccessResult::forbiddenIf(!Concerts::visible($oeuvre))->addCacheableDependency($manager);

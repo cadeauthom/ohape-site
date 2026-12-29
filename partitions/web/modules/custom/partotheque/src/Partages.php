@@ -25,6 +25,8 @@ final class Partages {
 
   public const JOURS_MAX = 15;
 
+  public const JOURS_DEFAUT = 8;
+
   public const TELECHARGEMENTS_MAX = 1000;
 
   /**

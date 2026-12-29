@@ -68,13 +68,6 @@ partotheque.instruments:
     _title: 'Instruments et pupitres'
   requirements:
     _permission: 'administer taxonomy'
-partotheque.aide:
-  path: '/gestion/aide'
-  defaults:
-    _controller: '\Drupal\partotheque\Controller\AideController::page'
-    _title: 'Aide de l’archiviste'
-  requirements:
-    _permission: 'create partition media+create oeuvre content+edit any oeuvre content'
 partotheque.concerts:
   path: '/concerts'
   defaults:

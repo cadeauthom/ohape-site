@@ -14,7 +14,7 @@ orchestre : nom, logo, couleur, contact et liste des pupitres se règlent à l'i
   Ils ne voient que les œuvres au programme d'un concert activé, ou rendues visibles sans concert.
 - **Archivistes** : page « Nouveaux PDF » (envoi des PDF, titre et pupitre lus dans le nom du fichier, validation ;
   titres proches repérés pour rattacher les PDF d'une même œuvre), concerts et programmes, modification et
-  suppression par lot, **liens de partage** (zip téléchargeable sans compte, 15 jours au plus, prolongeables, nombre
+  suppression par lot, **liens de partage** (zip téléchargeable sans compte, 8 jours par défaut, 15 au plus, prolongeables, nombre
   de téléchargements limité). Ils voient la liste et les concerts **comme un musicien** par défaut ; « Passer en
   édition » montre tout, avec les liens de modification. Mode d'emploi : [`aide/fr/archiviste.md`](aide/fr/archiviste.md).
 - **Administrateur** : comptes (création en lot, liens de connexion, blocage, suppression, plusieurs à la fois),

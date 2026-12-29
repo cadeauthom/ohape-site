@@ -35,7 +35,7 @@ $config['system.logging']['error_level'] = 'hide';
 $settings['partotheque'] = [
   // Nom court, affiché dans le bandeau et la note sur les données.
   'orchestre' => 'A_REMPLIR',
-  // Adresse à écrire aux musiciens (page de connexion, aide, emails).
+  // Adresse à écrire aux musiciens (page de connexion, emails).
   'contact' => 'A_REMPLIR@exemple.fr',
   // Couleur principale (#rrggbb) ; le texte posé dessus s'adapte.
   'couleur' => '#7a8794',

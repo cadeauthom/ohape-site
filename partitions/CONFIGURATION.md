@@ -128,7 +128,7 @@ La liste complète est sur la page **Gestion > Instruments** du site et dans
 [`PupitreGuesser.php`](web/modules/custom/partotheque/src/PupitreGuesser.php) (`INSTRUMENTS`).
 
 ### Ajouter des noms d'instruments
-- **Sur le site**, page **Gestion > Instruments**, colonne « Ajoutés sur le site » : effet immédiat, gardé en
+- **Sur le site**, page **Gestion > Instruments**, champ « Personnalisés » du pupitre : effet immédiat, gardé en
   base (jamais effacé par l'alignement), propre à ce site.
 - **Dans le fichier**, `ajouts: [...]` du bon pupitre : versionné, partagé, retrouvé après une
   réinstallation. Un nom ajouté sur le site puis recopié dans le fichier n'est pas compté deux fois.

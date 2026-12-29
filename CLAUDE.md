@@ -122,17 +122,17 @@ Deux usages, **deux points d'entrée séparés** :
   Zip fabriqué dans `private/tmp/`, effacé à la fin de la requête ; le cron efface ceux de plus d'une heure.
 - **Liens de partage** (`/gestion/partage`, permission « Créer des liens de partage » : Administrateur, Archiviste, rôle `partage`) : depuis la liste,
   « Créer un lien de partage » fabrique le zip une fois (`private/partage/`, 3 Go en tout), lien `/partage/{jeton}` ouvert **sans compte**, durée
-  (1-15 jours, « Prolonger » repart d'aujourd'hui) et nombre de téléchargements limités ; compte +1 par partition à chaque téléchargement ; liens expirés ou épuisés
-  effacés par le cron avec leur zip, ainsi que ceux qui contiennent une partition supprimée ; suppression manuelle possible. Bouton « Copier » du lien.
+  (8 jours par défaut, 15 au plus, « Prolonger » repart d'aujourd'hui) et nombre de téléchargements limités ; compte +1 par partition à chaque téléchargement ; liens expirés ou épuisés
+  effacés par le cron avec leur zip, ainsi que ceux qui contiennent une partition supprimée ; suppression manuelle possible. Liste : taille, noms des PDF (sans lien), bouton « Copier » du lien.
   Table `partotheque_partages` (ni personne ni date de téléchargement). Note RGPD sur la page du lien.
 
 ### Saisie archiviste
 - Créer l'œuvre (et le terme Concert si nouveau), cocher les concerts.
-- **Envoi des PDF** (en haut de « Nouveaux PDF » ; `/gestion/envoyer` y redirige ; module `partotheque`, sans module contrib, sans limite de nombre, un fichier par requête ; tableau par pages de 50) : chaque fichier devient une
+- **Envoi des PDF** (en haut de « Nouveaux PDF » ; `/gestion/envoyer` y redirige ; module `partotheque`, sans module contrib, sans limite de nombre, un fichier par requête ; tableau par pages de 50 lignes navigables, sans couper une œuvre sauf si elle dépasse 50) : chaque fichier devient une
   Partition **non publiée**, invisible pour les musiciens. Titre, partie et pupitre sont lus dans le nom du fichier.
 - **Nouveaux PDF** (`/gestion/valider`, onglet avec une pastille : nombre de partitions à valider) : tableau prérempli (titre, pupitre ; pas de concert à cette étape), modifiable et validable par ligne ou
   par lot. Un nouveau titre très proche d'une œuvre ou d'un autre nouveau titre (`PupitreGuesser::proches` : sans numéros ni articles,
-  l'un contenant l'autre, ou une ou deux lettres d'écart) affiche « Même œuvre que … ? » et un bouton « Rattacher ». Valider publie et crée l'œuvre si besoin ; elle devient visible une fois au programme d'un concert activé.
+  l'un contenant l'autre, ou une ou deux lettres d'écart) affiche « Même œuvre que … ? », « Rattacher à … » et l'inverse « Garder … » (renomme l'œuvre existante, ou range l'autre groupe sous ce titre). Valider publie et crée l'œuvre si besoin ; elle devient visible une fois au programme d'un concert activé.
   Le lien nom de fichier → œuvre est gardé dans l'œuvre (`field_noms_fichiers`) et réutilisé aux envois suivants.
 - **PDF du dossier absents de la base** (`/gestion/dossier`, lien dans « Nouveaux PDF » ; le dossier n'est lu qu'à ce moment) : à ajouter ou supprimer ; permet de déposer
   un gros lot par FTP dans `private/partitions/`.
@@ -154,8 +154,10 @@ Deux usages, **deux points d'entrée séparés** :
   Le site aligne les termes Pupitre dessus à chaque vidage des caches et après chaque import de config (`PupitresFichier`,
   carte instrument → pupitre gardée dans l'état `partotheque.carte`) ; un fichier en erreur ne change rien ; un pupitre
   retiré n'est supprimé que s'il est inutilisé. Sur `/gestion/instruments`, l'admin peut ajouter d'autres noms
-  d'instruments à un pupitre (`field_alias_site`, en base, jamais touché par l'alignement). Vérifier les fichiers avec
+  d'instruments à un pupitre (« Personnalisés », `field_alias_site`, en base, jamais touché par l'alignement). Vérifier les fichiers avec
   `tests/pupitres.php` (et la lecture des noms avec `tests/guesser.php`) avant chaque déploiement.
+  Titre sans arrangeur ni compositeur repérables (`PupitreGuesser::sansAuteurs` : morceau commençant par « Arr », « Orch »,
+  « Transcr », « Adapt » retiré avec la suite et le nom de personne juste avant ; nom en initiales « A.VIVALDI » retiré).
   Une abréviation d'une ou deux lettres collée à l'instrument sans « + », « & », « / » ou « et » est une indication de la
   partie, pas un 2e instrument (« 0343-Bass Flut-cb-1-Arpege » → Flûtes, titre « Arpege »).
   Non reconnu → **vide** : la partition reste (ou revient) dans « Nouveaux PDF » tant qu'elle n'a pas de pupitre. Le pupitre est
@@ -167,7 +169,9 @@ Deux usages, **deux points d'entrée séparés** :
   ne suffit pas.
 - `update` (core) : alerte de sécurité par email à l'adresse réglée dans `settings.local.php` ; envoie à drupal.org la version et les modules, rien sur les personnes.
 - Désinstallés : dblog, statistics, history (suivi de lecture des contenus), search si inutile.
-- Menu de gestion (`MenuHooks`) : onglet de la page ouverte en surbrillance (sous-pages comprises), titre de page masqué
+- Pas d'onglet Aide : l'aide de l'archiviste est dans `partitions/aide/fr/archiviste.md` (un dossier par langue) ; la liste des
+  textes français du code dans `partitions/traduction/textes-fr.md`. Doc : `partitions/README.md`, `INSTALL.md`, `CONFIGURATION.md`, `SECURITY.md`.
+- Menu de gestion (`MenuHooks`) : onglet de la page ouverte en surbrillance (pastille de la couleur de l'orchestre) (sous-pages comprises), titre de page masqué
   visuellement quand il répète l'onglet, pastille sur « Nouveaux PDF ».
 - Administration : barre **Navigation** (couleurs sombres en thème sombre, variables `--drupal-admin-color-*` du thème) et thème **Default Admin** (remplacent Toolbar et Claro, obsolètes en 11.5) ;
   `enable_html5_validation = FALSE` (futur défaut de Drupal 12) ; `settings.php`/`settings.local.php` en 444, `web/sites/default` en 555.

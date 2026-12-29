@@ -83,7 +83,7 @@ final class MenuHooks {
    */
   #[Hook('preprocess_page_title')]
   public function preprocessPageTitle(array &$variables): void {
-    $routes = ['view.partitions.page', 'partotheque.concerts', 'partotheque.valider', 'view.musiciens.page', 'partotheque.partages', 'partotheque.instruments', 'partotheque.aide'];
+    $routes = ['view.partitions.page', 'partotheque.concerts', 'partotheque.valider', 'view.musiciens.page', 'partotheque.partages', 'partotheque.instruments'];
     if (in_array($this->routeMatch->getRouteName(), $routes, TRUE)) {
       $variables['title_attributes']['class'][] = 'visually-hidden';
     }

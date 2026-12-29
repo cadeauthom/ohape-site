@@ -6,6 +6,7 @@ namespace Drupal\partotheque\Form;
 
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Datetime\DateFormatterInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\DependencyInjection\AutowireTrait;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
@@ -24,6 +25,7 @@ final class PartagesForm extends FormBase {
     protected readonly Partages $partages,
     protected readonly DateFormatterInterface $dateFormatter,
     protected readonly TimeInterface $time,
+    protected readonly EntityTypeManagerInterface $entityTypeManager,
   ) {}
 
   public function getFormId(): string {
@@ -51,7 +53,8 @@ final class PartagesForm extends FormBase {
       $options[$id] = [
         '#attributes' => ['id' => 'lien-' . substr($lien->jeton, 0, 8), 'class' => [$ouvert ? 'ouvert' : 'ferme']],
         'libelle' => $lien->libelle !== '' ? $lien->libelle : '–',
-        'contenu' => $lien->nombre . ' partition(s), ' . ByteSizeMarkup::create((int) $lien->taille),
+        'taille' => ByteSizeMarkup::create((int) $lien->taille),
+        'contenu' => ['data' => $this->contenu($lien)],
         'cree' => $this->dateFormatter->format((int) $lien->cree, 'custom', 'd/m/Y'),
         'expire' => $this->dateFormatter->format((int) $lien->expire, 'custom', 'd/m/Y H:i'),
         'telechargements' => $lien->telechargements . ' / ' . $lien->max,
@@ -67,7 +70,8 @@ final class PartagesForm extends FormBase {
       // Classes des titres : largeur des colonnes (CSS, tableau à colonnes fixes).
       '#header' => [
         'libelle' => ['data' => 'Pour qui', 'class' => ['col-qui']],
-        'contenu' => ['data' => 'Contenu', 'class' => ['col-contenu']],
+        'taille' => ['data' => 'Taille', 'class' => ['col-taille']],
+        'contenu' => ['data' => 'Partitions', 'class' => ['col-contenu']],
         'cree' => ['data' => 'Créé le', 'class' => ['col-cree']],
         'expire' => ['data' => 'Valable jusqu’au', 'class' => ['col-expire']],
         'telechargements' => ['data' => 'Téléchargements', 'class' => ['col-nombre']],
@@ -83,7 +87,7 @@ final class PartagesForm extends FormBase {
     $form['actions']['jours'] = [
       '#type' => 'number',
       '#title' => 'Prolonger de (jours)',
-      '#default_value' => Partages::JOURS_MAX,
+      '#default_value' => Partages::JOURS_DEFAUT,
       '#min' => 1,
       '#max' => Partages::JOURS_MAX,
       '#size' => 3,
@@ -109,6 +113,23 @@ final class PartagesForm extends FormBase {
     ];
     $form['#attached']['library'][] = 'partotheque/partages';
     return $form;
+  }
+
+  /**
+   * Noms des PDF du lien, sans lien vers eux.
+   */
+  private function contenu(object $lien): array {
+    $ids = array_filter(explode(',', (string) $lien->partitions));
+    $noms = [];
+    foreach ($this->entityTypeManager->getStorage('media')->loadMultiple($ids) as $media) {
+      $noms[] = (string) $media->label();
+    }
+    natcasesort($noms);
+    return [
+      '#type' => 'inline_template',
+      '#template' => '<details><summary>{{ n }} partition(s)</summary><ul>{% for nom in noms %}<li>{{ nom }}</li>{% endfor %}</ul></details>',
+      '#context' => ['n' => $lien->nombre, 'noms' => $noms],
+    ];
   }
 
   public function validateForm(array &$form, FormStateInterface $form_state): void {

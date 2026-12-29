@@ -17,7 +17,7 @@ use Drupal\partotheque\PupitresFichier;
  * Pupitres et instruments reconnus dans les noms de fichiers.
  *
  * Les pupitres et leurs instruments viennent du fichier des pupitres choisi à
- * l'installation (voir partitions/README.md). On peut ajouter ici d'autres noms
+ * l'installation (voir partitions/CONFIGURATION.md). On peut ajouter ici d'autres noms
  * d'instruments, gardés en base (field_alias_site).
  */
 final class InstrumentsForm extends FormBase {
@@ -38,29 +38,35 @@ final class InstrumentsForm extends FormBase {
     $form['#attributes']['class'][] = 'instruments';
     $form['aide'] = [
       '#markup' => '<p>Quand un PDF est envoyé, le site cherche un nom d’instrument dans le nom du fichier pour choisir le pupitre.</p>'
-        . '<p>Un nom manque ? Ajoutez-le dans la colonne « Ajoutés sur le site », séparé des autres par une virgule. Exemple : « tambour, tambourin » sur la ligne Percussions, et « Carmen - Tambour 1.pdf » ira dans Percussions. '
-        . 'Inutile d’écrire les pluriels en « s », les majuscules ou les accents. Après l’enregistrement, les fichiers « À valider » sans pupitre sont relus ; les partitions déjà classées ne changent pas.</p>'
-        . '<p>Les pupitres eux-mêmes et les autres colonnes viennent du fichier des pupitres choisi à l’installation : pour ajouter ou changer un pupitre, voir l’administrateur du site.</p>',
+        . '<p>Un nom manque ? Ajoutez-le dans « Personnalisés », séparé des autres par une virgule. Exemple : « tambour, tambourin » sur la ligne Percussions, et « Carmen - Tambour 1.pdf » ira dans Percussions. '
+        . 'Inutile d’écrire les pluriels en « s », les majuscules ou les accents. Après l’enregistrement, les nouveaux PDF sans pupitre sont relus ; les partitions déjà classées ne changent pas.</p>'
+        . '<p>Les pupitres et les noms reconnus viennent du fichier des pupitres choisi à l’installation : pour ajouter ou changer un pupitre, voir l’administrateur du site.</p>',
     ];
     $form['pupitres'] = [
       '#type' => 'table',
       '#tree' => TRUE,
-      '#header' => ['Pupitre', 'Clé', 'Reconnus d’office', 'Ajouts du fichier', 'Ajoutés sur le site', 'Partitions'],
+      '#header' => ['Pupitre', 'Noms d’instruments', 'Partitions'],
       '#empty' => 'Aucun pupitre : videz les caches pour appliquer la liste des pupitres.',
     ];
     foreach ($this->instruments->reconnus() as $id => $ligne) {
+      // Noms du code et ajouts du fichier des pupitres : tous « reconnus ».
+      $reconnus = implode(', ', array_filter([$ligne['ajouts'], $ligne['base']])) ?: '–';
       $form['pupitres'][$id] = [
         'nom' => ['#plain_text' => $ligne['nom']],
-        'cle' => ['#plain_text' => $ligne['cle'] ?: '–'],
-        'base' => ['#plain_text' => $ligne['base'] ?: '–'],
-        'ajouts' => ['#plain_text' => $ligne['ajouts'] ?: '–'],
-        'site' => [
-          '#type' => 'textfield',
-          '#title' => 'Ajoutés sur le site : ' . $ligne['nom'],
-          '#title_display' => 'invisible',
-          '#default_value' => $ligne['site'],
-          '#maxlength' => 1000,
-          '#size' => 24,
+        'noms' => [
+          'reconnus' => [
+            '#type' => 'inline_template',
+            '#template' => '<div class="reconnus"><span>Reconnus :</span> {{ noms }}</div>',
+            '#context' => ['noms' => $reconnus],
+          ],
+          'site' => [
+            '#type' => 'textfield',
+            '#title' => 'Personnalisés',
+            '#default_value' => $ligne['site'],
+            '#maxlength' => 1000,
+            '#attributes' => ['aria-label' => 'Noms personnalisés : ' . $ligne['nom']],
+            '#parents' => ['pupitres', $id, 'site'],
+          ],
         ],
         'partitions' => ['#plain_text' => (string) $this->entityTypeManager->getStorage('media')->getQuery()
           ->accessCheck(FALSE)->condition('field_pupitres', $id)->count()->execute()],

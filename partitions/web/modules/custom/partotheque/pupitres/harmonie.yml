@@ -2,14 +2,14 @@
 #
 # Liste choisie à l'installation (réglage 'pupitres' de settings.local.php) et
 # appliquée au site à chaque vidage des caches. Format et règles :
-# partitions/README.md, « Pupitres et instruments ». Vérifier avant déploiement :
+# partitions/CONFIGURATION.md, « Pupitres et instruments ». Vérifier avant déploiement :
 #   ddev exec php web/modules/custom/partotheque/tests/pupitres.php
 #
 # Pour chaque pupitre, dans l'ordre d'affichage :
 #   CLÉ:            identifiant fixe (minuscules, chiffres, _) ; ne plus la changer
 #     nom:          nom affiché aux musiciens, libre
 #     instruments:  instruments reconnus dans les noms de fichiers qui vont dans
-#                   ce pupitre (clés : voir le README) ; chacun dans un seul pupitre
+#                   ce pupitre (clés : voir CONFIGURATION.md) ; chacun dans un seul pupitre
 #     ajouts:       autres noms à reconnaître, propres à l'orchestre
 # Le pupitre « other » est obligatoire et vient en dernier.
 

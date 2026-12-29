@@ -30,8 +30,3 @@ partotheque.instruments:
   menu_name: main
   route_name: partotheque.instruments
   weight: 7
-partotheque.aide:
-  title: 'Aide'
-  menu_name: main
-  route_name: partotheque.aide
-  weight: 8

@@ -6,8 +6,8 @@ Mode d'emploi de la partothèque pour les archivistes et les administrateurs.
 
 1. Nommez les PDF avec le **titre**, un tiret, puis l’**instrument**.
 2. Dans l'onglet « Nouveaux PDF », glissez les fichiers dans la zone d’envoi en haut de la page (ou choisissez-les).
-   Ils s’affichent ensuite dans le tableau, par pages de 50. La pastille de l’onglet indique combien de partitions
-   attendent.
+   Ils s’affichent ensuite dans le tableau, par pages de 50 lignes (liens de pages en haut du tableau ; les PDF d’une
+   même œuvre restent sur la même page). La pastille de l’onglet indique combien de partitions attendent.
 3. Vérifiez le titre et le pupitre proposés, puis validez.
 4. Dans l'onglet « Concerts et œuvres », créez ou modifiez le concert et cochez les œuvres de son programme. Les
    musiciens les voient à ce moment-là. Les œuvres sans concert sont affichées en haut de cette page.
@@ -44,8 +44,9 @@ vous ne validez pas reste dans « Nouveaux PDF ».
 
 Quand un nouveau titre ressemble beaucoup à une œuvre existante ou à un autre nouveau titre (« Avengers Suite » et
 « Avengers », « 10 - Carmen » et « Carmen », une faute de frappe…), son groupe affiche « Même œuvre que … ? ».
-« Rattacher » range ses partitions sous ce titre ; elles restent à valider. Si ce n’est pas la même œuvre, ignorez
-la proposition.
+« Rattacher à … » range ses partitions sous l’autre titre ; « Garder … » fait l’inverse quand c’est l’autre titre qui
+est mal écrit : l’œuvre existante est renommée (ou l’autre groupe passe sous ce titre). Les partitions restent à
+valider. Si ce n’est pas la même œuvre, ignorez la proposition.
 
 ## Beaucoup de fichiers à la fois
 
@@ -92,7 +93,7 @@ de téléchargements, puis envoyez le lien. Toute personne qui a le lien peut t�
 
 La liste des liens est dans l'onglet « Liens de partage », avec le contenu de chacun (taille et liste des PDF) :
 « Copier » met le lien dans le presse-papiers. Un lien vaut 8 jours par défaut, 15 jours au plus ; « Prolonger les
-liens cochés » leur redonne jusqu’à 15 jours à partir d’aujourd’hui. Les liens expirés ou épuisés sont effacés
+liens cochés » leur redonne le nombre de jours choisi (8 par défaut, 15 au plus) à partir d’aujourd’hui. Les liens expirés ou épuisés sont effacés
 automatiquement, comme ceux qui contiennent une partition supprimée ensuite, et vous pouvez en supprimer un à tout
 moment. L’administrateur peut donner ce droit à un musicien (case « Peut créer des liens de partage » de son
 compte, dans l'onglet « Musiciens »).

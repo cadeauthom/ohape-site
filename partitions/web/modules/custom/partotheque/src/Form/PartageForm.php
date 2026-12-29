@@ -67,7 +67,7 @@ final class PartageForm extends FormBase {
     $form['jours'] = [
       '#type' => 'number',
       '#title' => 'Valable pendant (jours)',
-      '#default_value' => 14,
+      '#default_value' => Partages::JOURS_DEFAUT,
       '#min' => 1,
       '#max' => Partages::JOURS_MAX,
       '#required' => TRUE,

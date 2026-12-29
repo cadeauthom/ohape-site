@@ -130,3 +130,12 @@ partotheque.accounts_action:
     _title: 'Plusieurs comptes'
   requirements:
     _permission: 'administer users'
+partotheque.backup:
+  path: '/manage/backup'
+  defaults:
+    _form: '\Drupal\partotheque\Form\BackupForm'
+    _title: 'Sauvegarde des données'
+  requirements:
+    _permission: 'administer users'
+  options:
+    no_cache: TRUE

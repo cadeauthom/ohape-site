@@ -12,13 +12,17 @@ usage() {
 Usage:
   scripts/deploy-ftp.sh install TAG --settings FILE [--dry-run] [--force]
   scripts/deploy-ftp.sh update TAG [--with-settings] [--dry-run] [--force]
+  scripts/deploy-ftp.sh settings FILE [--dry-run]
   scripts/deploy-ftp.sh version
   scripts/deploy-ftp.sh --help
+  Connection options, for every command: [--host HOST] [--user USER] [--dir DIR] [--no-tls]
 
 Only a git tag is deployed, never the working copy: the tag is extracted
 (git archive) into .deploy/TAG/, its dependencies installed there
 (composer install --no-dev, in DDEV), and that folder is uploaded. A VERSION
-file (tag, commit, date) is written next to web/ on the host, last.
+file (tag, commit, date) is written next to web/ on the host, last. A version
+is a tag AND its commit: if the tag is moved to another commit, it is no longer
+the version installed (the script says so and refuses to treat them as equal).
 
 Commands:
   install    First upload: code (config/, vendor/, web/, composer.json,
@@ -37,6 +41,12 @@ Commands:
              the upload stops, the site stays closed and the next run offers
              to finish (same TAG) or go back (previous TAG): both allowed
              without --force, the database being untouched.
+  settings   Production settings only (orchestra name, color, logo, contact,
+             emails, database…): uploads FILE as web/sites/default/
+             settings.local.php (permissions reopened for the transfer, then
+             444/555 again), plus logo and favicon (top level of the local
+             web/sites/default/files/). No code, no database. Then clear the
+             caches (Configuration > Développement > Performances).
   version    Show the version installed on the host.
 
 Options:
@@ -45,10 +55,16 @@ Options:
                     reopening its permissions for the transfer.
   --dry-run         Show what would be uploaded or deleted; change nothing.
   --force           Skip the version checks (reinstall, downgrade).
+  --host HOST       FTP server (else FTP_HOST of the configuration file).
+  --user USER       FTP login (else FTP_USER).
+  --dir DIR         Project folder on the host, the one containing web/
+                    (else FTP_DIR).
+  --no-tls          Plain FTP (else FTP_TLS, yes by default).
   -h, --help        Show this help.
 
-Configuration: scripts/deploy-ftp.local.conf (ignored by git), copied from
-scripts/deploy-ftp.example.conf: FTP_HOST, FTP_USER, FTP_DIR, FTP_TLS.
+Configuration: scripts/deploy-ftp.local.conf (ignored by git, optional when
+--host, --user and --dir are given), copied from scripts/deploy-ftp.example.conf:
+FTP_HOST, FTP_USER, FTP_DIR, FTP_TLS.
 The password is asked each time (or read from FTP_PASSWORD), never stored.
 
 Requirements: git, lftp (macOS: brew install lftp), DDEV running.
@@ -64,12 +80,17 @@ fail() {
 COMMAND="${1:-}"
 case "$COMMAND" in
   install|update) shift; TAG="${1:-}"; [ -n "$TAG" ] && [ "${TAG#-}" = "$TAG" ] || usage 1; shift ;;
+  settings) shift; SETTINGS="${1:-}"; [ -n "$SETTINGS" ] && [ "${SETTINGS#-}" = "$SETTINGS" ] || usage 1; shift ;;
   version) shift ;;
   -h|--help) usage 0 ;;
   *) usage 1 ;;
 esac
 DRY_RUN=""
-SETTINGS=""
+SETTINGS="${SETTINGS:-}"
+OPT_HOST=""
+OPT_USER=""
+OPT_DIR=""
+OPT_TLS=""
 WITH_SETTINGS=""
 FORCE=""
 while [ $# -gt 0 ]; do
@@ -78,6 +99,10 @@ while [ $# -gt 0 ]; do
     --settings) SETTINGS="${2:-}"; shift ;;
     --with-settings) WITH_SETTINGS=1 ;;
     --force) FORCE=1 ;;
+    --host) OPT_HOST="${2:-}"; shift ;;
+    --user) OPT_USER="${2:-}"; shift ;;
+    --dir) OPT_DIR="${2:-}"; shift ;;
+    --no-tls) OPT_TLS=no ;;
     -h|--help) usage 0 ;;
     *) echo "Unknown option: $1" >&2; usage 1 ;;
   esac
@@ -85,16 +110,23 @@ while [ $# -gt 0 ]; do
 done
 
 command -v lftp >/dev/null || fail "lftp not found (macOS: brew install lftp)."
-[ -f "$CONF" ] || fail "create $CONF from scripts/deploy-ftp.example.conf."
-# shellcheck source=/dev/null
-. "$CONF"
-: "${FTP_HOST:?FTP_HOST missing in $CONF}"
-: "${FTP_USER:?FTP_USER missing in $CONF}"
-: "${FTP_DIR:?FTP_DIR missing in $CONF}"
-FTP_TLS="${FTP_TLS:-yes}"
+FTP_HOST="" FTP_USER="" FTP_DIR="" FTP_TLS=""
+if [ -f "$CONF" ]; then
+  # shellcheck source=/dev/null
+  . "$CONF"
+fi
+# The command line wins over the configuration file.
+FTP_HOST="${OPT_HOST:-$FTP_HOST}"
+FTP_USER="${OPT_USER:-$FTP_USER}"
+FTP_DIR="${OPT_DIR:-$FTP_DIR}"
+FTP_TLS="${OPT_TLS:-${FTP_TLS:-yes}}"
+for v in FTP_HOST FTP_USER FTP_DIR; do
+  [ -n "${!v}" ] && [ "${!v}" != TO_FILL ] \
+    || fail "$v missing: --$(printf '%s' "${v#FTP_}" | tr 'A-Z' 'a-z') option or $CONF (copy of scripts/deploy-ftp.example.conf)."
+done
 
 # Checks before connecting.
-if [ "$COMMAND" != version ]; then
+if [ "$COMMAND" = install ] || [ "$COMMAND" = update ]; then
   git -C "$PROJECT" rev-parse --verify --quiet "refs/tags/$TAG" >/dev/null \
     || fail "no tag $TAG (git tag -l lists them; create one with git tag -a)."
   COMMIT="$(git -C "$PROJECT" rev-parse "$TAG^{commit}")"
@@ -104,8 +136,8 @@ if [ "$COMMAND" != version ]; then
   git -C "$PROJECT" cat-file -e "$TAG:${PREFIX}composer.lock" 2>/dev/null \
     || fail "tag $TAG has no ${PREFIX}composer.lock."
 fi
-if [ "$COMMAND" = install ]; then
-  [ -n "$SETTINGS" ] && [ -f "$SETTINGS" ] || fail "install needs --settings FILE (production settings.local.php)."
+if [ "$COMMAND" = install ] || [ "$COMMAND" = settings ]; then
+  [ -n "$SETTINGS" ] && [ -f "$SETTINGS" ] || fail "$COMMAND needs the production settings.local.php FILE."
   ! grep -q "TO_FILL" "$SETTINGS" || fail "$SETTINGS still contains TO_FILL placeholders."
 fi
 
@@ -143,8 +175,16 @@ field() {
 INSTALLED="$(remote_cat VERSION)"
 INSTALLED_TAG="$(field "$INSTALLED" tag)"
 INSTALLED_COMMIT="$(field "$INSTALLED" commit)"
+# Commit a tag points to locally, empty if unknown.
+tag_commit() {
+  git -C "$PROJECT" rev-parse -q --verify "refs/tags/$1^{commit}" 2>/dev/null || true
+}
 if [ -n "$INSTALLED_TAG" ]; then
-  echo "Installed: $INSTALLED_TAG ($(field "$INSTALLED" date), commit ${INSTALLED_COMMIT:0:10})"
+  echo "Installed: $INSTALLED_TAG (commit ${INSTALLED_COMMIT:0:10}, uploaded $(field "$INSTALLED" date))"
+  LOCAL_COMMIT="$(tag_commit "$INSTALLED_TAG")"
+  if [ -n "$LOCAL_COMMIT" ] && [ "$LOCAL_COMMIT" != "$INSTALLED_COMMIT" ]; then
+    echo "WARNING: the tag $INSTALLED_TAG was moved: here it is commit ${LOCAL_COMMIT:0:10}, the host runs ${INSTALLED_COMMIT:0:10}."
+  fi
 else
   echo "Installed: no version found on the host."
 fi
@@ -152,18 +192,48 @@ fi
 UPDATING="$(remote_cat UPDATING)"
 STOPPED_FROM="$(field "$UPDATING" from)"
 STOPPED_TO="$(field "$UPDATING" to)"
+STOPPED_FROM_COMMIT="$(field "$UPDATING" from_commit)"
+STOPPED_TO_COMMIT="$(field "$UPDATING" to_commit)"
 if [ -n "$UPDATING" ]; then
   echo "WARNING: an update from ${STOPPED_FROM:-?} to ${STOPPED_TO:-?} stopped before the end; the site is closed (503)."
   echo "  Finish it:   scripts/deploy-ftp.sh update ${STOPPED_TO:-TAG}"
   echo "  Or go back:  scripts/deploy-ftp.sh update ${STOPPED_FROM:-TAG}  (the database was not touched)"
 fi
 [ "$COMMAND" = version ] && exit 0
+if [ "$COMMAND" = settings ]; then
+  [ -z "$UPDATING" ] || fail "finish or undo the stopped update first."
+  {
+    connect
+    echo "cd $FTP_DIR"
+    if [ -z "$DRY_RUN" ]; then
+      # The folder and the file are read-only: opened for the transfer only.
+      echo "chmod 755 web/sites/default"
+      echo "chmod 644 web/sites/default/settings.local.php"
+      echo "put \"$SETTINGS\" -o web/sites/default/settings.local.php"
+      echo "chmod 444 web/sites/default/settings.local.php"
+      echo "chmod 555 web/sites/default"
+    fi
+    if [ -d "$PROJECT/web/sites/default/files" ]; then
+      echo "mirror -R $DRY_RUN --no-perms --verbose=1 --no-recursion -X .DS_Store -x ^\\.htaccess\$ \"$PROJECT/web/sites/default/files\" web/sites/default/files"
+    fi
+    echo "bye"
+  } > "$TMP/settings.lftp"
+  echo "settings${DRY_RUN:+ (dry run)}: $SETTINGS to $FTP_USER@$FTP_HOST:$FTP_DIR/web/sites/default/settings.local.php"
+  lftp -f "$TMP/settings.lftp" || fail "upload interrupted: run the same command again."
+  [ -n "$DRY_RUN" ] || echo "Done. Clear the caches in the browser (Configuration > Développement > Performances) to see the changes."
+  exit 0
+fi
 echo "To deploy: $TAG (commit ${COMMIT:0:10})"
 
 # Version checks. After a stopped update, the two versions it was between are allowed.
 RESUME=""
-if [ -n "$UPDATING" ] && { [ "$TAG" = "$STOPPED_TO" ] || [ "$TAG" = "$STOPPED_FROM" ]; }; then
-  RESUME=1
+if [ -n "$UPDATING" ]; then
+  if { [ "$TAG" = "$STOPPED_TO" ] && [ "$COMMIT" = "${STOPPED_TO_COMMIT:-$COMMIT}" ]; } \
+    || { [ "$TAG" = "$STOPPED_FROM" ] && [ "$COMMIT" = "${STOPPED_FROM_COMMIT:-$COMMIT}" ]; }; then
+    RESUME=1
+  elif [ "$TAG" = "$STOPPED_TO" ] || [ "$TAG" = "$STOPPED_FROM" ]; then
+    [ -n "$FORCE" ] || fail "the tag $TAG was moved since the stopped update (other commit): use the original commit, or --force."
+  fi
 fi
 if [ -z "$FORCE" ] && [ -z "$RESUME" ]; then
   [ -z "$UPDATING" ] || fail "finish ($STOPPED_TO) or undo ($STOPPED_FROM) the stopped update first (or --force)."
@@ -173,6 +243,8 @@ if [ -z "$FORCE" ] && [ -z "$RESUME" ]; then
   if [ "$COMMAND" = update ]; then
     [ -n "$INSTALLED_TAG" ] || fail "no VERSION on the host: install first (or --force)."
     [ "$INSTALLED_COMMIT" != "$COMMIT" ] || fail "$TAG is already installed (--force to upload it again)."
+    [ "$TAG" != "$INSTALLED_TAG" ] \
+      || fail "the tag $TAG was moved (host: ${INSTALLED_COMMIT:0:10}, here: ${COMMIT:0:10}): create a new tag (or --force)."
     if git -C "$PROJECT" cat-file -e "$INSTALLED_COMMIT^{commit}" 2>/dev/null; then
       git -C "$PROJECT" merge-base --is-ancestor "$INSTALLED_COMMIT" "$COMMIT" \
         || fail "$TAG does not contain the installed version $INSTALLED_TAG (older or diverging; --force to deploy anyway)."
@@ -197,7 +269,12 @@ echo "Installing dependencies of $TAG (composer install --no-dev)…"
 [ ! -d "$BUILD/vendor/phpstan" ] || fail "$BUILD_REL/vendor contains development tools."
 printf 'tag=%s\ncommit=%s\ndate=%s\n' "$TAG" "$COMMIT" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$BUILD/VERSION"
 # Kept from a stopped update: "from" stays the version the database matches.
-printf 'from=%s\nto=%s\n' "${STOPPED_FROM:-${INSTALLED_TAG:-none}}" "$TAG" > "$TMP/UPDATING"
+if [ -n "$STOPPED_FROM" ]; then
+  FROM="$STOPPED_FROM" FROM_COMMIT="$STOPPED_FROM_COMMIT"
+else
+  FROM="${INSTALLED_TAG:-none}" FROM_COMMIT="$INSTALLED_COMMIT"
+fi
+printf 'from=%s\nfrom_commit=%s\nto=%s\nto_commit=%s\n' "$FROM" "$FROM_COMMIT" "$TAG" "$COMMIT" > "$TMP/UPDATING"
 
 # Never uploaded, wherever they are.
 COMMON="-X .DS_Store -X .git/ -X .gitignore -X .ddev/"

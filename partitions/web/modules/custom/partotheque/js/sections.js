@@ -39,22 +39,24 @@ document.addEventListener('DOMContentLoaded', () => {
     row.note.replaceChildren(text);
   };
 
-  // Question inside the row: "Confirmer" applies, "Annuler" changes nothing.
-  const ask = (row, question, yes, no = () => {}) => {
-    const confirmButton = document.createElement('button');
-    confirmButton.type = 'button';
-    confirmButton.className = 'mini mini--primary';
-    confirmButton.textContent = 'Confirmer';
-    const cancelButton = document.createElement('button');
-    cancelButton.type = 'button';
-    cancelButton.className = 'mini';
-    cancelButton.textContent = 'Annuler';
-    confirmButton.addEventListener('click', () => { say(row, ''); yes(); });
-    cancelButton.addEventListener('click', () => { say(row, ''); no(); });
+  // Question inside the row, answered by buttons: [label, action, primary?].
+  const choose = (row, question, choices) => {
     const text = document.createElement('span');
     text.textContent = question;
-    row.note.replaceChildren(text, confirmButton, cancelButton);
-    confirmButton.focus();
+    const buttons = choices.map(([label, action, primary]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = primary ? 'mini mini--primary' : 'mini';
+      button.textContent = label;
+      button.addEventListener('click', () => { say(row, ''); action(); });
+      return button;
+    });
+    row.note.replaceChildren(text, ...buttons);
+    buttons[0].focus();
+  };
+  // "Confirmer" applies, "Annuler" changes nothing.
+  const ask = (row, question, yes, no = () => {}) => {
+    choose(row, question, [['Confirmer', yes, true], ['Annuler', no]]);
   };
 
   const recompute = () => {
@@ -110,7 +112,12 @@ document.addEventListener('DOMContentLoaded', () => {
       removeButton.addEventListener('click', () => {
         const remove = () => { row.words.splice(i, 1); refresh(); };
         if (replaced) {
-          ask(row, `Retirer « ${m} » : il ira de nouveau dans ${replaced.section} ?`, remove);
+          // Yes: back to its default section. No: neutralized (section to choose). Cancel: kept here.
+          choose(row, `Retirer « ${m} » de ${row.section}. Le remettre dans ${replaced.section} ? Sinon il sera neutralisé (pupitre à choisir).`, [
+            ['Oui', remove, true],
+            ['Non', () => { row.words.splice(i, 1, `-${m}`); refresh(); }],
+            ['Annuler', () => {}],
+          ]);
         }
         else {
           say(row, '');

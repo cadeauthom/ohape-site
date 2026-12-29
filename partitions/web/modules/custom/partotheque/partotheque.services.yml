@@ -43,3 +43,5 @@ services:
   Drupal\partotheque\Routing\RouteSubscriber:
     tags:
       - { name: event_subscriber }
+  Drupal\partotheque\Backup:
+    autowire: true

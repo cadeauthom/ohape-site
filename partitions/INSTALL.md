@@ -35,8 +35,9 @@ et fonctionnement courant : [`CONFIGURATION.md`](CONFIGURATION.md). Sécurité e
    git tag -a v1.0.0 -m "Première mise en ligne"   # seule une version étiquetée s'envoie
    ```
    Puis copier `scripts/deploy-ftp.example.conf` en `scripts/deploy-ftp.local.conf` (ignoré par git) : serveur
-   FTP, identifiant, dossier du projet sur l'hébergement (celui dont `web/` est la racine du sous-domaine). Le mot
-   de passe est demandé à chaque envoi.
+   FTP, identifiant, dossier du projet sur l'hébergement (celui dont `web/` est la racine du sous-domaine) ; ou les
+   donner à chaque commande (`--host`, `--user`, `--dir`, `--no-tls`), qui passent avant le fichier. Le mot de passe
+   est demandé à chaque envoi.
 5. **Envoyer** :
    ```
    scripts/deploy-ftp.sh install v1.0.0 --settings ../prod/settings.local.php --dry-run   # liste, sans rien envoyer
@@ -91,7 +92,7 @@ continuer les mises à jour (voir « Depuis une autre machine »).
 
 ### Envoi
 1. **Sauvegarder la base de production** : espace client OVH > Bases de données > Sauvegarder (ou export
-   phpMyAdmin). C'est elle qui permet de revenir en arrière une fois `/update.php` passé (voir plus bas).
+   phpMyAdmin) ; télécharger aussi l'export des données (voir « Exporter les données »). C'est elle qui permet de revenir en arrière une fois `/update.php` passé (voir plus bas).
 2. Site en ligne : mode maintenance (Configuration > Développement > Maintenance).
 3. En local :
    ```
@@ -99,8 +100,10 @@ continuer les mises à jour (voir « Depuis une autre machine »).
    scripts/deploy-ftp.sh update v1.1.0 --dry-run   # ce qui sera envoyé et supprimé
    scripts/deploy-ftp.sh update v1.1.0
    ```
-   Le script affiche la version en ligne (fichier `VERSION`) et refuse une étiquette déjà en ligne, plus
-   ancienne ou qui ne contient pas la version en ligne (`--force` pour passer outre). Il construit l'étiquette
+   Le script affiche la version en ligne (fichier `VERSION` : étiquette **et** commit) et refuse une étiquette déjà
+   en ligne, plus ancienne ou qui ne contient pas la version en ligne (`--force` pour passer outre). Une version,
+   c'est l'étiquette avec son commit : si l'étiquette a été déplacée sur un autre commit, le script le signale et
+   refuse de la renvoyer sous le même nom (créer une nouvelle étiquette). Il construit l'étiquette
    comme à l'installation et envoie les fichiers (détail dans le tableau ci-dessous). Si `settings.php` a changé :
    `--with-settings` (le script rouvre les droits le temps de l'envoi, puis remet `555` et `444`).
 4. `/update.php`, import de la configuration (Configuration > Développement > Synchronisation), vider les
@@ -138,12 +141,20 @@ La base ne change qu'à l'étape 4, dans le navigateur :
   tels quels.
 
 ### Modifier la configuration
-- **`settings.local.php` de production** (base, identité, couleur, adresses, place des liens de partage) : la
-  mise à jour n'y touche jamais, on peut le modifier quand on veut. Il est en lecture seule : par FTP, passer
-  `web/sites/default` en `755` et le fichier en `644`, le remplacer, puis remettre `444` et `555`. Garder la copie
-  à jour hors du dépôt (elle sert aussi à réinstaller).
+- **`settings.local.php` de production** : nom de l'orchestre et du site, couleur, logo, favicon, adresse de
+  contact, adresse d'envoi des emails, alertes de sécurité, place des liens de partage, base de données. La mise à
+  jour n'y touche jamais ; pour le changer, modifier sa copie (hors du dépôt, elle sert aussi à réinstaller) puis :
+  ```
+  scripts/deploy-ftp.sh settings ../prod/settings.local.php --dry-run
+  scripts/deploy-ftp.sh settings ../prod/settings.local.php
+  ```
+  Le script rouvre les droits le temps de l'envoi (puis remet `444` et `555`), envoie aussi le logo et le favicon
+  (premier niveau du dossier local `web/sites/default/files/`) et refuse un fichier qui contient encore `TO_FILL`.
+  Ni code ni base : vider ensuite les caches (Configuration > Développement > Performances).
 - **Configuration Drupal** (tout ce qui se règle dans Configuration, Structure, Personnes > Rôles et
-  permissions…) : on peut la changer en ligne, mais la prochaine mise à jour l'écrase. Pour un changement durable :
+  permissions…) : rien à y faire en usage normal, l'identité est dans `settings.local.php`. Ce qu'on pourrait
+  vouloir y changer un jour : le texte des emails envoyés aux musiciens, les permissions des rôles. On peut la
+  changer en ligne, mais la prochaine mise à jour l'écrase. Pour un changement durable :
   le faire en local, `ddev drush config:export`, commiter, étiqueter, déployer. Le travail courant (concerts,
   œuvres, partitions, comptes, liens de partage, Gestion > Pupitres) est du contenu et n'est jamais écrasé.
 - À l'import, une ligne « Modifié » dans la page Synchronisation qui ne vient pas d'un changement local signale un
@@ -155,8 +166,8 @@ machine peut reprendre, finir ou revenir en arrière, avec :
 - le dépôt cloné **avec les étiquettes** (`git fetch --tags`) : le script refuse une version en ligne dont il ne
   connaît pas le commit ;
 - DDEV démarré (`ddev start`) : les dépendances s'installent dans le conteneur ; lftp ;
-- `scripts/deploy-ftp.local.conf` recréé à partir de `scripts/deploy-ftp.example.conf` (serveur, identifiant,
-  dossier) et le mot de passe FTP.
+- le serveur, l'identifiant et le dossier : `scripts/deploy-ftp.local.conf` recréé à partir de
+  `scripts/deploy-ftp.example.conf`, ou les options `--host`, `--user`, `--dir` ; et le mot de passe FTP.
 
 Ni la base locale, ni `settings.local.php`, ni `private/` ne sont nécessaires pour une mise à jour : le script
 n'envoie que ce qui vient de l'étiquette. (Une installation demande en plus le fichier de réglages de production et
@@ -186,6 +197,25 @@ Sans lftp, FileZilla à la main : synchroniser les mêmes dossiers en excluant `
 
 Après la première mise en ligne, **la base et `private/` de production sont la référence** : ne plus jamais les
 écraser avec la version locale. Seuls le code et la configuration descendent vers la production.
+
+### Exporter les données
+Dernier recours si le site de production est cassé et que la sauvegarde de la base ne suffit pas (pas de SSH :
+tout se fait dans le navigateur). Gestion > Musiciens > « Exporter ou importer les données » (`/manage/backup`,
+administrateur) :
+- **Quand** : avant chaque mise à jour (avec la sauvegarde de la base, étape 1 de l'envoi) et régulièrement
+  (après chaque saison, chaque gros import). Garder le fichier hors du site, en lieu sûr : il contient des données
+  personnelles (noms, emails).
+- **Contenu** du fichier `partotheque-AAAA-MM-JJ.json` : concerts, œuvres, partitions (nom du fichier, chemin dans
+  `private/sheets/`, œuvre, pupitres, état, compteur de téléchargements), comptes (identifiant, email, nom, rôle,
+  pupitre, actif ou bloqué), noms d'instruments personnalisés. **Ni les PDF, ni les mots de passe** (ni les
+  dates de connexion, ni les liens de partage).
+- **Restaurer** sur une installation neuve (§1) : copier les PDF par FTP dans `private/sheets/` (mêmes sous-dossiers
+  et noms), puis sur la page de sauvegarde choisir le fichier, vérifier le résumé (à créer, déjà présents, PDF
+  absents), « Importer ». Seul ce qui manque est créé : concerts reconnus par nom et date, œuvres par titre,
+  comptes ignorés si l'identifiant ou l'email existe déjà, partitions ignorées si leur PDF est déjà utilisé.
+  Un PDF absent est listé : le déposer puis réimporter le même fichier (rien n'est créé deux fois).
+- Après l'import, les comptes n'ont pas de mot de passe connu : page Musiciens, tout cocher, « Envoyer le lien de
+  connexion ».
 
 ---
 

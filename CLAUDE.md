@@ -169,6 +169,12 @@ Deux usages, **deux points d'entrée séparés** :
   partie, pas un 2e instrument (« 0343-Bass Flut-cb-1-Arpege » → Flûtes, titre « Arpege »).
   Non reconnu → **vide** : la partition reste (ou revient) dans « Import » tant qu'elle n'a pas de pupitre. Le pupitre est
   obligatoire pour valider et dans « Modifier ».
+- **Sauvegarde des données** (`/manage/backup`, admin, action sur la page Musiciens ; `Backup`, `BackupBatch`, `BackupForm`) :
+  export JSON (format 1 : noms personnalisés des pupitres, concerts, œuvres, partitions avec chemin dans `private/sheets/`
+  et compteur, comptes sans mot de passe ni dates de connexion ; pas de PDF ni de liens de partage) et import sur un site neuf
+  après dépôt des PDF par FTP : vérification puis résumé, Batch API ; n'ajoute que ce qui manque (concert par nom + date,
+  œuvre par `SectionGuesser::key` du titre, compte ignoré si identifiant ou email pris, partition ignorée si son fichier
+  est déjà utilisé, PDF absents listés) ; réimporter le même fichier ne crée rien. Procédure : `partitions/INSTALL.md` §2.
 
 ### Modules (partothèque)
 - Core : Media, Views, Taxonomy, File (privé), Field.
@@ -297,9 +303,10 @@ vignettes répétées, navigation dupliquée).
 - Messages de commit : une ligne, en français, sans `Co-Authored-By`.
 
 ### Déploiement (FTP en ligne de commande)
-- **Déploiement par étiquette git** : `partitions/scripts/deploy-ftp.sh` (lftp) : `install TAG --settings FICHIER` puis `update TAG`
+- **Déploiement par étiquette git** : `partitions/scripts/deploy-ftp.sh` (lftp) : `install TAG --settings FICHIER` puis `update TAG`, `settings FICHIER` (seulement `settings.local.php` + logo et favicon : identité, couleur, adresses)
   (miroir avec suppression ; `--with-settings` si `settings.php` a changé), `version` (version en ligne), `--dry-run` ;
-  hôte, utilisateur et dossier dans `scripts/deploy-ftp.local.conf` (ignoré par git, `*.local.conf`), mot de passe demandé.
+  hôte, utilisateur et dossier dans `scripts/deploy-ftp.local.conf` (ignoré par git, `*.local.conf`) ou en options (`--host`, `--user`, `--dir`, `--no-tls`, prioritaires), mot de passe demandé.
+  Une version = étiquette + commit (dans `VERSION` et `UPDATING`) : une étiquette déplacée est signalée et refusée sous le même nom.
   Procédure : `partitions/INSTALL.md` §1 et §2. FileZilla reste possible à la main.
 - Jamais la copie de travail : le script extrait l'étiquette dans `.deploy/TAG/` (ignoré par git) et y lance `composer install --no-dev`
   dans DDEV (vendor et contrib doivent être envoyés, le mutualisé ne lance pas composer). Il dépose en dernier un fichier `VERSION`

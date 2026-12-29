@@ -30,8 +30,13 @@ Commands:
              separately (phpMyAdmin). Refused if a version is already there.
   update     Code and configuration only. Files absent from the tag are
              deleted on the server too. Never touches private/ nor
-             web/sites/default/ (settings, uploaded files). Shows the
-             installed version; refused if TAG is that version or older.
+             web/sites/default/ (settings, uploaded files), nor the database.
+             Shows the installed version; refused if TAG is that version or
+             older. While it uploads, an UPDATING file next to web/ closes
+             the site (503, see settings.php); it is removed at the end. If
+             the upload stops, the site stays closed and the next run offers
+             to finish (same TAG) or go back (previous TAG): both allowed
+             without --force, the database being untouched.
   version    Show the version installed on the host.
 
 Options:
@@ -126,16 +131,16 @@ connect() {
   echo "open --env-password -u $FTP_USER ftp://$FTP_HOST"
 }
 
-# Installed version: content of FTP_DIR/VERSION, empty if absent.
-remote_version() {
-  { connect; echo "set cmd:fail-exit no"; echo "cat $FTP_DIR/VERSION"; echo "bye"; } > "$TMP/read.lftp"
+# Content of a small file next to web/ on the host, empty if absent.
+remote_cat() {
+  { connect; echo "set cmd:fail-exit no"; echo "cat $FTP_DIR/$1"; echo "bye"; } > "$TMP/read.lftp"
   lftp -f "$TMP/read.lftp" 2>/dev/null || true
 }
 field() {
   printf '%s\n' "$1" | sed -n "s/^$2=//p" | head -n 1
 }
 
-INSTALLED="$(remote_version)"
+INSTALLED="$(remote_cat VERSION)"
 INSTALLED_TAG="$(field "$INSTALLED" tag)"
 INSTALLED_COMMIT="$(field "$INSTALLED" commit)"
 if [ -n "$INSTALLED_TAG" ]; then
@@ -143,11 +148,25 @@ if [ -n "$INSTALLED_TAG" ]; then
 else
   echo "Installed: no version found on the host."
 fi
+# UPDATING: left by an update that stopped before the end (site closed, 503).
+UPDATING="$(remote_cat UPDATING)"
+STOPPED_FROM="$(field "$UPDATING" from)"
+STOPPED_TO="$(field "$UPDATING" to)"
+if [ -n "$UPDATING" ]; then
+  echo "WARNING: an update from ${STOPPED_FROM:-?} to ${STOPPED_TO:-?} stopped before the end; the site is closed (503)."
+  echo "  Finish it:   scripts/deploy-ftp.sh update ${STOPPED_TO:-TAG}"
+  echo "  Or go back:  scripts/deploy-ftp.sh update ${STOPPED_FROM:-TAG}  (the database was not touched)"
+fi
 [ "$COMMAND" = version ] && exit 0
 echo "To deploy: $TAG (commit ${COMMIT:0:10})"
 
-# Version checks.
-if [ -z "$FORCE" ]; then
+# Version checks. After a stopped update, the two versions it was between are allowed.
+RESUME=""
+if [ -n "$UPDATING" ] && { [ "$TAG" = "$STOPPED_TO" ] || [ "$TAG" = "$STOPPED_FROM" ]; }; then
+  RESUME=1
+fi
+if [ -z "$FORCE" ] && [ -z "$RESUME" ]; then
+  [ -z "$UPDATING" ] || fail "finish ($STOPPED_TO) or undo ($STOPPED_FROM) the stopped update first (or --force)."
   if [ "$COMMAND" = install ] && [ -n "$INSTALLED_TAG" ]; then
     fail "a version is already installed: use update (or --force to reinstall)."
   fi
@@ -177,6 +196,8 @@ echo "Installing dependencies of $TAG (composer install --no-dev)…"
   || fail "vendor/ or web/core/ missing in $BUILD_REL."
 [ ! -d "$BUILD/vendor/phpstan" ] || fail "$BUILD_REL/vendor contains development tools."
 printf 'tag=%s\ncommit=%s\ndate=%s\n' "$TAG" "$COMMIT" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$BUILD/VERSION"
+# Kept from a stopped update: "from" stays the version the database matches.
+printf 'from=%s\nto=%s\n' "${STOPPED_FROM:-${INSTALLED_TAG:-none}}" "$TAG" > "$TMP/UPDATING"
 
 # Never uploaded, wherever they are.
 COMMON="-X .DS_Store -X .git/ -X .gitignore -X .ddev/"
@@ -189,6 +210,8 @@ DELETE=""
   connect
   [ -n "$DRY_RUN" ] || echo "mkdir -p -f $FTP_DIR"
   echo "cd $FTP_DIR"
+  # Update: site closed (503, see settings.php) while the code is half old, half new.
+  [ "$COMMAND" = update ] && [ -z "$DRY_RUN" ] && echo "put \"$TMP/UPDATING\" -o UPDATING"
 
   echo "$MIRROR $DELETE \"$BUILD/config\" config"
   echo "$MIRROR $DELETE \"$BUILD/vendor\" vendor"
@@ -218,11 +241,23 @@ DELETE=""
   fi
   # Last: only a complete upload records the new version.
   [ -n "$DRY_RUN" ] || echo "put \"$BUILD/VERSION\" -o VERSION"
+  [ "$COMMAND" = update ] && [ -z "$DRY_RUN" ] && echo "rm -f UPDATING"
   echo "bye"
 } > "$TMP/deploy.lftp"
 
 echo "$COMMAND $TAG${DRY_RUN:+ (dry run)} to $FTP_USER@$FTP_HOST:$FTP_DIR"
-lftp -f "$TMP/deploy.lftp"
+lftp -f "$TMP/deploy.lftp" || {
+  echo >&2
+  echo "Upload interrupted." >&2
+  if [ "$COMMAND" = update ] && [ -z "$DRY_RUN" ]; then
+    echo "The site stays closed (503) until the update is finished or undone; the database was not touched." >&2
+    echo "  Finish it:   scripts/deploy-ftp.sh update $TAG" >&2
+    echo "  Or go back:  scripts/deploy-ftp.sh update ${STOPPED_FROM:-$INSTALLED_TAG}" >&2
+  else
+    echo "Run the same command again: only the missing or different files are sent." >&2
+  fi
+  exit 1
+}
 
 if [ -z "$DRY_RUN" ]; then
   echo

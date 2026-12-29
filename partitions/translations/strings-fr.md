@@ -179,8 +179,8 @@ déjà en anglais, seuls ces textes sont en français ; fournir un fichier `.po`
 106. L36 : caractères.
 107. L39 : Le mot de passe doit contenir au moins une minuscule, une majuscule et un chiffre.
 108. L42 : Le mot de passe répète trop les mêmes caractères.
-109. L49 : Le mot de passe ne doit contenir ni votre prénom, ni votre nom, ni votre identifiant.
-110. L56 : Ce mot de passe est trop facile à deviner («
+109. L47 : Le mot de passe ne doit contenir ni votre prénom, ni votre nom, ni votre identifiant.
+110. L53 : Ce mot de passe est trop facile à deviner («
 
 ### `web/modules/custom/partotheque/src/Shares.php`
 
@@ -722,6 +722,11 @@ déjà en anglais, seuls ces textes sont en français ; fournir un fichier `.po`
 
 560. L7 : Partothèque
 
+### `web/sites/default/settings.php`
+
+561. L24 : Mise à jour en cours
+562. L25 : La partothèque est en cours de mise à jour. Revenez dans quelques minutes.
+
 ## 2. Textes longs
 
 ### Aide de l’archiviste
@@ -740,108 +745,108 @@ Elle n’est plus dans le code : elle est dans [`../aide/fr/archiviste.md`](../a
 
 ### `config/sync/block.block.partotheque_account.yml`
 
-561. L17 : Compte
+563. L17 : Compte
 
 ### `config/sync/block.block.partotheque_menu.yml`
 
-562. L19 : Gestion
+564. L19 : Gestion
 
 ### `config/sync/field.field.media.sheet.field_media_document.yml`
 
-563. L14 : Fichier PDF
+565. L14 : Fichier PDF
 
 ### `config/sync/field.field.media.sheet.field_piece.yml`
 
-564. L13 : Œuvre
+566. L13 : Œuvre
 
 ### `config/sync/field.field.media.sheet.field_sections.yml`
 
-565. L13 : Pupitres
-566. L14 : Laisser vide pour les déduire du nom de fichier.
+567. L13 : Pupitres
+568. L14 : Laisser vide pour les déduire du nom de fichier.
 
 ### `config/sync/field.field.node.piece.field_concerts.yml`
 
-567. L13 : Concerts
+569. L13 : Concerts
 
 ### `config/sync/field.field.node.piece.field_file_names.yml`
 
-568. L12 : Titres reconnus dans les noms de fichiers
-569. L13 : Rempli automatiquement à l’envoi : un fichier portant l’un de ces titres est rattaché à cette œuvre.
+570. L12 : Titres reconnus dans les noms de fichiers
+571. L13 : Rempli automatiquement à l’envoi : un fichier portant l’un de ces titres est rattaché à cette œuvre.
 
 ### `config/sync/field.field.node.piece.field_visible.yml`
 
-570. L12 : Visible sans concert
-571. L13 : Les musiciens voient cette œuvre même si elle n’est au programme d’aucun concert activé.
+572. L12 : Visible sans concert
+573. L13 : Les musiciens voient cette œuvre même si elle n’est au programme d’aucun concert activé.
 
 ### `config/sync/field.field.taxonomy_term.concert.field_active.yml`
 
-572. L12 : Activé
-573. L13 : Les musiciens voient le programme de ce concert.
+574. L12 : Activé
+575. L13 : Les musiciens voient le programme de ce concert.
 
 ### `config/sync/field.field.taxonomy_term.concert.field_date.yml`
 
-574. L14 : Date
+576. L14 : Date
 
 ### `config/sync/field.field.user.user.field_last_name.yml`
 
-575. L13 : Nom
+577. L13 : Nom
 
 ### `config/sync/field.field.user.user.field_first_name.yml`
 
-576. L13 : Prénom
+578. L13 : Prénom
 
 ### `config/sync/field.field.user.user.field_section.yml`
 
-577. L14 : Pupitre
-578. L15 : La liste des partitions s’ouvre directement sur ce pupitre. Vous pourrez toujours voir les autres.
+579. L14 : Pupitre
+580. L15 : La liste des partitions s’ouvre directement sur ce pupitre. Vous pourrez toujours voir les autres.
 
 ### `config/sync/media.type.sheet.yml`
 
-579. L6 : Partition
+581. L6 : Partition
 
 ### `config/sync/node.type.piece.yml`
 
-580. L5 : Œuvre
+582. L5 : Œuvre
 
 ### `config/sync/system.site.yml`
 
-581. L5 : Partothèque
+583. L5 : Partothèque
 
 ### `config/sync/taxonomy.vocabulary.concert.yml`
 
-582. L5 : Concert
+584. L5 : Concert
 
 ### `config/sync/views.view.musicians.yml`
 
-583. L12 : Musiciens
-584. L25 : Musiciens
-585. L33 : Prénom
-586. L43 : Nom
-587. L55 : Identifiant
-588. L65 : Pupitre
-589. L77 : Email
-590. L85 : Rôle
-591. L96 : Accès
-592. L110 : Dernière connexion
-593. L128 : Action
-594. L129 : Modifier
-595. L148 : Aucun compte.
+585. L12 : Musiciens
+586. L25 : Musiciens
+587. L33 : Prénom
+588. L43 : Nom
+589. L55 : Identifiant
+590. L65 : Pupitre
+591. L77 : Email
+592. L85 : Rôle
+593. L96 : Accès
+594. L110 : Dernière connexion
+595. L128 : Action
+596. L129 : Modifier
+597. L148 : Aucun compte.
 
 ### `config/sync/views.view.sheets.yml`
 
-596. L17 : Partitions
-597. L30 : Partitions
-598. L40 : Titre
-599. L51 : Pupitre
-600. L66 : Fichier
-601. L76 : Téléchargements
-602. L85 : Action
-603. L86 : Modifier
-604. L94 : Afficher
-605. L111 : Aucune partition pour ces critères.
-606. L154 : Concert
-607. L175 : Pupitre
-608. L206 : Œuvre
+598. L17 : Partitions
+599. L30 : Partitions
+600. L40 : Titre
+601. L51 : Pupitre
+602. L66 : Fichier
+603. L76 : Téléchargements
+604. L85 : Action
+605. L86 : Modifier
+606. L94 : Afficher
+607. L111 : Aucune partition pour ces critères.
+608. L154 : Concert
+609. L175 : Pupitre
+610. L206 : Œuvre
 
 ### `config/sync/user.role.*.yml`
 

@@ -12,6 +12,20 @@
  * All options are described in default.settings.php.
  */
 
+// Upload in progress (scripts/deploy-ftp.sh puts the UPDATING file next to web/
+// and removes it at the end): the code may be half old, half new, so nobody
+// uses the site, not even the administrators.
+if (is_file(dirname($app_root) . '/UPDATING') && PHP_SAPI !== 'cli') {
+  http_response_code(503);
+  header('Retry-After: 600');
+  header('Content-Type: text/html; charset=utf-8');
+  header('Cache-Control: no-store');
+  echo '<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+    . '<title>Mise à jour en cours</title><p style="font:1.1rem/1.5 system-ui,sans-serif;margin:3rem auto;max-width:30rem;padding:0 1rem">'
+    . 'La partothèque est en cours de mise à jour. Revenez dans quelques minutes.</p></html>';
+  exit;
+}
+
 $databases = [];
 $settings['update_free_access'] = FALSE;
 $settings['container_yamls'][] = $app_root . '/' . $site_path . '/services.yml';

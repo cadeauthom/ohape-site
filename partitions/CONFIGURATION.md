@@ -114,8 +114,8 @@ accents ni des pluriels) :
 | `tuba` | tuba, basse, bass, sousaphone |
 | `double_bass` | contrebasse (à cordes), cb, string bass, double bass |
 | `bass_guitar` | basse électrique, guitare basse, bass guitar |
-| `percussion` | percussions, batterie, timbales, xylophone, caisse claire, claviers (au pluriel)… |
-| `piano` | piano, pno, clavier (au singulier), keyboard |
+| `percussion` | percussions, batterie, timbales, xylophone, caisse claire, claviers, keyboards (au pluriel)… |
+| `piano` | piano, pno, clavier, keyboard (au singulier) |
 | `synth` | synthé, synthétiseur |
 | `organ` | célesta, orgue |
 | `harp` | harpe |

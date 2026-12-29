@@ -38,3 +38,5 @@ CLAUDE.local.md
 # FTP deployment script settings (host, user) and builds of the deployed tags
 *.local.conf
 */.deploy/
+*/UPDATING
+*/VERSION

@@ -153,8 +153,8 @@ final class Backup {
           'file' => (string) $file->getFilename(),
           'path' => str_starts_with($uri, $prefix) ? substr($uri, strlen($prefix)) : basename($uri),
           'published' => $sheet->isPublished(),
-          'piece' => $sheet->get('field_piece')->target_id ? (int) $sheet->get('field_piece')->target_id : NULL,
-          'piece_title' => $titles[$sheet->get('field_piece')->target_id] ?? NULL,
+          'piece' => ($piece = (int) $sheet->get('field_piece')->target_id) ?: NULL,
+          'piece_title' => $piece ? ($titles[$piece] ?? NULL) : NULL,
           'sections' => array_values(array_filter(array_map(
             static fn($item) => $sectionKeys[$item['target_id']] ?? NULL,
             $sheet->get('field_sections')->getValue(),

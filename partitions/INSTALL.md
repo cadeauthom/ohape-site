@@ -200,7 +200,7 @@ Après la première mise en ligne, **la base et `private/` de production sont la
 
 ### Exporter les données
 Dernier recours si le site de production est cassé et que la sauvegarde de la base ne suffit pas (pas de SSH :
-tout se fait dans le navigateur). Gestion > Musiciens > « Exporter ou importer les données » (`/manage/backup`,
+tout se fait dans le navigateur). onglet « Sauvegarde » (`/manage/backup`,
 administrateur) :
 - **Quand** : avant chaque mise à jour (avec la sauvegarde de la base, étape 1 de l'envoi) et régulièrement
   (après chaque saison, chaque gros import). Garder le fichier hors du site, en lieu sûr : il contient des données

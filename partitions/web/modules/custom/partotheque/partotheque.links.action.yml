@@ -21,7 +21,3 @@ partotheque.resend_musicians:
   title: 'Envoyer les liens de connexion'
   route_name: partotheque.resend
   appears_on: [view.musicians.page]
-partotheque.backup:
-  title: 'Exporter ou importer les données'
-  route_name: partotheque.backup
-  appears_on: [view.musicians.page]

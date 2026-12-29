@@ -16,6 +16,7 @@ use Drupal\media\MediaInterface;
 use Drupal\partotheque\Concerts;
 use Drupal\partotheque\Controller\ZipController;
 use Drupal\partotheque\ViewMode;
+use Drupal\user\UserDataInterface;
 use Drupal\views\Plugin\views\query\QueryPluginBase;
 use Drupal\views\ViewExecutable;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -34,6 +35,7 @@ final class ViewHooks {
     #[Autowire(service: 'csrf_token')]
     private readonly CsrfTokenGenerator $csrfToken,
     private readonly ViewMode $viewMode,
+    private readonly UserDataInterface $userData,
   ) {}
 
   /**
@@ -134,7 +136,9 @@ final class ViewHooks {
   #[Hook('preprocess_views_view_field')]
   public function preprocessField(array &$variables): void {
     if ($variables['view']->id() === 'musicians' && $variables['field']->field === 'login' && !$variables['row']->_entity->getLastLoginTime()) {
-      $variables['output'] = 'Jamais';
+      // Date recorded by AccountHooks::mailAlter().
+      $sent = $this->userData->get('partotheque', (int) $variables['row']->_entity->id(), 'link_sent');
+      $variables['output'] = is_numeric($sent) ? 'Jamais (lien envoyé le ' . date('d/m/Y', (int) $sent) . ')' : 'Jamais';
       return;
     }
     $field = $variables['field']->field;

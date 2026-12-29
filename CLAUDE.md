@@ -65,8 +65,10 @@ Deux usages, **deux points d'entrée séparés** :
 - Pages du compte hors de `/user` (`RouteSubscriber`) : `/login`, `/password`, `/logout`, `/reset/…`, `/account`.
 - Page « Mon compte » (`FormHooks::userForm`) : identifiant (une seule fois, titre de page « Mon compte »), cadre « Email et mot de passe »
   (mot de passe actuel, email, nouveau mot de passe), rôle (liste déroulante), puis prénom, nom, pupitre, thème (liste déroulante, gardé dans le navigateur).
-- Onglets de gestion, des noms courts : Partitions · Programmes · Import · Musiciens · Partages · Pupitres (`/sheets`, `/programs`, `/manage/import`, `/manage/musicians`, `/manage/shares`, `/manage/sections`).
+- Onglets de gestion, des noms courts : Partitions · Programmes · Import · Musiciens · Partages · Pupitres · Sauvegarde (`/sheets`, `/programs`, `/manage/import`, `/manage/musicians`, `/manage/shares`, `/manage/sections`, `/manage/backup`).
 - Drupal garde aussi la date de **dernière visite** (`access`) : mentionnée dans la note RGPD.
+- **Date du dernier lien de connexion envoyé** (création, renvoi, `/password` ; `AccountHooks::mailAlter`, `user.data` `partotheque`/`link_sent`,
+  effacée avec le compte) : page Musiciens, « Jamais (lien envoyé le …) » pour un compte jamais connecté ; mentionnée dans la note RGPD.
 - **Date de dernière connexion CONSERVÉE** (choix explicite, Drupal la stocke par défaut) :
   vérifier que les comptes sont utilisés, purger les inactifs. À mentionner dans la note RGPD.
 - Emails envoyés par Drupal depuis l'adresse d'envoi (`system.site.mail`) ; contact affiché aux musiciens : réglage `contact` (`settings.local.php`).
@@ -171,7 +173,7 @@ Deux usages, **deux points d'entrée séparés** :
   partie, pas un 2e instrument (« 0343-Bass Flut-cb-1-Arpege » → Flûtes, titre « Arpege »).
   Non reconnu → **vide** : la partition reste (ou revient) dans « Import » tant qu'elle n'a pas de pupitre. Le pupitre est
   obligatoire pour valider et dans « Modifier ».
-- **Sauvegarde des données** (`/manage/backup`, admin, action sur la page Musiciens ; `Backup`, `BackupBatch`, `BackupForm`) :
+- **Sauvegarde des données** (`/manage/backup`, admin, onglet « Sauvegarde » ; `Backup`, `BackupBatch`, `BackupForm`) :
   export JSON (format 1 : noms personnalisés des pupitres, concerts, œuvres, partitions avec chemin dans `private/sheets/`
   et compteur, comptes sans mot de passe ni dates de connexion ; pas de PDF ni de liens de partage) et import sur un site neuf
   après dépôt des PDF par FTP : vérification puis résumé, Batch API ; n'ajoute que ce qui manque (concert par nom + date,

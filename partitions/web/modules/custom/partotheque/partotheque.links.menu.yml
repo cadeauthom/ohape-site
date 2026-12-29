@@ -36,3 +36,9 @@ partotheque.sections:
   menu_name: main
   route_name: partotheque.sections
   weight: 7
+partotheque.backup:
+  title: 'Sauvegarde'
+  title_context: 'partotheque'
+  menu_name: main
+  route_name: partotheque.backup
+  weight: 8

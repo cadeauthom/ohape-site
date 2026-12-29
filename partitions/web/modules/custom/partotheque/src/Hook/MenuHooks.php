@@ -34,7 +34,6 @@ final class MenuHooks {
     'entity.taxonomy_term.delete_form' => 'partotheque.programs',
     'partotheque.folder' => 'partotheque.import',
     'user.admin_create' => 'view.musicians.page',
-    'partotheque.backup' => 'view.musicians.page',
   ];
 
   public function __construct(

@@ -46,11 +46,14 @@ Deux usages, **deux points d'entrée séparés** :
   - `Musicien` : lecture de toutes les partitions (pas de restriction par pupitre, tout le monde voit tout).
   - `Archiviste` : création/modif des œuvres, partitions, termes Concert.
   - `Administrateur` : tout, gestion des comptes.
+  - Un seul de ces trois rôles par compte (boutons radio, `FormHooks::roleUnique`) ; plus le rôle complémentaire `partage`
+    (permission « Créer des liens de partage »), ajouté à un musicien par la case « Peut créer des liens de partage » du compte.
 - Couper un accès = bloquer le compte (statut « bloqué », effet immédiat).
-- Page Musiciens : cases à cocher + action sur plusieurs comptes (envoyer le lien de connexion, bloquer, débloquer, supprimer),
+- Page Musiciens : cases à cocher + une ligne de boutons (envoyer le lien de connexion, bloquer, débloquer, supprimer),
   toujours après une page de confirmation (`ComptesActionForm`). Pas d'email au déblocage (`notify.status_activated` désactivé).
   Départ d'un musicien → blocage puis suppression (ex. fin de saison).
-- Création en lot (`/gestion/musiciens/importer`) : coller « prénom nom email », identifiant automatique
+- Création en lot (`/gestion/musiciens/importer`) : coller « prénom nom email » ou envoyer un fichier (.xlsx, .ods : première feuille ; CSV, texte ;
+  tout autre fichier refusé à la lecture), identifiant automatique
   (prénom, sinon prénom + 1 lettre du nom, puis 2 lettres, puis le nom entier). Liens de connexion renvoyables aux comptes jamais connectés.
 - **Pupitre par défaut** (`field_pupitre`, facultatif) : rempli par le musicien dans son compte (page ouverte par le premier lien),
   il présélectionne le filtre Pupitre de la liste des partitions.
@@ -112,25 +115,29 @@ Deux usages, **deux points d'entrée séparés** :
   option « tous ») et **Pupitre** (défaut : tous, inclut Autre et Conducteur).
 - Un seul tableau (une colonne déjà choisie dans un filtre n'est pas répétée) : titre, pupitre, **nom du fichier tel quel** (aucun libellé interprété) ; tri par titre puis pupitre.
 - Œuvre choisie, ou au programme du concert choisi, sans partition pour ce choix : ligne grisée « Rien pour ce pupitre » / « Aucune partition ».
-- **Vue musicien** (lien du bandeau, archiviste et admin) : le site tel que le voit un musicien, choix gardé dans la session (contexte de cache `partotheque_vue`).
+- **Vue musicien** (archiviste et admin) : **par défaut**, sur les pages de consultation (`Vue::CONSULTATION` : liste, Concerts, zip), ils voient
+  le site comme un musicien ; « Passer en édition » (bandeau) montre tout, choix gardé dans la session jusqu'à la déconnexion
+  (contexte de cache `partotheque_vue`). Les pages de gestion sont toujours en édition.
 - Téléchargement en zip de la sélection ou de toute la liste (200 partitions / 300 Mo max) ; compte +1 pour chaque partition du zip.
   Zip fabriqué dans `private/tmp/`, effacé à la fin de la requête ; le cron efface ceux de plus d'une heure.
-- **Liens de partage** (`/gestion/partage`, permission « Créer des liens de partage » : Administrateur, Archiviste) : depuis la liste,
-  « Créer un lien de partage » fabrique le zip une fois (`private/partage/`), lien `/partage/{jeton}` ouvert **sans compte**, durée
-  (1-90 jours) et nombre de téléchargements limités ; compte +1 par partition à chaque téléchargement ; liens expirés ou épuisés
-  effacés par le cron avec leur zip, suppression manuelle possible. Table `partotheque_partages` (ni personne ni date de téléchargement).
+- **Liens de partage** (`/gestion/partage`, permission « Créer des liens de partage » : Administrateur, Archiviste, rôle `partage`) : depuis la liste,
+  « Créer un lien de partage » fabrique le zip une fois (`private/partage/`, 3 Go en tout), lien `/partage/{jeton}` ouvert **sans compte**, durée
+  (1-15 jours, « Prolonger » repart d'aujourd'hui) et nombre de téléchargements limités ; compte +1 par partition à chaque téléchargement ; liens expirés ou épuisés
+  effacés par le cron avec leur zip, ainsi que ceux qui contiennent une partition supprimée ; suppression manuelle possible. Bouton « Copier » du lien.
+  Table `partotheque_partages` (ni personne ni date de téléchargement). Note RGPD sur la page du lien.
 
 ### Saisie archiviste
 - Créer l'œuvre (et le terme Concert si nouveau), cocher les concerts.
-- **Envoi des PDF** (`/gestion/envoyer`, module `partotheque`, sans module contrib, sans limite de nombre, un fichier par requête ; « À valider » les affiche par pages de 50) : chaque fichier devient une
+- **Envoi des PDF** (en haut de « Nouveaux PDF » ; `/gestion/envoyer` y redirige ; module `partotheque`, sans module contrib, sans limite de nombre, un fichier par requête ; tableau par pages de 50) : chaque fichier devient une
   Partition **non publiée**, invisible pour les musiciens. Titre, partie et pupitre sont lus dans le nom du fichier.
-- **À valider** (`/gestion/valider`) : tableau prérempli (titre, pupitre ; pas de concert à cette étape), modifiable et validable par ligne ou
-  par lot. Valider publie et crée l'œuvre si besoin ; elle devient visible une fois au programme d'un concert activé.
+- **Nouveaux PDF** (`/gestion/valider`, onglet avec une pastille : nombre de partitions à valider) : tableau prérempli (titre, pupitre ; pas de concert à cette étape), modifiable et validable par ligne ou
+  par lot. Un nouveau titre très proche d'une œuvre ou d'un autre nouveau titre (`PupitreGuesser::proches` : sans numéros ni articles,
+  l'un contenant l'autre, ou une ou deux lettres d'écart) affiche « Même œuvre que … ? » et un bouton « Rattacher ». Valider publie et crée l'œuvre si besoin ; elle devient visible une fois au programme d'un concert activé.
   Le lien nom de fichier → œuvre est gardé dans l'œuvre (`field_noms_fichiers`) et réutilisé aux envois suivants.
-- **PDF du dossier absents de la base** (`/gestion/dossier`, lien dans « À valider » ; le dossier n'est lu qu'à ce moment) : à ajouter ou supprimer ; permet de déposer
-  un gros lot par FileZilla dans `private/partitions/`.
+- **PDF du dossier absents de la base** (`/gestion/dossier`, lien dans « Nouveaux PDF » ; le dossier n'est lu qu'à ce moment) : à ajouter ou supprimer ; permet de déposer
+  un gros lot par FTP dans `private/partitions/`.
 - **Modifier la sélection** (`/gestion/partitions/modifier`) : change l'œuvre et/ou les pupitres des partitions cochées ;
-  mêmes règles que « À valider » (œuvre existante ou nouveau titre, `Titres::rattacher`).
+  mêmes règles que « Nouveaux PDF » (œuvre existante ou nouveau titre, `Titres::rattacher`).
 - **Suppressions** : supprimer une partition (lien par ligne ou sélection, dans la liste) supprime son PDF ;
   une œuvre qui perd sa dernière partition est supprimée ; supprimer une œuvre supprime ses partitions (la confirmation
   annonce le nombre de PDF) ; supprimer un compte ne supprime jamais de partitions ; supprimer un concert propose de supprimer
@@ -151,7 +158,7 @@ Deux usages, **deux points d'entrée séparés** :
   `tests/pupitres.php` (et la lecture des noms avec `tests/guesser.php`) avant chaque déploiement.
   Une abréviation d'une ou deux lettres collée à l'instrument sans « + », « & », « / » ou « et » est une indication de la
   partie, pas un 2e instrument (« 0343-Bass Flut-cb-1-Arpege » → Flûtes, titre « Arpege »).
-  Non reconnu → **vide** : la partition reste (ou revient) dans « À valider » tant qu'elle n'a pas de pupitre. Le pupitre est
+  Non reconnu → **vide** : la partition reste (ou revient) dans « Nouveaux PDF » tant qu'elle n'a pas de pupitre. Le pupitre est
   obligatoire pour valider et dans « Modifier ».
 
 ### Modules (partothèque)
@@ -160,7 +167,9 @@ Deux usages, **deux points d'entrée séparés** :
   ne suffit pas.
 - `update` (core) : alerte de sécurité par email à l'adresse réglée dans `settings.local.php` ; envoie à drupal.org la version et les modules, rien sur les personnes.
 - Désinstallés : dblog, statistics, history (suivi de lecture des contenus), search si inutile.
-- Administration : barre **Navigation** et thème **Default Admin** (remplacent Toolbar et Claro, obsolètes en 11.5) ;
+- Menu de gestion (`MenuHooks`) : onglet de la page ouverte en surbrillance (sous-pages comprises), titre de page masqué
+  visuellement quand il répète l'onglet, pastille sur « Nouveaux PDF ».
+- Administration : barre **Navigation** (couleurs sombres en thème sombre, variables `--drupal-admin-color-*` du thème) et thème **Default Admin** (remplacent Toolbar et Claro, obsolètes en 11.5) ;
   `enable_html5_validation = FALSE` (futur défaut de Drupal 12) ; `settings.php`/`settings.local.php` en 444, `web/sites/default` en 555.
 
 ---
@@ -274,12 +283,14 @@ vignettes répétées, navigation dupliquée).
   **Mailpit** (`ddev mailpit`, http://partotheque.ddev.site:8025), toutes adresses acceptées.
 - Messages de commit : une ligne, en français, sans `Co-Authored-By`.
 
-### Déploiement (synchronisation FileZilla)
-- L'administrateur synchronise `new/` et `partitions/` vers l'hébergement avec **FileZilla**.
+### Déploiement (FTP en ligne de commande)
+- `partitions/scripts/deploy-ftp.sh` (lftp) : `installation --reglages FICHIER` puis `mise-a-jour` (miroir avec suppression),
+  `--dry-run` ; hôte, utilisateur et dossier dans `scripts/deploy-ftp.local.conf` (ignoré par git, `*.local.conf`), mot de passe demandé.
+  Procédure : `partitions/README.md` §2 et §7. FileZilla reste possible à la main.
 - Avant envoi : `composer install --no-dev` en local (vendor et contrib doivent être envoyés, le mutualisé
-  ne lance pas forcément composer).
+  ne lance pas composer) ; le script refuse un `vendor/` avec les outils de développement.
 - **Ne jamais écraser** sur le serveur : `settings.local.php` de prod, `web/sites/default/files/`, `private/`
-  (exclure ces chemins de la synchro / ne pas les envoyer depuis le local).
+  (le script ne touche jamais `private/` ni `web/sites/default/` en mise à jour).
 - Après envoi : mises à jour de base + import de config (`drush deploy` si SSH, sinon `/update.php`
   puis import de config par l'interface « Configuration > Développement > Synchronisation »).
 - Sauvegardes : base(s) + dossier `private/` (sauvegardes OVH + copie régulière ailleurs).

@@ -4,8 +4,9 @@ Site Drupal 11 réservé aux musiciens d'un orchestre (par exemple `partitions.e
 avec son compte et télécharge les partitions des concerts en cours. Le code ne contient l'identité d'aucun
 orchestre : nom, logo, couleur, contact et liste des pupitres se règlent à l'installation (§3, §5).
 
-Un exemple de procédure pas à pas sur un hébergement mutualisé OVHcloud (espace client, FileZilla, sans SSH)
-est dans [`../OVH.md`](../OVH.md) (§1.9 pour la première mise en ligne, §2 pour les suivantes).
+Installation et mises à jour se font depuis le poste local, par FTP en ligne de commande
+([`scripts/deploy-ftp.sh`](scripts/deploy-ftp.sh), §2 et §7). La préparation de l'hébergement chez OVHcloud
+(base, sous-domaine, PHP, SSL, emails) est décrite dans [`../OVH.md`](../OVH.md).
 La sécurité et les audits sont décrits dans [`SECURITY.md`](SECURITY.md).
 
 ---
@@ -15,16 +16,19 @@ La sécurité et les audits sont décrits dans [`SECURITY.md`](SECURITY.md).
 - **Musiciens** : liste des partitions filtrée par concert, œuvre et pupitre (pupitre du compte présélectionné),
   PDF un par un ou en zip ; une ligne « Rien pour ce pupitre » signale une œuvre sans partition pour eux.
   Ils ne voient que les œuvres au programme d'un concert activé, ou rendues visibles sans concert.
-- **Archivistes** : envoi des PDF (titre et pupitre lus dans le nom du fichier), page « À valider », concerts et
-  programmes, modification et suppression par lot, **liens de partage** (zip téléchargeable sans compte, durée et
-  nombre de téléchargements limités), **vue musicien** pour voir le site comme un musicien. Aide intégrée.
+- **Archivistes** : page « Nouveaux PDF » (envoi des PDF, titre et pupitre lus dans le nom du fichier, validation ;
+  titres proches repérés pour rattacher les PDF d'une même œuvre), concerts et programmes, modification et
+  suppression par lot, **liens de partage** (zip téléchargeable sans compte, 15 jours au plus, prolongeables, nombre
+  de téléchargements limité). Ils voient la liste et les concerts **comme un musicien** par défaut ; « Passer en
+  édition » montre tout, avec les liens de modification. Aide intégrée.
 - **Administrateur** : comptes (création en lot, liens de connexion, blocage, suppression, plusieurs à la fois),
   noms d'instruments propres à l'orchestre.
 - **Vie privée** : pas de journal, pas de statistiques par personne (seulement un nombre de téléchargements par
   partition), aucune ressource externe, un seul cookie (la session). Site fermé aux anonymes, non indexé.
 
-Rôles : **Musicien**, **Archiviste**, **Administrateur** (plus les deux rôles imposés par Drupal, « anonyme » et
-« authentifié », qui n'ont aucun droit en propre).
+Rôles : **Musicien**, **Archiviste**, **Administrateur**, un seul par compte ; plus **Partage**, qu'on ajoute à un
+musicien par la case « Peut créer des liens de partage » de son compte (l'archiviste et l'administrateur ont déjà
+ce droit). Drupal impose aussi « anonyme » et « authentifié », qui n'ont aucun droit en propre.
 
 ---
 
@@ -36,6 +40,7 @@ Rôles : **Musicien**, **Archiviste**, **Administrateur** (plus les deux rôles 
 - Un domaine ou sous-domaine dont la **racine web pointe sur `web/`** (pas sur le dossier du projet) : `vendor/`,
   `config/` et `private/` restent ainsi hors d'atteinte.
 - Pas besoin de SSH ni de Composer sur le serveur : tout se prépare en local (DDEV, §8) et s'envoie par FTP.
+- En local : **lftp** (macOS : `brew install lftp`) pour le script d'envoi.
 
 ### Étapes
 1. **En local** (§8) : `ddev start`, `ddev composer install`, puis une base neuve :
@@ -53,15 +58,26 @@ Rôles : **Musicien**, **Archiviste**, **Administrateur** (plus les deux rôles 
    ddev mysql -e "TRUNCATE sessions"
    ddev export-db --file=../partotheque.sql.gz
    ```
-5. **Envoyer** sur l'hébergement : `config/`, `vendor/`, `web/`, `composer.json`, `composer.lock`
-   (vérifier que le fichier caché `web/.htaccess` est arrivé). Créer `private/` et `private/tmp/` à côté de
-   `web/`, accessibles en écriture par PHP (les sous-dossiers `partitions/` et `partage/` se créent seuls).
-   Puis `web/sites/default/settings.local.php` (réglages de production), le logo et le favicon dans
-   `web/sites/default/files/`.
+   Puis copier [`scripts/deploy-ftp.exemple.conf`](scripts/deploy-ftp.exemple.conf) en
+   `scripts/deploy-ftp.local.conf` (ignoré par git) : serveur FTP, identifiant, dossier du projet sur
+   l'hébergement (celui dont `web/` est la racine du sous-domaine). Le mot de passe est demandé à chaque envoi.
+5. **Envoyer** :
+   ```
+   scripts/deploy-ftp.sh installation --reglages ../prod/settings.local.php --dry-run   # liste, sans rien envoyer
+   scripts/deploy-ftp.sh installation --reglages ../prod/settings.local.php
+   ```
+   Le script envoie `config/`, `vendor/`, `web/`, `composer.json` et `composer.lock`, le fichier de réglages
+   sous le nom `web/sites/default/settings.local.php`, le logo et le favicon (premier niveau de
+   `web/sites/default/files/`), crée `private/tmp/` (les sous-dossiers `partitions/` et `partage/` se créent
+   seuls), puis met `settings.php` et `settings.local.php` en `444` et `web/sites/default` en `555` (sinon le
+   rapport d'état signale « Protection désactivée »). Il refuse un `vendor/` avec les outils de développement
+   et un fichier de réglages qui contient encore `A_REMPLIR`. Le premier envoi est long (environ
+   25 000 fichiers) ; relancé, il n'envoie que les fichiers différents (taille ou date).
+   Sans lftp, FileZilla fait la même chose à la main : mêmes dossiers, mêmes droits, `private/tmp/` à créer
+   (vérifier que le fichier caché `web/.htaccess` est arrivé).
 6. **Base** : importer `partotheque.sql.gz` dans la base de production (phpMyAdmin ou équivalent), puis
    supprimer ce fichier (il contient les comptes).
-7. **Droits** : `444` pour `web/sites/default/settings.php` et `settings.local.php`, `555` pour
-   `web/sites/default` (sinon le rapport d'état signale « Protection désactivée »).
+7. **Droits** : vérifier qu'ils sont posés (rapport d'état, étape 8) ; certains hébergeurs refusent `chmod` par FTP.
 8. **Vérifier**, en admin puis en navigation privée :
    - la page d'accueil affiche la connexion, avec le logo, le nom et la couleur ; `http://` renvoie vers `https://` ;
    - `/core/install.php` répond « Forbidden » (l'installeur est bloqué par `.htaccess`) ;
@@ -161,7 +177,7 @@ low_brass:
 - **`nom`** : le nom affiché aux musiciens, libre (changer de langue ou d'orthographe = changer `nom:`).
 - **`instruments`** : les instruments reconnus dans les noms de fichiers qui vont dans ce pupitre (clés
   ci-dessous). Un instrument absent de la liste est quand même repéré (le titre est bien coupé), mais le
-  pupitre reste à choisir à la main dans « À valider ».
+  pupitre reste à choisir à la main dans « Nouveaux PDF ».
 - **`ajouts`** : d'autres noms à reconnaître dans les noms de fichiers, propres à l'orchestre.
 - Le pupitre **`other`** (fourre-tout) est obligatoire et vient en dernier.
 
@@ -208,7 +224,7 @@ La liste complète est sur la page **Gestion > Instruments** du site et dans
   réinstallation. Un nom ajouté sur le site puis recopié dans le fichier n'est pas compté deux fois.
 
 Dans les deux cas : inutile d'écrire les pluriels en « s », les majuscules ou les accents ; un nom déjà
-reconnu dans un autre pupitre, écrit deux fois ou d'une seule lettre est refusé. Les partitions « À valider »
+reconnu dans un autre pupitre, écrit deux fois ou d'une seule lettre est refusé. Les partitions de « Nouveaux PDF »
 encore sans pupitre sont relues aussitôt ; les partitions déjà classées ne changent pas.
 
 ### Modifier ou créer un fichier
@@ -248,8 +264,8 @@ dans Configuration > Système > Cron depuis un planificateur externe.
 
 ### Place occupée
 Les PDF dans `private/partitions/`. Un zip téléchargé par un musicien est effacé dès la fin du téléchargement ;
-ceux des liens de partage (300 Mo au plus chacun) jusqu'à l'expiration du lien : la page Liens de partage
-affiche la place qu'ils occupent.
+ceux des liens de partage (300 Mo au plus chacun, 3 Go en tout) jusqu'à l'expiration du lien : la page Liens de
+partage affiche la place qu'ils occupent. Supprimer une partition supprime aussi les liens qui la contiennent.
 
 ---
 
@@ -265,12 +281,22 @@ Les deux scripts doivent répondre `OK`. Audits de sécurité à lancer aussi : 
 (avant `ddev composer install --no-dev`, qui retire les outils). Puis `ddev composer install --no-dev`.
 
 ### Envoi
-Mode maintenance → envoi FTP **sans** `private/`, `web/sites/default/settings.local.php`, `web/sites/default/files/`
-ni `.ddev/` → `/update.php` (crée les nouvelles tables, par ex. celle des liens de partage) → import de la
-configuration (Configuration > Développement > Synchronisation) → vider les caches → fin de maintenance.
-L'import et le vidage des caches appliquent la liste des pupitres : vérifier ensuite Gestion > Instruments.
-`settings.php` et `web/sites/default` sont en lecture seule : s'il faut renvoyer `settings.php`, rouvrir les
-droits (`755` pour le dossier, `644` pour le fichier) le temps de l'envoi, puis remettre `555` et `444`.
+1. Site en ligne : mode maintenance (Configuration > Développement > Maintenance).
+2. En local :
+   ```
+   scripts/deploy-ftp.sh mise-a-jour --dry-run   # ce qui sera envoyé et supprimé
+   scripts/deploy-ftp.sh mise-a-jour
+   ```
+   Le script envoie `config/`, `vendor/`, `web/`, `composer.json`, `composer.lock`, et supprime en ligne les
+   fichiers supprimés en local (modules retirés, anciennes versions). Il ne touche jamais à `private/` ni à
+   `web/sites/default/` (réglages, logo, fichiers envoyés). Si `settings.php` a changé : ajouter
+   `--avec-settings` (le script rouvre les droits le temps de l'envoi, puis remet `555` et `444`).
+3. `/update.php` (crée les nouvelles tables, par ex. celle des liens de partage), import de la configuration
+   (Configuration > Développement > Synchronisation), vider les caches, fin de la maintenance.
+   L'import et le vidage des caches appliquent la liste des pupitres : vérifier ensuite Gestion > Instruments.
+
+Sans lftp, FileZilla à la main : synchroniser les mêmes dossiers en excluant `private/` et `web/sites/default/`
+(Affichage > Filtres de noms de fichiers) ; FileZilla ne supprime pas en ligne ce qui a disparu en local.
 
 Après la première mise en ligne, **la base et `private/` de production sont la référence** : ne plus jamais les
 écraser avec la version locale. Seuls le code et la configuration descendent vers la production.

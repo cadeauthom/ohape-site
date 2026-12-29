@@ -30,6 +30,25 @@
   --hover: color-mix(in srgb, var(--couleur) 15%, #1f1c19);
   --ok: #7fd197;
   --error: #ff9c92;
+  /* Barre d'administration (module Navigation) en sombre. */
+  --drupal-admin-color-white: #1f1c19;
+  --drupal-admin-color-gray-020: #24211d;
+  --drupal-admin-color-gray-050: #2a2622;
+  --drupal-admin-color-gray-070: #312d28;
+  --drupal-admin-color-gray-100: #3a352f;
+  --drupal-admin-color-gray-200: #4a443d;
+  --drupal-admin-color-gray-300: #5e574f;
+  --drupal-admin-color-gray-400: #7a7268;
+  --drupal-admin-color-gray-500: #938a7f;
+  --drupal-admin-color-gray-600: #a69d92;
+  --drupal-admin-color-gray-700: #b5aca1;
+  --drupal-admin-color-gray-800: #d3cbc1;
+  --drupal-admin-color-gray-900: #e3dcd3;
+  --drupal-admin-color-gray-950: #f1ece6;
+  --drupal-admin-color-gray-990: #f8f4ef;
+  --drupal-admin-color-blue-050: #2a2622;
+  --drupal-admin-color-blue-070: #312d28;
+  --drupal-admin-color-blue-100: #3a352f;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
@@ -44,6 +63,24 @@
     --hover: color-mix(in srgb, var(--couleur) 15%, #1f1c19);
     --ok: #7fd197;
     --error: #ff9c92;
+    --drupal-admin-color-white: #1f1c19;
+    --drupal-admin-color-gray-020: #24211d;
+    --drupal-admin-color-gray-050: #2a2622;
+    --drupal-admin-color-gray-070: #312d28;
+    --drupal-admin-color-gray-100: #3a352f;
+    --drupal-admin-color-gray-200: #4a443d;
+    --drupal-admin-color-gray-300: #5e574f;
+    --drupal-admin-color-gray-400: #7a7268;
+    --drupal-admin-color-gray-500: #938a7f;
+    --drupal-admin-color-gray-600: #a69d92;
+    --drupal-admin-color-gray-700: #b5aca1;
+    --drupal-admin-color-gray-800: #d3cbc1;
+    --drupal-admin-color-gray-900: #e3dcd3;
+    --drupal-admin-color-gray-950: #f1ece6;
+    --drupal-admin-color-gray-990: #f8f4ef;
+    --drupal-admin-color-blue-050: #2a2622;
+    --drupal-admin-color-blue-070: #312d28;
+    --drupal-admin-color-blue-100: #3a352f;
   }
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -64,7 +101,10 @@ h1 { font-size: 1.4rem; line-height: 1.2; margin: 0 0 .75rem; }
 .site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.1rem; }
 .site-nav ul { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; list-style: none; margin: 0; padding: 0; }
 .site-nav a { display: inline-block; padding: .25rem 0; color: #eee; text-decoration: none; }
-.site-nav a:hover, .site-nav a.is-active { color: var(--couleur); text-decoration: underline; text-underline-offset: .3em; }
+.site-nav a:hover { color: var(--couleur); text-decoration: underline; text-underline-offset: .3em; }
+/* Onglet de la page ouverte. */
+.site-nav a.is-active { color: var(--couleur); font-weight: 600; box-shadow: inset 0 -3px 0 var(--couleur); }
+.pastille { display: inline-block; min-width: 1.4em; margin-left: .3em; padding: 0 .4em; border-radius: 1em; background: var(--couleur); color: var(--sur-couleur, #111); font-size: .8em; font-weight: 700; line-height: 1.4; text-align: center; }
 .theme-toggle { padding: .35rem .7rem; border: 1px solid #777; border-radius: 4px; background: none; color: #eee; font: inherit; font-size: .9rem; cursor: pointer; }
 .theme-toggle:hover { border-color: var(--couleur); color: var(--couleur); }
 
@@ -153,7 +193,7 @@ main ul:has(> li > a[data-drupal-link-system-path]) { display: flex; flex-wrap: 
 main .theme-toggle { border-color: var(--control); color: var(--text); }
 main .theme-toggle:hover { border-color: var(--link); color: var(--link); }
 .site-account div { display: flex; align-items: center; gap: 1.1rem; }
-.site-account a.vue--musicien { padding: .1rem .5rem; border-radius: .25rem; background: var(--couleur); color: var(--sur-couleur, #111); font-weight: 600; text-decoration: none; }
+.site-account a.vue--edition { padding: .1rem .5rem; border-radius: .25rem; background: var(--couleur); color: var(--sur-couleur, #111); font-weight: 600; text-decoration: none; }
 
 /* Œuvres choisies sans partition pour ce choix. */
 tr.rien td, table.rien td { color: var(--muted); font-style: italic; }
@@ -197,6 +237,8 @@ main form.validation .barre { max-width: none; }
 .validation td [data-nouveau] .form-item { margin-top: .25rem; }
 .validation td label { font-size: .85rem; font-weight: 400; color: var(--muted); }
 .validation td input[type="submit"] { min-height: 2rem; padding: .2rem .7rem; }
+.validation .groupe .proche { display: inline-flex; align-items: center; gap: .4rem; margin-left: 1rem; color: var(--muted); font-weight: 400; }
+.validation .groupe .proche .button { margin: 0; }
 .validation .groupe td { width: auto; padding-top: .6rem; border-bottom: 2px solid var(--line); background: var(--bg); }
 .validation .groupe label { margin: 0; font-size: 1rem; font-weight: 700; color: var(--text); }
 .validation .groupe span { font-weight: 400; color: var(--muted); }
@@ -252,7 +294,18 @@ main form.instruments .form-wrapper { max-width: none; }
 .programme .form-item { margin-bottom: .4rem; }
 
 /* Liens de partage. */
-.partages input[data-copier] { width: 100%; min-width: 14rem; font-family: ui-monospace, monospace; font-size: .8rem; cursor: copy; }
-.partages .copie { color: var(--muted); font-size: .85rem; }
+.partages table { table-layout: fixed; width: 100%; }
+.partages th.select-all { width: 2.5rem; }
+.partages th.col-qui { width: 18%; }
+.partages th.col-contenu { width: 11rem; }
+.partages th.col-cree { width: 6.5rem; }
+.partages th.col-expire { width: 9.5rem; }
+.partages th.col-nombre { width: 9rem; }
+.partages td { overflow-wrap: anywhere; }
+.partages .copier { display: flex; gap: .4rem; align-items: center; }
+.partages input[data-copier] { flex: 1; min-width: 0; font-family: ui-monospace, monospace; font-size: .8rem; cursor: copy; }
+.partages [data-copier-bouton] { flex: none; margin: 0; }
+.partages .form-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
+.partages .form-actions .form-item { margin: 0; }
 .partages tr.ferme td { color: var(--muted); }
 .partage form { margin: 1rem 0; }

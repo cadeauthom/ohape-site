@@ -23,9 +23,14 @@ final class Partages {
 
   public const DOSSIER = 'private://partage';
 
-  public const JOURS_MAX = 90;
+  public const JOURS_MAX = 15;
 
   public const TELECHARGEMENTS_MAX = 1000;
+
+  /**
+   * Place totale des zips de partage : 3 Go (l'hébergement est partagé avec le reste du site).
+   */
+  public const PLACE_MAX = 3221225472;
 
   public function __construct(
     private readonly Connection $database,
@@ -46,6 +51,10 @@ final class Partages {
     if (!$this->fileSystem->prepareDirectory($dossier, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS)) {
       return [NULL, 'Le dossier des liens de partage ne peut pas être créé.'];
     }
+    $occupe = $this->place();
+    if ($occupe >= self::PLACE_MAX) {
+      return [NULL, 'Les liens de partage occupent déjà toute la place prévue (3 Go) : supprimez-en dans « Liens de partage ».'];
+    }
     $jeton = Crypt::randomBytesBase64(32);
     $uri = self::DOSSIER . '/' . $jeton . '.zip';
     $chemin = $this->fileSystem->realpath($dossier) . '/' . $jeton . '.zip';
@@ -55,6 +64,10 @@ final class Partages {
         unlink($chemin);
       }
       return [NULL, $erreur];
+    }
+    if ($occupe + $taille > self::PLACE_MAX) {
+      unlink($chemin);
+      return [NULL, 'Ce zip dépasserait la place prévue pour les liens de partage (3 Go) : supprimez des liens dans « Liens de partage » ou partagez moins de partitions.'];
     }
     $maintenant = $this->time->getRequestTime();
     $this->database->insert(self::TABLE)->fields([
@@ -89,7 +102,42 @@ final class Partages {
       return NULL;
     }
     $lien = $this->database->select(self::TABLE, 'p')->fields('p')->condition('jeton', $jeton)->execute()->fetchObject();
-    return $lien && $this->ouvert($lien) ? $lien : NULL;
+    // La base compare sans tenir compte des majuscules : on revérifie à l'octet près.
+    return $lien && hash_equals((string) $lien->jeton, $jeton) && $this->ouvert($lien) ? $lien : NULL;
+  }
+
+  /**
+   * Place occupée par les zips, en octets.
+   */
+  public function place(): int {
+    return (int) array_sum($this->database->select(self::TABLE, 'p')->fields('p', ['taille'])->execute()->fetchCol());
+  }
+
+  /**
+   * Nouvelle date de fin : maintenant + $jours (15 au plus).
+   */
+  public function prolonger(array $ids, int $jours): int {
+    if (!$ids) {
+      return 0;
+    }
+    return (int) $this->database->update(self::TABLE)
+      ->fields(['expire' => $this->time->getRequestTime() + max(1, min(self::JOURS_MAX, $jours)) * 86400])
+      ->condition('id', $ids, 'IN')
+      ->execute();
+  }
+
+  /**
+   * Supprime les liens qui contiennent l'une de ces partitions (partition retirée du site).
+   */
+  public function retirerPartitions(array $mids): int {
+    $mids = array_flip(array_map(strval(...), $mids));
+    $ids = [];
+    foreach ($this->database->select(self::TABLE, 'p')->fields('p', ['id', 'partitions'])->execute()->fetchAllKeyed() as $id => $liste) {
+      if (array_intersect_key(array_flip(explode(',', (string) $liste)), $mids)) {
+        $ids[] = $id;
+      }
+    }
+    return $this->supprimer($ids);
   }
 
   public function ouvert(object $lien): bool {

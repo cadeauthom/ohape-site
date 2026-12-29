@@ -200,7 +200,7 @@ final class FormHooks {
     $form['#validate'][] = [self::class, 'checkPassword'];
     $account = $form_state->getFormObject()->getEntity();
     // Un ancien compte à plusieurs rôles garde le plus élevé.
-    $this->roleUnique($form, array_values(array_intersect(array_keys(self::ROLES), $account->getRoles()))[0] ?? NULL);
+    $this->roleUnique($form, array_values(array_intersect(array_keys(self::ROLES), $account->getRoles()))[0] ?? NULL, $account->hasRole('partage'));
     if ($account->id() == $this->currentUser->id()) {
       if (empty($form['account']['name']['#access'])) {
         $form['identifiant'] = [
@@ -261,8 +261,11 @@ final class FormHooks {
 
   /**
    * Un seul rôle par compte : chacun comprend les droits du précédent.
+   *
+   * Plus, pour un musicien, le rôle « partage » (créer des liens de partage),
+   * que l'archiviste et l'administrateur ont déjà.
    */
-  private function roleUnique(array &$form, ?string $default): void {
+  private function roleUnique(array &$form, ?string $default, bool $partage = FALSE): void {
     if (!isset($form['account']['roles'])) {
       return;
     }
@@ -278,6 +281,15 @@ final class FormHooks {
     foreach (self::ROLES as $id => $role) {
       $form['account']['roles'][$id]['#description'] = $role[1];
     }
+    $form['account']['partage'] = [
+      '#type' => 'checkbox',
+      '#title' => 'Peut créer des liens de partage',
+      '#description' => 'Envoyer un zip de partitions à une personne sans compte (chef invité, remplaçant…). Déjà compris pour l’archiviste et l’administrateur.',
+      '#default_value' => $partage,
+      '#access' => $form['account']['roles']['#access'],
+      '#weight' => ($form['account']['roles']['#weight'] ?? 0) + 0.1,
+      '#states' => ['visible' => [':input[name="roles"]' => ['value' => 'musicien']]],
+    ];
   }
 
   /**
@@ -286,7 +298,11 @@ final class FormHooks {
   public static function roleValue(array $element, FormStateInterface $form_state): void {
     $role = $form_state->getValue('roles');
     if (is_string($role) && $role !== '') {
-      $form_state->setValue('roles', [$role => $role]);
+      $roles = [$role => $role];
+      if ($role === 'musicien' && $form_state->getValue('partage')) {
+        $roles['partage'] = 'partage';
+      }
+      $form_state->setValue('roles', $roles);
     }
   }
 

@@ -1,21 +1,22 @@
 /**
- * Liens de partage : un clic sélectionne le lien et le copie.
+ * Liens de partage : « Copier » (ou un clic dans le lien) copie le lien.
  */
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('input[data-copier]').forEach((input) => {
-    const note = document.createElement('span');
-    note.className = 'copie';
-    note.setAttribute('role', 'status');
-    input.after(note);
-    input.addEventListener('click', async () => {
+    const bouton = input.parentElement.querySelector('[data-copier-bouton]');
+    const copier = async () => {
       input.select();
       try {
         await navigator.clipboard.writeText(input.value);
-        note.textContent = 'Copié';
-        setTimeout(() => { note.textContent = ''; }, 2000);
+        if (bouton) {
+          bouton.textContent = 'Copié';
+          setTimeout(() => { bouton.textContent = 'Copier'; }, 2000);
+        }
       } catch (e) {
         // Sans accès au presse-papiers : le lien reste sélectionné, à copier soi-même.
       }
-    });
+    };
+    input.addEventListener('click', copier);
+    bouton?.addEventListener('click', copier);
   });
 });

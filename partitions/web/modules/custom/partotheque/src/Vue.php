@@ -4,23 +4,32 @@ declare(strict_types=1);
 
 namespace Drupal\partotheque;
 
+use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Session\AccountInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
- * Vue « édition » ou « musicien » des archivistes et de l'administrateur.
+ * Vue « musicien » (par défaut) ou « édition » des archivistes et de l'administrateur.
  *
- * En vue musicien, ils voient les listes comme un musicien : œuvres cachées,
- * concerts désactivés et partitions à valider disparaissent, ainsi que les
- * liens de modification. Le choix est gardé dans la session.
+ * En vue musicien, ils voient les pages de consultation (liste des partitions,
+ * concerts, zip) comme un musicien : œuvres cachées, concerts désactivés et
+ * partitions à valider disparaissent, ainsi que les liens de modification.
+ * Les pages de gestion restent toujours en édition. Le passage en édition est
+ * gardé dans la session, jusqu'à la déconnexion.
  */
 final class Vue {
 
-  private const CLE = 'partotheque_vue_musicien';
+  private const CLE = 'partotheque_vue_edition';
+
+  /**
+   * Pages où la vue musicien s'applique.
+   */
+  public const CONSULTATION = ['view.partitions.page', 'partotheque.concerts', 'partotheque.zip'];
 
   public function __construct(
     private readonly AccountInterface $currentUser,
     private readonly RequestStack $requestStack,
+    private readonly RouteMatchInterface $routeMatch,
   ) {}
 
   /**
@@ -31,7 +40,7 @@ final class Vue {
   }
 
   /**
-   * Gère les partitions et n'a pas choisi la vue musicien.
+   * Gère les partitions et n'est pas en vue musicien.
    *
    * La vue musicien ne vaut que pour la personne connectée.
    */
@@ -44,20 +53,33 @@ final class Vue {
   }
 
   /**
-   * Vue musicien choisie (par un gestionnaire).
+   * Vue musicien en vigueur sur cette page (pour un gestionnaire).
    */
   public function musicien(): bool {
-    $session = $this->requestStack->getCurrentRequest()?->getSession();
-    return (bool) $session?->get(self::CLE, FALSE);
+    return $this->consultation() && !$this->choixEdition();
+  }
+
+  /**
+   * Page de consultation : le choix de vue y a un effet.
+   */
+  public function consultation(): bool {
+    return in_array($this->routeMatch->getRouteName(), self::CONSULTATION, TRUE);
+  }
+
+  /**
+   * Passage en édition choisi dans cette session.
+   */
+  public function choixEdition(): bool {
+    return (bool) $this->requestStack->getCurrentRequest()?->getSession()?->get(self::CLE, FALSE);
   }
 
   public function choisir(bool $musicien): void {
     $session = $this->requestStack->getCurrentRequest()?->getSession();
     if ($musicien) {
-      $session?->set(self::CLE, TRUE);
+      $session?->remove(self::CLE);
     }
     else {
-      $session?->remove(self::CLE);
+      $session?->set(self::CLE, TRUE);
     }
   }
 

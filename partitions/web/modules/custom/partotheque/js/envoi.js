@@ -80,7 +80,7 @@
       input.disabled = false;
       input.value = '';
       text.textContent = `${ok} ${ok > 1 ? 'fichiers envoyés' : 'fichier envoyé'}${failed ? `, ${failed} non ${failed > 1 ? 'ajoutés' : 'ajouté'} :` : '.'}`;
-      // Sans problème, on passe directement à la suite.
+      // Sans problème, la page se recharge : les partitions envoyées apparaissent dans le tableau.
       if (ok && !failed) window.location.assign(next.href);
       next.hidden = ok === 0;
     };

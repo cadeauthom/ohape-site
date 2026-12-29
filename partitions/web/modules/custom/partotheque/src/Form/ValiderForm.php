@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\partotheque\Form;
 
 use Drupal\Core\DependencyInjection\AutowireTrait;
+use Drupal\Core\DependencyInjection\ClassResolverInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\Core\Form\FormBase;
@@ -13,6 +14,8 @@ use Drupal\Core\Url;
 use Drupal\media\MediaInterface;
 use Drupal\node\NodeInterface;
 use Drupal\partotheque\Concerts;
+use Drupal\partotheque\Brouillons;
+use Drupal\partotheque\Controller\EnvoiController;
 use Drupal\partotheque\PupitreGuesser;
 use Drupal\partotheque\Titres;
 
@@ -35,6 +38,8 @@ final class ValiderForm extends FormBase {
     protected EntityTypeManagerInterface $entityTypeManager,
     protected FileUrlGeneratorInterface $fileUrlGenerator,
     protected Titres $titres,
+    protected Brouillons $brouillons,
+    protected ClassResolverInterface $classResolver,
   ) {}
 
   public function getFormId(): string {
@@ -43,6 +48,10 @@ final class ValiderForm extends FormBase {
 
   public function buildForm(array $form, FormStateInterface $form_state): array {
     $form['#cache']['max-age'] = 0;
+    // Envoi des PDF en haut de la page : ils apparaissent dans le tableau dessous.
+    $form['envoi'] = $this->classResolver->getInstanceFromDefinition(EnvoiController::class)->zone();
+    $form['envoi']['#access'] = $this->currentUser()->hasPermission('create partition media');
+    $form['envoi']['#weight'] = -100;
     // Le dossier n'est lu que sur demande.
     $form['dossier'] = [
       '#type' => 'link',
@@ -55,11 +64,7 @@ final class ValiderForm extends FormBase {
     ];
     $drafts = $this->drafts();
     if (!$drafts) {
-      $form['vide'] = [
-        '#type' => 'inline_template',
-        '#template' => '<p>Rien à valider pour le moment.</p><p><a class="button" href="{{ url }}">Envoyer des PDF</a></p>',
-        '#context' => ['url' => Url::fromRoute('partotheque.envoi')->toString()],
-      ];
+      $form['vide'] = ['#markup' => '<p>Rien à valider pour le moment.</p>'];
       return $form;
     }
     $total = count($drafts);
@@ -127,24 +132,99 @@ final class ValiderForm extends FormBase {
       ],
     ];
     $group = NULL;
+    $groupId = '';
     $counts = array_count_values(array_column($rows, 0));
+    $membres = [];
+    foreach ($rows as $id => [$value]) {
+      $membres[$value][] = $id;
+    }
+    $labels = array_column($rows, 1, 0);
     foreach ($rows as $id => [$value, $title]) {
       if ($value !== $group) {
         $group = $value;
         $form['lignes']["g$id"] = [
           '#attributes' => ['class' => ['groupe']],
           'titre' => [
-            '#type' => 'inline_template',
-            '#template' => '<label><input type="checkbox" data-cocher="{{ g }}"> {{ t }} <span>({{ n }})</span></label>',
-            '#context' => ['g' => "g$id", 't' => $title !== '' ? $title : 'Titre non reconnu', 'n' => $counts[$value]],
+            'etiquette' => [
+              '#type' => 'inline_template',
+              '#template' => '<label><input type="checkbox" data-cocher="{{ g }}"> {{ t }} <span>({{ n }})</span></label>',
+              '#context' => ['g' => "g$id", 't' => $title !== '' ? $title : 'Titre non reconnu', 'n' => $counts[$value]],
+            ],
             '#wrapper_attributes' => ['colspan' => 5],
           ],
         ];
+        // Nouveau titre très proche d'une œuvre ou d'un autre nouveau titre : même œuvre ?
+        if (str_starts_with($value, 't:') && $cible = $this->proche($value, $title, $existing, $labels, $counts)) {
+          $form['lignes']["g$id"]['titre']['proche'] = [
+            '#type' => 'container',
+            '#attributes' => ['class' => ['proche']],
+            'texte' => ['#plain_text' => 'Même œuvre que « ' . $cible[1] . ' » ? '],
+            'rattacher' => [
+              '#type' => 'submit',
+              '#value' => 'Rattacher',
+              '#name' => 'rattacher_' . $id,
+              '#attributes' => ['class' => ['button--small'], 'aria-label' => 'Rattacher ces partitions à « ' . $cible[1] . ' »'],
+              '#limit_validation_errors' => [],
+              '#submit' => ['::rattacher'],
+              '#groupe' => $membres[$value],
+              '#cible' => $cible[0],
+            ],
+          ];
+        }
         $groupId = "g$id";
       }
       $form['lignes'][$id] = $this->row($drafts[$id], $value, $titles, $pupitres) + ['#attributes' => ['data-ligne' => $groupId]];
     }
     return $form;
+  }
+
+  /**
+   * Œuvre existante, ou nouveau titre plus fréquent, proche de ce titre : [valeur, libellé].
+   */
+  private function proche(string $value, string $title, array $existing, array $labels, array $counts): ?array {
+    foreach ($existing as $cle => $nom) {
+      if (PupitreGuesser::proches($title, $nom)) {
+        return [$cle, $nom];
+      }
+    }
+    foreach ($labels as $cle => $nom) {
+      // Vers le groupe le plus fourni (à égalité, le premier par ordre alphabétique) : une seule proposition par paire.
+      $avant = ($counts[$cle] <=> $counts[$value]) ?: strnatcasecmp($title, $nom);
+      if ($cle !== $value && str_starts_with((string) $cle, 't:') && $avant > 0 && PupitreGuesser::proches($title, $nom)) {
+        return [$cle, $nom];
+      }
+    }
+    return NULL;
+  }
+
+  /**
+   * « Rattacher » : les partitions du groupe prennent l'œuvre ou le titre proposé.
+   */
+  public function rattacher(array &$form, FormStateInterface $form_state): void {
+    $trigger = $form_state->getTriggeringElement();
+    $cible = (string) ($trigger['#cible'] ?? '');
+    $drafts = $this->drafts();
+    $oeuvre = str_starts_with($cible, 'o:') ? $this->entityTypeManager->getStorage('node')->load(substr($cible, 2)) : NULL;
+    $n = 0;
+    foreach ((array) ($trigger['#groupe'] ?? []) as $id) {
+      $media = $drafts[$id] ?? NULL;
+      // Une partition déjà publiée garde son œuvre jusqu'à la validation.
+      if (!$media || $media->isPublished()) {
+        continue;
+      }
+      if ($oeuvre) {
+        $media->set('field_oeuvre', $oeuvre)->set('field_titre_propose', NULL);
+      }
+      elseif (str_starts_with($cible, 't:')) {
+        $media->set('field_oeuvre', NULL)->set('field_titre_propose', mb_substr(substr($cible, 2), 0, 255));
+      }
+      else {
+        continue;
+      }
+      $media->save();
+      $n++;
+    }
+    $this->messenger()->addStatus($this->formatPlural($n, '1 partition rattachée.', '@count partitions rattachées.') . ' Elles restent à valider.');
   }
 
   private function row(MediaInterface $media, string $title, array $titles, array $pupitres): array {
@@ -309,10 +389,7 @@ final class ValiderForm extends FormBase {
    * @return \Drupal\media\MediaInterface[]
    */
   private function drafts(): array {
-    $storage = $this->entityTypeManager->getStorage('media');
-    $query = $storage->getQuery()->accessCheck(FALSE)->condition('bundle', 'partition')->sort('mid');
-    $query->condition($query->orConditionGroup()->condition('status', 0)->notExists('field_pupitres'));
-    return $storage->loadMultiple($query->execute());
+    return $this->entityTypeManager->getStorage('media')->loadMultiple($this->brouillons->ids());
   }
 
 }

@@ -38,6 +38,14 @@ document.addEventListener('DOMContentLoaded', () => {
     all.checked = chosen === boxes.length;
     all.indeterminate = chosen > 0 && chosen < boxes.length;
   };
+  // Les boutons qui ouvrent une page (GET) n'emportent pas le jeton du zip dans l'adresse.
+  const jeton = form.querySelector('input[name="jeton"]');
+  form.addEventListener('submit', (event) => {
+    if (jeton && event.submitter?.getAttribute('formmethod') === 'get') {
+      jeton.disabled = true;
+      setTimeout(() => { jeton.disabled = false; });
+    }
+  });
   boxes.forEach((box) => box.addEventListener('change', refresh));
   // Le navigateur peut rétablir les cases après un retour en arrière.
   window.addEventListener('pageshow', refresh);

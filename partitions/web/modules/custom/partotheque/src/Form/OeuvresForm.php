@@ -37,29 +37,30 @@ final class OeuvresForm extends FormBase {
     $form['#attached']['library'][] = 'partotheque/tri';
     $form['titre'] = ['#markup' => '<h2 id="oeuvres">Toutes les œuvres (' . count($oeuvres) . ')</h2>'];
 
+    // Une ligne de boutons, comme la barre de la liste des partitions.
+    $bouton = static fn(string $action, string $libelle, string $type = 'secondary') => [
+      '#type' => 'submit',
+      '#value' => $libelle,
+      '#name' => $action,
+      '#button_type' => $type,
+      '#attributes' => ['data-oeuvres-bouton' => $libelle],
+    ];
     $form['barre'] = [
       '#type' => 'container',
-      '#attributes' => ['class' => ['barre', 'barre--oeuvres']],
-      'action' => [
-        '#type' => 'select',
-        '#title' => 'Pour les œuvres cochées',
-        '#options' => [
-          'ajouter' => 'Ajouter au concert',
-          'retirer' => 'Retirer du concert',
-          'visible' => 'Rendre visible sans concert',
-          'cacher' => 'Cacher (visible seulement par les concerts)',
-        ],
-        '#empty_option' => '– Choisir –',
-      ],
+      '#attributes' => ['class' => ['zip', 'barre--oeuvres']],
       'concert' => [
         '#type' => 'select',
         '#title' => 'Concert',
         '#options' => $this->concerts->options(TRUE),
         '#empty_option' => '– Concert –',
-        '#states' => ['visible' => [':input[name="action"]' => [['value' => 'ajouter'], ['value' => 'retirer']]]],
       ],
-      'appliquer' => ['#type' => 'submit', '#value' => 'Appliquer'],
+      'ajouter' => $bouton('ajouter', 'Ajouter au concert'),
+      'retirer' => $bouton('retirer', 'Retirer du concert'),
+      'visible' => $bouton('visible', 'Rendre visible sans concert'),
+      'cacher' => $bouton('cacher', 'Cacher'),
+      'note' => ['#markup' => '<span data-oeuvres-note role="status"></span>'],
     ];
+    $form['#attached']['library'][] = 'partotheque/oeuvres';
 
     $options = [];
     foreach ($oeuvres as $id => $oeuvre) {
@@ -110,17 +111,22 @@ final class OeuvresForm extends FormBase {
     if (!array_filter((array) $form_state->getValue('oeuvres'))) {
       $form_state->setErrorByName('oeuvres', 'Cochez au moins une œuvre.');
     }
-    $action = (string) $form_state->getValue('action');
+    $action = self::action($form_state);
     if ($action === '') {
-      $form_state->setErrorByName('action', 'Choisissez quoi faire des œuvres cochées.');
+      $form_state->setErrorByName('oeuvres', 'Choisissez quoi faire des œuvres cochées.');
     }
     elseif (in_array($action, ['ajouter', 'retirer'], TRUE) && (string) $form_state->getValue('concert') === '') {
       $form_state->setErrorByName('concert', 'Choisissez le concert.');
     }
   }
 
+  private static function action(FormStateInterface $form_state): string {
+    $action = (string) ($form_state->getTriggeringElement()['#name'] ?? '');
+    return in_array($action, ['ajouter', 'retirer', 'visible', 'cacher'], TRUE) ? $action : '';
+  }
+
   public function submitForm(array &$form, FormStateInterface $form_state): void {
-    $action = (string) $form_state->getValue('action');
+    $action = self::action($form_state);
     $concert = (string) $form_state->getValue('concert');
     $ids = array_keys(array_filter((array) $form_state->getValue('oeuvres')));
     $oeuvres = $this->titres->oeuvres();

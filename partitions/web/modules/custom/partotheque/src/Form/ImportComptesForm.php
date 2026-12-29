@@ -36,8 +36,8 @@ final class ImportComptesForm extends FormBase {
       $form['format'] = $this->format();
       $form['fichier'] = [
         '#type' => 'file',
-        '#title' => 'Fichier CSV',
-        '#attributes' => ['accept' => '.csv,.txt,text/csv,text/plain'],
+        '#title' => 'Fichier',
+        '#description' => 'Classeur (.xlsx, .ods : première feuille), CSV ou texte.',
       ];
       $form['liste'] = [
         '#type' => 'textarea',
@@ -115,7 +115,7 @@ Marie;Martin;marie.martin@exemple.fr
 Jean-Pierre;Le Gall;jp.legall@exemple.fr
 Zoé;de la Tour;zoe@exemple.fr</pre>
   <ul>
-    <li><strong>Fichier :</strong> CSV ou texte (.csv, .txt), {{ max }} personnes au maximum. Un classeur .xlsx ou .ods n’est pas lu : dans le tableur, faites « Enregistrer sous », puis CSV.</li>
+    <li><strong>Fichier :</strong> classeur Excel ou LibreOffice (.xlsx, .ods : la première feuille), CSV ou texte, {{ max }} personnes au maximum.</li>
     <li><strong>Copier-coller :</strong> sélectionnez les trois colonnes dans le tableur et collez-les. Le format « Marie Martin marie.martin@exemple.fr » marche aussi.</li>
     <li><strong>Séparateur :</strong> point-virgule, virgule ou tabulation.</li>
     <li><strong>Ligne de titres :</strong> facultative. Avec les titres « Prénom » et « Nom », les colonnes peuvent être dans n’importe quel ordre et les autres colonnes sont ignorées.</li>
@@ -150,12 +150,25 @@ TWIG,
         $form_state->setErrorByName('fichier', 'Ce fichier est vide, trop lourd (1 Mo au maximum) ou n’a pas été reçu.');
         return;
       }
-      // Classeurs Excel et LibreOffice : ce ne sont pas des fichiers texte.
-      if (str_starts_with($content, 'PK') || str_starts_with($content, "\xD0\xCF\x11\xE0")) {
-        $form_state->setErrorByName('fichier', 'C’est un classeur, pas un CSV. Dans le tableur, faites « Enregistrer sous » et choisissez CSV, ou copiez-collez les trois colonnes ci-dessous.');
+      if (str_starts_with($content, 'PK')) {
+        $content = Comptes::classeur($file->getPathname());
+        if ($content === NULL) {
+          $form_state->setErrorByName('fichier', 'Ce fichier compressé n’est pas un classeur lisible (.xlsx ou .ods). Copiez-collez plutôt les trois colonnes ci-dessous.');
+          return;
+        }
+      }
+      // Ancien format Excel (.xls) : binaire, illisible ici.
+      elseif (str_starts_with($content, "\xD0\xCF\x11\xE0")) {
+        $form_state->setErrorByName('fichier', 'Ancien format Excel (.xls) : enregistrez-le en .xlsx, ou copiez-collez les trois colonnes ci-dessous.');
         return;
       }
-      $form_state->setValue('liste', Comptes::texte($content));
+      $content = Comptes::texte($content);
+      // PDF, image… : des octets de contrôle qu'aucun texte ne contient.
+      if (preg_match('/[\x00-\x08\x0E-\x1F]/', $content)) {
+        $form_state->setErrorByName('fichier', 'Ce fichier n’est ni un classeur (.xlsx, .ods) ni du texte (.csv, .txt).');
+        return;
+      }
+      $form_state->setValue('liste', $content);
     }
     if (trim((string) $form_state->getValue('liste')) === '') {
       $form_state->setErrorByName('liste', 'Choisissez un fichier ou collez une liste.');

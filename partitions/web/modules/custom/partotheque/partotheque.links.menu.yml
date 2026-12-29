@@ -9,13 +9,9 @@ partotheque.concerts:
   menu_name: main
   route_name: partotheque.concerts
   weight: 2
-partotheque.envoyer:
-  title: 'Envoyer des PDF'
-  menu_name: main
-  route_name: partotheque.envoi
-  weight: 3
+# Pastille : nombre de partitions à valider (MenuHooks).
 partotheque.verifier:
-  title: 'À valider'
+  title: 'Nouveaux PDF'
   menu_name: main
   route_name: partotheque.valider
   weight: 4

@@ -4,7 +4,8 @@
 document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('comptes');
   if (!form) return;
-  const button = form.querySelector('[data-comptes-bouton]');
+  // Un bouton par action, comme la barre de la liste des partitions.
+  const buttons = [...form.querySelectorAll('[data-comptes-bouton]')];
   const note = form.querySelector('[data-comptes-note]');
   const boxes = [...document.querySelectorAll('input[name="ids[]"][form="comptes"]')];
   // « Tout cocher », dans le titre de la première colonne.
@@ -14,8 +15,10 @@ document.addEventListener('DOMContentLoaded', () => {
   boxes[0]?.closest('table')?.querySelector('thead th')?.prepend(all);
   const refresh = () => {
     const chosen = boxes.filter((box) => box.checked).length;
-    button.disabled = !chosen;
-    button.value = chosen ? `Appliquer (${chosen})` : 'Appliquer';
+    buttons.forEach((button) => {
+      button.disabled = !chosen;
+      button.textContent = chosen ? `${button.dataset.comptesBouton} (${chosen})` : button.dataset.comptesBouton;
+    });
     note.textContent = chosen ? '' : 'Cochez des comptes dans la liste.';
     all.checked = chosen > 0 && chosen === boxes.length;
     all.indeterminate = chosen > 0 && chosen < boxes.length;

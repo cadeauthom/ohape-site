@@ -25,6 +25,21 @@ final class Brouillons {
     private readonly FileSystemInterface $fileSystem,
   ) {}
 
+  /**
+   * Partitions à valider : non publiées, ou sans pupitre.
+   *
+   * @return int[]
+   */
+  public function ids(): array {
+    $query = $this->entityTypeManager->getStorage('media')->getQuery()->accessCheck(FALSE)->condition('bundle', 'partition')->sort('mid');
+    $query->condition($query->orConditionGroup()->condition('status', 0)->notExists('field_pupitres'));
+    return array_map(intval(...), array_values($query->execute()));
+  }
+
+  public function nombre(): int {
+    return count($this->ids());
+  }
+
   public function creer(FileInterface $file): MediaInterface {
     $read = $this->instruments->lire($file->getFilename());
     $oeuvre = $this->titres->find($read['titre']);
@@ -97,7 +112,7 @@ final class Brouillons {
       !mb_check_encoding($uri, 'UTF-8') => 'nom illisible, à renommer sans accents',
       self::enCours($uri) => 'envoi en cours, réessayez dans un instant',
       !self::pdf($uri) => 'ce n’est pas un PDF',
-      $this->existe($this->fileSystem->basename($uri), $uri) => 'déjà dans la partothèque',
+      $this->existe(basename($uri), $uri) => 'déjà dans la partothèque',
       default => NULL,
     };
   }

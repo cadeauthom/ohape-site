@@ -42,16 +42,17 @@ final class CompteBlock extends BlockBase implements ContainerFactoryPluginInter
       return $build;
     }
     $vue = NULL;
-    if (Vue::gestionnaire($user)) {
+    // Le choix de vue n'a d'effet que sur les pages de consultation.
+    if (Vue::gestionnaire($user) && $this->vue->consultation()) {
       $musicien = $this->vue->musicien();
       $vue = [
         '#type' => 'link',
-        '#title' => $musicien ? 'Vue musicien : revenir à l’édition' : 'Vue musicien',
+        '#title' => $musicien ? 'Passer en édition' : 'Édition : revenir à la vue musicien',
         // Retour sur la même page.
         '#url' => Url::fromRoute('partotheque.vue', ['mode' => $musicien ? 'edition' : 'musicien'], ['query' => $this->destination->getAsArray()]),
         '#attributes' => [
-          'class' => $musicien ? ['vue', 'vue--musicien'] : ['vue'],
-          'title' => $musicien ? 'Vous voyez le site comme un musicien' : 'Voir le site comme un musicien',
+          'class' => $musicien ? ['vue'] : ['vue', 'vue--edition'],
+          'title' => $musicien ? 'Vous voyez la liste comme un musicien. En édition : œuvres cachées, partitions à valider, liens Modifier.' : 'Vous voyez tout, avec les liens de modification',
         ],
       ];
     }

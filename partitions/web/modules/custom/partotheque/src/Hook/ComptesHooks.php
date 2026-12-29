@@ -39,7 +39,7 @@ final class ComptesHooks {
     }
     $variables['attachment_before'] = [
       '#type' => 'inline_template',
-      '#template' => '<form id="comptes" class="barre barre--comptes" method="get" action="{{ url }}"><label>Pour les comptes cochés <select name="action">{% for cle, libelle in actions %}<option value="{{ cle }}">{{ libelle }}</option>{% endfor %}</select></label><input type="submit" class="button--secondary" value="Appliquer" data-comptes-bouton><span data-comptes-note role="status"></span></form>',
+      '#template' => '<form id="comptes" class="zip" method="get" action="{{ url }}">{% for cle, libelle in actions %}<button type="submit" name="action" value="{{ cle }}" class="button {{ cle == "supprimer" ? "button--danger" : "button--secondary" }}" data-comptes-bouton="{{ libelle }}">{{ libelle }}</button>{% endfor %}<span data-comptes-note role="status"></span></form>',
       '#context' => [
         'url' => Url::fromRoute('partotheque.comptes_action')->toString(),
         'actions' => ComptesActionForm::ACTIONS,

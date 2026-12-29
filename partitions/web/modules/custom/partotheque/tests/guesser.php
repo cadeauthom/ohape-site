@@ -78,6 +78,12 @@ $cases = [
   'Clarinettes 1 & 2.pdf' => ['', 'Clarinettes 1 & 2', $C], 'Trp2.pdf' => ['', 'Trp2', ['trumpets']],
   // Instrument suivi d'indications, tirets collés : le titre est à la fin.
   '0343-Bass Flut-cb-1-Arpege.pdf' => ['Arpege', 'Bass Flut-cb-1', ['flutes']],
+  '10-OVER_THE_RAINBOW-VOCAL_PIANO.pdf' => ['OVER THE RAINBOW', 'VOCAL PIANO', ['other', 'piano']],
+  '9-BEAUTY_AND_THE_BEAST-PERCUSSIONS.pdf' => ['BEAUTY AND THE BEAST', 'PERCUSSIONS', ['percussion']],
+  '10a-BEAUTY_AND_THE_BEAST-ELECTRIC_BASS.pdf' => ['BEAUTY AND THE BEAST', 'ELECTRIC BASS', ['low_brass']],
+  '10c-BEAUTY_AND_THE_BEAST-FLUGEL-HORN1_2.pdf' => ['BEAUTY AND THE BEAST', 'FLUGELHORN1 2', ['trumpets']],
+  '10_Marche slave - Tuba.pdf' => ['Marche slave', 'Tuba', ['low_brass']],
+  '76 Trombones - Tuba.pdf' => ['76 Trombones', 'Tuba', ['low_brass']],
   'Arpege - Bass Flute.pdf' => ['Arpege', 'Bass Flute', ['flutes']], 'Arpege - Alto Flute 2.pdf' => ['Arpege', 'Alto Flute 2', ['flutes']],
   'Arpege - Flûte + cb.pdf' => ['Arpege', 'Flûte + cb', ['flutes', 'low_brass']],
   'Arpege - Choeur.pdf' => ['Arpege', 'Choeur', ['other']], 'Arpege - Chorale.pdf' => ['Arpege', 'Chorale', ['other']],

@@ -34,3 +34,6 @@
 # Informations propres à l'orchestre (adresses, comptes) : jamais versionnées
 CLAUDE.local.md
 *.local.md
+
+# Réglages du script de déploiement FTP (hôte, utilisateur)
+*.local.conf

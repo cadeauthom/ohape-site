@@ -2,14 +2,13 @@ partotheque.envoi:
   path: '/gestion/envoyer'
   defaults:
     _controller: '\Drupal\partotheque\Controller\EnvoiController::page'
-    _title: 'Envoyer des partitions'
   requirements:
     _permission: 'create partition media+create oeuvre content+edit any oeuvre content'
 partotheque.valider:
   path: '/gestion/valider'
   defaults:
     _form: '\Drupal\partotheque\Form\ValiderForm'
-    _title: 'Partitions à valider'
+    _title: 'Nouveaux PDF'
   requirements:
     _permission: 'edit any partition media+create oeuvre content+edit any oeuvre content+create terms in concert'
 partotheque.dossier:

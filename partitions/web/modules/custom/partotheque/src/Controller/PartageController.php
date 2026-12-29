@@ -37,7 +37,7 @@ final class PartageController implements ContainerInjectionInterface {
     }
     return [
       '#type' => 'inline_template',
-      '#template' => '<div class="partage"><p>{% if orchestre %}L’orchestre {{ orchestre }} vous partage{% else %}On vous partage{% endif %} {{ n }} partition(s) dans un fichier zip ({{ taille }}).</p><form method="post" action="{{ action }}"><input type="submit" class="button button--primary" value="Télécharger le zip"></form><p class="description">Lien valable jusqu’au {{ fin }}, encore {{ reste }} téléchargement(s).</p></div>',
+      '#template' => '<div class="partage"><p>{% if orchestre %}L’orchestre {{ orchestre }} vous partage{% else %}On vous partage{% endif %} {{ n }} partition(s) dans un fichier zip ({{ taille }}).</p><form method="post" action="{{ action }}"><input type="submit" class="button button--primary" value="Télécharger le zip"></form><p class="description">Lien valable jusqu’au {{ fin }}, encore {{ reste }} téléchargement(s).</p><p class="description">Vos données : ce lien ne demande aucun compte et ne dépose aucun cookie. Le site ne garde rien de votre visite, seulement le nombre de téléchargements de ce lien et de chaque partition. L’hébergeur{% if hebergeur %}, {{ hebergeur }},{% endif %} conserve ses propres journaux techniques, comme la loi l’y oblige.</p></div>',
       '#context' => [
         'orchestre' => Identite::orchestre(),
         'n' => $lien->nombre,
@@ -45,6 +45,7 @@ final class PartageController implements ContainerInjectionInterface {
         'action' => Url::fromRoute('partotheque.partage_zip', ['jeton' => $jeton])->toString(),
         'fin' => $this->dateFormatter->format((int) $lien->expire, 'custom', 'd/m/Y à H:i'),
         'reste' => $lien->max - $lien->telechargements,
+        'hebergeur' => Identite::hebergeur(),
       ],
       '#cache' => ['max-age' => 0],
     ];

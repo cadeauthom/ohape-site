@@ -19,6 +19,7 @@ use Drupal\partotheque\Brouillons;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -39,7 +40,17 @@ final class EnvoiController implements ContainerInjectionInterface {
     private readonly CsrfTokenGenerator $csrfToken,
   ) {}
 
-  public function page(): array {
+  /**
+   * Ancienne page « Envoyer des PDF » : l'envoi est maintenant en haut de « À valider ».
+   */
+  public function page(): RedirectResponse {
+    return new RedirectResponse(Url::fromRoute('partotheque.valider')->toString(), 301);
+  }
+
+  /**
+   * Zone d'envoi, affichée en haut de la page des nouveaux PDF.
+   */
+  public function zone(): array {
     $size = Environment::getUploadMaxSize();
     return [
       '#type' => 'inline_template',
@@ -48,12 +59,12 @@ final class EnvoiController implements ContainerInjectionInterface {
   <p>Le titre et l’instrument sont lus dans le nom du fichier, par exemple « Marche slave - Clarinette 1.pdf ». Rien n’est visible par les musiciens avant validation.</p>
   <label for="envoi-fichiers">Fichiers PDF</label>
   <input type="file" id="envoi-fichiers" multiple accept=".pdf,application/pdf" aria-describedby="envoi-aide">
-  <p class="description" id="envoi-aide">{{ size }} au maximum par fichier. Vous pouvez aussi les glisser ici.</p>
+  <p class="description" id="envoi-aide">Glissez les fichiers ici ou choisissez-les ({{ size }} au maximum par fichier). Le titre et l’instrument sont lus dans le nom du fichier, par exemple « Marche slave - Clarinette 1.pdf ». Rien n’est visible par les musiciens avant validation.</p>
   <div data-envoi-suivi hidden>
     <progress value="0" max="1" aria-label="Avancement"></progress>
     <p role="status" data-envoi-texte></p>
     <ul data-envoi-erreurs></ul>
-    <a class="button" href="{{ valider }}" data-envoi-suite hidden>Continuer vers la validation</a>
+    <a class="button" href="{{ valider }}" data-envoi-suite hidden>Afficher les partitions envoyées</a>
   </div>
   <noscript><p>L’envoi demande JavaScript : activez-le dans votre navigateur.</p></noscript>
 </div>

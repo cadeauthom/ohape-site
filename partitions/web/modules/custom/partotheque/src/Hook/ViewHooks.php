@@ -202,7 +202,7 @@ final class ViewHooks {
         'max' => ZipController::MAX,
         'modifier' => $this->gere() ? Url::fromRoute('partotheque.modifier')->toString() : NULL,
         'supprimer' => $this->gere() && $this->currentUser->hasPermission('delete any partition media') ? Url::fromRoute('partotheque.supprimer')->toString() : NULL,
-        'partager' => $this->gere() && $this->currentUser->hasPermission('share partitions') ? Url::fromRoute('partotheque.partage_creer')->toString() : NULL,
+        'partager' => $this->currentUser->hasPermission('share partitions') ? Url::fromRoute('partotheque.partage_creer')->toString() : NULL,
         'retour' => $this->retour(),
         'ids' => implode(',', $ids),
       ],

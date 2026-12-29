@@ -54,7 +54,7 @@ final class PartageForm extends FormBase {
     ksort($oeuvres, SORT_NATURAL | SORT_FLAG_CASE);
     $form['resume'] = [
       '#type' => 'inline_template',
-      '#template' => '<p>{{ n }} partition(s), {{ taille }}. Le zip est fabriqué maintenant : les partitions modifiées ou supprimées ensuite ne changent pas ce lien.</p><details><summary>Contenu</summary><ul>{% for titre, noms in oeuvres %}<li><strong>{{ titre ?: "Sans titre" }}</strong> : {{ noms|join(", ") }}</li>{% endfor %}</ul></details>',
+      '#template' => '<p>{{ n }} partition(s), {{ taille }}. Le zip est fabriqué maintenant : une partition modifiée ensuite ne change pas ce lien ; une partition supprimée du site supprime le lien.</p><details><summary>Contenu</summary><ul>{% for titre, noms in oeuvres %}<li><strong>{{ titre ?: "Sans titre" }}</strong> : {{ noms|join(", ") }}</li>{% endfor %}</ul></details>',
       '#context' => ['n' => count($medias), 'taille' => ByteSizeMarkup::create($taille), 'oeuvres' => $oeuvres],
     ];
     $form['ids'] = ['#type' => 'hidden', '#value' => implode(',', array_keys($medias))];

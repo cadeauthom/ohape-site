@@ -29,6 +29,9 @@ plage:
 partages:
   js:
     js/partages.js: {}
+oeuvres:
+  js:
+    js/oeuvres.js: {}
 comptes:
   js:
     js/comptes.js: {}

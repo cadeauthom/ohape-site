@@ -45,7 +45,7 @@ final class PupitreGuesser {
     'viola' => 'alto, viola',
     'cello' => 'violoncelle, cello',
     'guitar' => 'guitare, guitar',
-    'voice' => 'chœur, choeur, chorale, chorus, chor, choir, voix',
+    'voice' => 'chœur, choeur, chorale, chorus, chor, choir, voix, vocal',
     'extra_parts' => 'parties additionnelles, parties supplémentaires, additional parts, extra parts',
   ];
 
@@ -82,7 +82,7 @@ final class PupitreGuesser {
     ['violin', 'violons?|violins?'],
     ['viola', 'violas?|altos?'],
     ['guitar', 'guitares?|guitars?'],
-    ['voice', 'chours?|choeurs?|chorales?|chorus|chor|choirs?|voix'],
+    ['voice', 'chours?|choeurs?|chorales?|chorus|chor|choirs?|voix|vocal(?:es?|s)?'],
     ['extra_parts', 'parties? (?:additionnelles?|supplementaires?)|(?:additional|extra) parts?'],
   ];
 
@@ -227,6 +227,34 @@ final class PupitreGuesser {
   /**
    * Instrument ajouté, comme il sera cherché : « Accordéons » → « accordeon ».
    */
+  /**
+   * Titre réduit pour repérer deux écritures d'une même œuvre : sans accents,
+   * numéros, articles ni ponctuation (« 10 - La Marche Slave » → « marcheslave »).
+   */
+  public static function cleProche(string $title): string {
+    $mots = preg_split('/[^a-z0-9]+/', self::fold($title), -1, PREG_SPLIT_NO_EMPTY);
+    $vides = ['l', 'le', 'la', 'les', 'de', 'du', 'des', 'd', 'un', 'une', 'et', 'the', 'a', 'an', 'of', 'and', 'op', 'no', 'n'];
+    return implode('', array_filter($mots, static fn($mot) => !ctype_digit($mot) && !in_array($mot, $vides, TRUE)));
+  }
+
+  /**
+   * Titres proches : même clé, l'un contient l'autre, ou une ou deux lettres d'écart.
+   */
+  public static function proches(string $a, string $b): bool {
+    [$a, $b] = [self::cleProche($a), self::cleProche($b)];
+    if ($a === '' || $b === '') {
+      return FALSE;
+    }
+    if ($a === $b) {
+      return TRUE;
+    }
+    [$court, $long] = strlen($a) <= strlen($b) ? [$a, $b] : [$b, $a];
+    if (strlen($court) >= 6 && str_contains($long, $court) && strlen($court) / strlen($long) >= .6) {
+      return TRUE;
+    }
+    return strlen($court) >= 5 && strlen($long) <= 255 && levenshtein($a, $b) <= max(1, intdiv(strlen($long), 8));
+  }
+
   public static function mot(string $mot): string {
     $mot = trim(preg_replace('/[^a-z]+/', ' ', self::fold($mot)));
     return preg_replace('/(?<=[a-z]{2})s\b/', '', $mot);
@@ -338,8 +366,11 @@ final class PupitreGuesser {
     $name = preg_replace('/\.pdf$/i', '', $filename);
     // Forme composée : les noms venant de macOS sont décomposés.
     $name = \Normalizer::normalize($name, \Normalizer::FORM_C) ?: $name;
-    // Format du papier, et numéro de classement devant le titre (« 0486 »).
-    $name = preg_replace(['/[ _-]+A[345]$/i', '/^0\d+[ _-]+(?=\pL)/u'], '', $name);
+    // Format du papier, et numéro de classement devant le titre : « 0486 »,
+    // « 10-Over the rainbow ». « 76 Trombones » et « 1812 - Tuba » restent.
+    $name = preg_replace(['/[ _-]+A[345]$/i', '/^0\d+[ _-]+(?=\pL)/u', '/^\d{1,4}[a-z]?[_-](?=\pL)/u'], '', $name);
+    // « Flugel-Horn » est un seul instrument : le tiret n'y sépare rien.
+    $name = preg_replace('/(?<!\pL)(flugel)[ _-](horn)/iu', '$1$2', $name);
     // « SiB » est une note, pas deux mots.
     $name = preg_replace('/(?<!\pL)(Si|Mi|La|R[ée])B(?!\pL)/u', '$1b', $name);
     // Drupal remplace « & » par « _ » à l'envoi : « 1 _ 2 » était « 1 & 2 ».

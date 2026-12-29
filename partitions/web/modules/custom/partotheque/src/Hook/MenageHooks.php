@@ -13,6 +13,7 @@ use Drupal\file\FileUsage\FileUsageInterface;
 use Drupal\media\MediaInterface;
 use Drupal\node\NodeInterface;
 use Drupal\partotheque\Concerts;
+use Drupal\partotheque\Partages;
 use Drupal\partotheque\Telechargements;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
@@ -33,10 +34,11 @@ final class MenageHooks {
     private readonly FileUsageInterface $fileUsage,
     private readonly Telechargements $telechargements,
     private readonly MessengerInterface $messenger,
+    private readonly Partages $partages,
   ) {}
 
   /**
-   * Supprimer une partition supprime son PDF.
+   * Supprimer une partition supprime son PDF, et les liens de partage qui la contiennent.
    */
   #[Hook('media_delete')]
   public function mediaDelete(MediaInterface $media): void {
@@ -44,6 +46,7 @@ final class MenageHooks {
       return;
     }
     $this->telechargements->oublier($media->id());
+    $this->partages->retirerPartitions([$media->id()]);
     $file = $media->get('field_media_document')->entity;
     if ($file && !$this->fileUsage->listUsage($file)) {
       $file->delete();

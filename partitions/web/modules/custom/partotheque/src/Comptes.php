@@ -95,6 +95,128 @@ final class Comptes {
   }
 
   /**
+   * Classeur Excel (.xlsx) ou LibreOffice (.ods) : première feuille, une ligne
+   * par rangée, colonnes séparées par des tabulations. NULL si ce n'en est pas un.
+   */
+  public static function classeur(string $chemin): ?string {
+    $zip = new \ZipArchive();
+    if ($zip->open($chemin, \ZipArchive::RDONLY) !== TRUE) {
+      return NULL;
+    }
+    try {
+      // 20 Mo décompressés au plus par partie : un fichier piégé ne sature pas la mémoire.
+      $lire = static function (string $nom) use ($zip): ?string {
+        $stat = $zip->statName($nom);
+        return $stat && $stat['size'] <= 20971520 ? ($zip->getFromName($nom) ?: NULL) : NULL;
+      };
+      if (($xml = $lire('content.xml')) !== NULL) {
+        return self::ods($xml);
+      }
+      if (($feuille = $lire('xl/worksheets/sheet1.xml')) !== NULL) {
+        return self::xlsx($feuille, (string) $lire('xl/sharedStrings.xml'));
+      }
+      return NULL;
+    }
+    finally {
+      $zip->close();
+    }
+  }
+
+  /**
+   * Document XML sans DOCTYPE (donc sans entités) ni accès réseau.
+   */
+  private static function xml(string $xml, array $espaces): ?\DOMXPath {
+    $dom = new \DOMDocument();
+    if (!$dom->loadXML($xml, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING) || $dom->doctype) {
+      return NULL;
+    }
+    $xpath = new \DOMXPath($dom);
+    foreach ($espaces as $prefixe => $uri) {
+      $xpath->registerNamespace($prefixe, $uri);
+    }
+    return $xpath;
+  }
+
+  private static function xlsx(string $feuille, string $partages): ?string {
+    $ns = ['m' => 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'];
+    $textes = [];
+    if ($partages !== '' && $xpath = self::xml($partages, $ns)) {
+      foreach ($xpath->query('/m:sst/m:si') as $si) {
+        $texte = '';
+        foreach ($xpath->query('.//m:t[not(ancestor::m:rPh)]', $si) as $t) {
+          $texte .= $t->textContent;
+        }
+        $textes[] = trim($texte);
+      }
+    }
+    if (!$xpath = self::xml($feuille, $ns)) {
+      return NULL;
+    }
+    $lignes = [];
+    foreach ($xpath->query('//m:sheetData/m:row') as $row) {
+      $cellules = [];
+      $suivante = 0;
+      foreach ($xpath->query('m:c', $row) as $c) {
+        // Colonne d'après la référence (« C3 ») : les cases vides sont absentes.
+        $col = $suivante;
+        if (preg_match('/^([A-Z]{1,3})\d/', $c->getAttribute('r'), $m)) {
+          $col = 0;
+          foreach (str_split($m[1]) as $lettre) {
+            $col = $col * 26 + ord($lettre) - 64;
+          }
+          $col--;
+        }
+        if ($col > 1000) {
+          break;
+        }
+        $v = $xpath->query('m:v', $c)->item(0)?->textContent ?? '';
+        $cellules[$col] = trim(match ($c->getAttribute('t')) {
+          's' => $textes[(int) $v] ?? '',
+          'inlineStr' => $xpath->query('m:is', $c)->item(0)?->textContent ?? '',
+          default => $v,
+        });
+        $suivante = $col + 1;
+      }
+      $cellules = array_filter($cellules, static fn($valeur) => $valeur !== '');
+      if ($cellules) {
+        $lignes[] = implode("\t", array_replace(array_fill(0, max(array_keys($cellules)) + 1, ''), $cellules));
+      }
+    }
+    return implode("\n", $lignes);
+  }
+
+  private static function ods(string $xml): ?string {
+    $xpath = self::xml($xml, [
+      'table' => 'urn:oasis:names:tc:opendocument:xmlns:table:1.0',
+      'text' => 'urn:oasis:names:tc:opendocument:xmlns:text:1.0',
+    ]);
+    if (!$xpath) {
+      return NULL;
+    }
+    $lignes = [];
+    foreach ($xpath->query('(//table:table)[1]//table:table-row') as $row) {
+      $cellules = [];
+      foreach ($xpath->query('table:table-cell|table:covered-table-cell', $row) as $cell) {
+        $paragraphes = [];
+        foreach ($xpath->query('text:p', $cell) as $p) {
+          $paragraphes[] = $p->textContent;
+        }
+        $texte = trim(implode(' ', $paragraphes));
+        // Cases répétées : au plus 20 (les cases vides de fin de ligne en ont des milliers).
+        $fois = min(20, max(1, (int) $cell->getAttributeNS('urn:oasis:names:tc:opendocument:xmlns:table:1.0', 'number-columns-repeated')));
+        array_push($cellules, ...array_fill(0, $fois, $texte));
+      }
+      while ($cellules && end($cellules) === '') {
+        array_pop($cellules);
+      }
+      if ($cellules) {
+        $lignes[] = implode("\t", $cellules);
+      }
+    }
+    return implode("\n", $lignes);
+  }
+
+  /**
    * Texte d'un fichier enregistré par un tableur, converti en UTF-8.
    */
   public static function texte(string $content): string {

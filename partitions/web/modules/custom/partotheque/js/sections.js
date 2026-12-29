@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
       button.classList.toggle('chip--replaced', !neutralized && !!elsewhere);
       button.setAttribute('aria-pressed', neutralized ? 'true' : 'false');
       button.title = neutralized ? 'Neutralisé : cliquer pour le rétablir'
-        : (elsewhere ? `Remplacé : va dans ${elsewhere}` : 'Cliquer pour neutraliser');
+        : (elsewhere ? `→ ${elsewhere}` : 'Cliquer pour neutraliser');
     });
   };
 

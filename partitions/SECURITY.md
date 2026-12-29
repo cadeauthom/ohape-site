@@ -22,6 +22,7 @@ Signaler une faille : à l'administrateur du site qui l'héberge, ou à l'auteur
 | HTTPS forcé, HSTS, `Referrer-Policy`, `noindex`, installeur bloqué | `scaffold/htaccess-*.txt` → `web/.htaccess` |
 | Zips temporaires dans `private/tmp`, pas dans le `/tmp` du mutualisé | `settings.php` (`file_temp_path`) |
 | Pas de journal en base (`dblog` absent), pas de suivi par personne | `config/sync/core.extension.yml` |
+| Administrateurs : connexion par lien envoyé par email seulement (réglage `admin_link_only`) ; leur mot de passe est refusé sans être vérifié, même message qu'il soit juste ou faux | `LoginHooks::linkOnly()` |
 | **Liens de partage** (seule exception au site fermé) : jeton aléatoire de 256 bits, durée (15 jours max) et nombre de téléchargements limités, compteur mis à jour en une requête (pas de dépassement), page puis bouton POST (les aperçus des messageries ne consomment rien), zip hors de tout accès Drupal (`private://shares`, refusé même à l'admin), effacé par le cron à l'expiration ; création réservée à la permission « Créer des liens de partage » (Administrateur, Archiviste, rôle `sharer`) | `Shares`, `ShareController`, `CronHooks` |
 
 Rôles : **Musicien** (lecture), **Archiviste** (partitions, œuvres, concerts, liens de partage ; pas les comptes),
@@ -47,8 +48,9 @@ pour les retrouver.
 | `ddev exec vendor/bin/phpstan analyse` | 4 remarques connues (§4), pas de nouvelle |
 
 **`scripts/test-access.sh`** fait de vrais essais HTTP sur le site local : il sauvegarde la base, crée deux
-concerts (activé, désactivé), publie deux partitions, crée un musicien et un archiviste de test, vérifie
-l'accès anonyme, musicien et archiviste (PDF, liste, zip avec et sans jeton, pages de gestion, entêtes),
+concerts (activé, désactivé), publie deux partitions, crée un musicien, un archiviste et un administrateur de test, vérifie
+l'accès anonyme, musicien et archiviste (PDF, liste, zip avec et sans jeton, pages de gestion, entêtes) et, avec
+`admin_link_only`, le refus du mot de passe de l'administrateur,
 puis **restaure la base dans tous les cas**. Il faut au moins 2 partitions dans la base locale.
 
 Un `composer audit` qui signale une faille : `ddev composer update <paquet> -W`, relancer les audits,

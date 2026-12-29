@@ -19,6 +19,7 @@ use Drupal\Core\Site\Settings;
  *   'host' => 'OVHcloud',
  *   'sections' => 'wind-band',
  *   'share_space_gb' => 1,
+ *   'admin_link_only' => TRUE,
  * ];
  * @endcode
  *
@@ -54,6 +55,18 @@ final class Identity {
       return 0;
     }
     return is_numeric($value) ? (float) $value : 0;
+  }
+
+  /**
+   * Yes/no setting (FALSE if missing).
+   */
+  public static function flag(string $name): bool {
+    try {
+      return !empty(Settings::get('partotheque', [])[$name]);
+    }
+    catch (\Throwable) {
+      return FALSE;
+    }
   }
 
   /**

@@ -53,6 +53,10 @@ $settings['partotheque'] = [
   'sections' => 'wind-band',
   // Total space of the share link zips, in GB (1 by default).
   'share_space_gb' => 1,
+  // Administrators log in only with a link sent by email (page /password):
+  // their password is refused on the login form. If emails no longer work,
+  // set it to FALSE (deploy-ftp.sh settings), log in, then set it back.
+  'admin_link_only' => TRUE,
 ];
 // Site name (page and email titles) and sender address of the emails.
 $config['system.site']['name'] = 'Partothèque TO_FILL';

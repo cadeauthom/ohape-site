@@ -83,7 +83,7 @@ déjà en anglais, seuls ces textes sont en français ; fournir un fichier `.po`
 40. L57 : Annuler
 41. L74 : Neutralisé : cliquer pour le rétablir
 42. L75 : Cliquer pour neutraliser
-43. L75 : Remplacé : va dans {pupitre}
+43. L75 : → {pupitre}
 44. L97 : Cliquer pour modifier
 45. L111 : Retirer {nom} (lecteur d’écran)
 46. L116 : Retirer « {nom} » de {pupitre}. Le remettre dans {pupitre} ? Sinon il sera neutralisé (pupitre à choisir).
@@ -444,7 +444,7 @@ déjà en anglais, seuls ces textes sont en français ; fournir un fichier `.po`
 338. L50 : Partitions
 339. L51 : Aucun pupitre : videz les caches pour appliquer la liste des pupitres.
 340. L83 : Par défaut :
-341. L75 : Remplacé : va dans {pupitre}
+341. L75 : → {pupitre}
 342. L88 : Personnalisés
 343. L92 : Noms personnalisés : (lecteur d’écran, suivi du pupitre)
 344. L103 : Enregistrer
@@ -754,59 +754,60 @@ déjà en anglais, seuls ces textes sont en français ; fournir un fichier `.po`
 
 ### `web/modules/custom/partotheque/src/Hook/LoginHooks.php`
 
-600. L17 : Identifiant
-601. L28 : L’orchestre
-602. L28 : L’association
+600. L21 : Identifiant
+601. L37 : L’orchestre
+602. L37 : L’association
+603. L62 : Ce compte se connecte seulement par un lien envoyé par email : <a href=":url">demander un lien de connexion</a>.
 
 ### `web/modules/custom/partotheque/src/Hook/CleanupHooks.php`
 
-603. L64 : L’œuvre « $title » n’a plus de partition : elle a été supprimée.
-604. L86 : Supprimer la partition «
-605. L89 : <p>Le fichier PDF sera effacé. Cette action est définitive.</p>{% if titres %}<p><strong>Cette œuvre n’aura plus de partition et sera supprimée aussi :</strong> {{ titres|join(", ") }}.</p>{% endif %}
-606. L118 : Supprimer l’œuvre «
-607. L121 : <p>{% if n %}<strong>{{ n > 1 ? n ~ " partitions (PDF) seront supprimées" : "1 partition (PDF) sera supprimée" }} avec elle.</strong> {% endif %}Cette action est définitive.</p>{% if concerts %}<p>Elle est au programme de : {{ concerts|join(", ") }}. Pour la retirer d’un concert sans la supprimer, décochez-la dans son programme.</p>{% endif %}
-608. L140 : Bloquer le compte : plus d’accès, compte conservé
-609. L143 : Supprimer le compte et ses données personnelles (les partitions ajoutées restent)
+604. L64 : L’œuvre « $title » n’a plus de partition : elle a été supprimée.
+605. L86 : Supprimer la partition «
+606. L89 : <p>Le fichier PDF sera effacé. Cette action est définitive.</p>{% if titres %}<p><strong>Cette œuvre n’aura plus de partition et sera supprimée aussi :</strong> {{ titres|join(", ") }}.</p>{% endif %}
+607. L118 : Supprimer l’œuvre «
+608. L121 : <p>{% if n %}<strong>{{ n > 1 ? n ~ " partitions (PDF) seront supprimées" : "1 partition (PDF) sera supprimée" }} avec elle.</strong> {% endif %}Cette action est définitive.</p>{% if concerts %}<p>Elle est au programme de : {{ concerts|join(", ") }}. Pour la retirer d’un concert sans la supprimer, décochez-la dans son programme.</p>{% endif %}
+609. L140 : Bloquer le compte : plus d’accès, compte conservé
+610. L143 : Supprimer le compte et ses données personnelles (les partitions ajoutées restent)
 
 ### `web/modules/custom/partotheque/src/Hook/ViewHooks.php`
 
-610. L137 : Jamais
-611. L144 : Supprimer
-612. L144 : Supprimer {{ nom }} (lecteur d’écran)
-613. L168 : Sélectionner {{ nom }} (lecteur d’écran)
-614. L196 : <a>Indiquez votre pupitre</a> dans votre compte pour voir directement vos partitions.
-615. L196 : Télécharger (zip)
-616. L196 : Modifier la sélection
-617. L196 : Créer un lien de partage
-618. L196 : Supprimer la sélection
-619. L274 : Rien pour ce pupitre
-620. L274 : Aucune partition
-621. L285 : Tous les concerts
-622. L303 : Titre
-623. L304 : Tous les titres
-624. L311 : Tous les pupitres
+611. L137 : Jamais
+612. L144 : Supprimer
+613. L144 : Supprimer {{ nom }} (lecteur d’écran)
+614. L168 : Sélectionner {{ nom }} (lecteur d’écran)
+615. L196 : <a>Indiquez votre pupitre</a> dans votre compte pour voir directement vos partitions.
+616. L196 : Télécharger (zip)
+617. L196 : Modifier la sélection
+618. L196 : Créer un lien de partage
+619. L196 : Supprimer la sélection
+620. L274 : Rien pour ce pupitre
+621. L274 : Aucune partition
+622. L285 : Tous les concerts
+623. L303 : Titre
+624. L304 : Tous les titres
+625. L311 : Tous les pupitres
 
 ### `web/modules/custom/partotheque/src/Hook/VersionHooks.php`
 
-625. L32 : Copie de développement (pas de fichier VERSION)
-626. L35 : @tag (commit @commit, envoyée le @date)
-627. L43 : Version de la partothèque
+626. L32 : Copie de développement (pas de fichier VERSION)
+627. L35 : @tag (commit @commit, envoyée le @date)
+628. L43 : Version de la partothèque
 
 ### `web/themes/custom/partotheque_theme/js/theme.js`
 
-628. L7 : Auto
-629. L7 : Clair
-630. L7 : Sombre
-631. L42 : Thème : ${MODES[mode]}
+629. L7 : Auto
+630. L7 : Clair
+631. L7 : Sombre
+632. L42 : Thème : ${MODES[mode]}
 
 ### `web/themes/custom/partotheque_theme/templates/page.html.twig`
 
-632. L7 : Partothèque
+633. L7 : Partothèque
 
 ### `web/sites/default/settings.php`
 
-633. L24 : Mise à jour en cours
-634. L25 : La partothèque est en cours de mise à jour. Revenez dans quelques minutes.
+634. L24 : Mise à jour en cours
+635. L25 : La partothèque est en cours de mise à jour. Revenez dans quelques minutes.
 
 ## 2. Textes longs
 
@@ -814,137 +815,137 @@ déjà en anglais, seuls ces textes sont en français ; fournir un fichier `.po`
 
 Elle n’est plus dans le code : elle est dans [`../aide/fr/archiviste.md`](../aide/fr/archiviste.md), à traduire à part (voir [`../aide/README.md`](../aide/README.md)).
 
-### Note RGPD de la page de connexion : `web/modules/custom/partotheque/src/Hook/LoginHooks.php` (L23-L32)
+### Note RGPD de la page de connexion : `web/modules/custom/partotheque/src/Hook/LoginHooks.php` (L33-L41)
 
-632. Accès réservé aux musiciens{% if orchestre %} de l’orchestre {{ orchestre }}{% endif %}. Pour obtenir un compte ou de l’aide : <a href="mailto:{{ contact }}">{{ contact }}</a>.
-633. Vos données personnelles
-634. {{ orchestre ? 'L’orchestre ' ~ orchestre : 'L’association' }} enregistre votre prénom, votre nom, votre pupitre si vous l’indiquez, votre identifiant, votre adresse email, votre mot de passe (sous forme hachée, donc illisible) ainsi que les dates de votre dernière connexion et de votre dernière visite. Ces données servent uniquement à donner aux adhérents l’accès aux partitions et à repérer les comptes inutilisés.
-635. Pour chaque partition, le site enregistre seulement le nombre total de téléchargements. L’hébergeur{% if hebergeur %}, {{ hebergeur }},{% endif %} conserve ses propres journaux techniques, comme la loi l’y oblige. Le seul cookie utilisé sert à rester connecté.
-636. Votre compte est conservé pendant votre adhésion, puis bloqué et supprimé. Pour consulter, corriger ou faire supprimer vos données, écrivez à <a href="mailto:{{ contact }}">{{ contact }}</a>. Vous pouvez aussi adresser une réclamation à la CNIL.
+633. Accès réservé aux musiciens{% if orchestre %} de l’orchestre {{ orchestre }}{% endif %}. Pour obtenir un compte ou de l’aide : <a href="mailto:{{ contact }}">{{ contact }}</a>.
+634. Vos données personnelles
+635. {{ orchestre ? 'L’orchestre ' ~ orchestre : 'L’association' }} enregistre votre prénom, votre nom, votre pupitre si vous l’indiquez, votre identifiant, votre adresse email, votre mot de passe (sous forme hachée, donc illisible) ainsi que les dates de votre dernière connexion et de votre dernière visite. Ces données servent uniquement à donner aux adhérents l’accès aux partitions et à repérer les comptes inutilisés.
+636. Pour chaque partition, le site enregistre seulement le nombre total de téléchargements. L’hébergeur{% if hebergeur %}, {{ hebergeur }},{% endif %} conserve ses propres journaux techniques, comme la loi l’y oblige. Le seul cookie utilisé sert à rester connecté.
+637. Votre compte est conservé pendant votre adhésion, puis bloqué et supprimé. Pour consulter, corriger ou faire supprimer vos données, écrivez à <a href="mailto:{{ contact }}">{{ contact }}</a>. Vous pouvez aussi adresser une réclamation à la CNIL.
 
 ## 3. Configuration (`config/sync`)
 
 ### `config/sync/block.block.partotheque_account.yml`
 
-635. L17 : Compte
+636. L17 : Compte
 
 ### `config/sync/block.block.partotheque_menu.yml`
 
-636. L19 : Gestion
+637. L19 : Gestion
 
 ### `config/sync/field.field.media.sheet.field_media_document.yml`
 
-637. L14 : Fichier PDF
+638. L14 : Fichier PDF
 
 ### `config/sync/field.field.media.sheet.field_piece.yml`
 
-638. L13 : Œuvre
+639. L13 : Œuvre
 
 ### `config/sync/field.field.media.sheet.field_sections.yml`
 
-639. L13 : Pupitres
-640. L14 : Laisser vide pour les déduire du nom de fichier.
+640. L13 : Pupitres
+641. L14 : Laisser vide pour les déduire du nom de fichier.
 
 ### `config/sync/field.field.node.piece.field_concerts.yml`
 
-641. L13 : Concerts
+642. L13 : Concerts
 
 ### `config/sync/field.field.node.piece.field_file_names.yml`
 
-642. L12 : Titres reconnus dans les noms de fichiers
-643. L13 : Rempli automatiquement à l’envoi : un fichier portant l’un de ces titres est rattaché à cette œuvre.
+643. L12 : Titres reconnus dans les noms de fichiers
+644. L13 : Rempli automatiquement à l’envoi : un fichier portant l’un de ces titres est rattaché à cette œuvre.
 
 ### `config/sync/field.field.node.piece.field_visible.yml`
 
-644. L12 : Visible sans concert
-645. L13 : Les musiciens voient cette œuvre même si elle n’est au programme d’aucun concert activé.
+645. L12 : Visible sans concert
+646. L13 : Les musiciens voient cette œuvre même si elle n’est au programme d’aucun concert activé.
 
 ### `config/sync/field.field.taxonomy_term.concert.field_active.yml`
 
-646. L12 : Activé
-647. L13 : Les musiciens voient le programme de ce concert.
+647. L12 : Activé
+648. L13 : Les musiciens voient le programme de ce concert.
 
 ### `config/sync/field.field.taxonomy_term.concert.field_date.yml`
 
-648. L14 : Date
+649. L14 : Date
 
 ### `config/sync/field.field.user.user.field_last_name.yml`
 
-649. L13 : Nom
+650. L13 : Nom
 
 ### `config/sync/field.field.user.user.field_first_name.yml`
 
-650. L13 : Prénom
+651. L13 : Prénom
 
 ### `config/sync/field.field.user.user.field_section.yml`
 
-651. L14 : Pupitre
-652. L15 : La liste des partitions s’ouvre directement sur ce pupitre. Vous pourrez toujours voir les autres.
+652. L14 : Pupitre
+653. L15 : La liste des partitions s’ouvre directement sur ce pupitre. Vous pourrez toujours voir les autres.
 
 ### `config/sync/media.type.sheet.yml`
 
-653. L6 : Partition
+654. L6 : Partition
 
 ### `config/sync/node.type.piece.yml`
 
-654. L5 : Œuvre
+655. L5 : Œuvre
 
 ### `config/sync/system.site.yml`
 
-655. L5 : Partothèque
+656. L5 : Partothèque
 
 ### `config/sync/taxonomy.vocabulary.concert.yml`
 
-656. L5 : Concert
+657. L5 : Concert
 
 ### `config/sync/views.view.musicians.yml`
 
-657. L12 : Musiciens
-658. L25 : Musiciens
-659. L33 : Prénom
-660. L43 : Nom
-661. L55 : Identifiant
-662. L65 : Pupitre
-663. L77 : Email
-664. L85 : Rôle
-665. L96 : Accès
-666. L110 : Dernière connexion
-667. L128 : Action
-668. L129 : Modifier
-669. L148 : Aucun compte.
+658. L12 : Musiciens
+659. L25 : Musiciens
+660. L33 : Prénom
+661. L43 : Nom
+662. L55 : Identifiant
+663. L65 : Pupitre
+664. L77 : Email
+665. L85 : Rôle
+666. L96 : Accès
+667. L110 : Dernière connexion
+668. L128 : Action
+669. L129 : Modifier
+670. L148 : Aucun compte.
 
 ### `config/sync/views.view.sheets.yml`
 
-670. L17 : Partitions
-671. L30 : Partitions
-672. L40 : Titre
-673. L51 : Pupitre
-674. L66 : Fichier
-675. L76 : Téléchargements
-676. L85 : Action
-677. L86 : Modifier
-678. L94 : Afficher
-679. L111 : Aucune partition pour ces critères.
-680. L154 : Concert
-681. L175 : Pupitre
-682. L206 : Œuvre
+671. L17 : Partitions
+672. L30 : Partitions
+673. L40 : Titre
+674. L51 : Pupitre
+675. L66 : Fichier
+676. L76 : Téléchargements
+677. L85 : Action
+678. L86 : Modifier
+679. L94 : Afficher
+680. L111 : Aucune partition pour ces critères.
+681. L154 : Concert
+682. L175 : Pupitre
+683. L206 : Œuvre
 
 ### `config/sync/user.role.*.yml`
 
-685. label : Musicien
-686. label : Archiviste
-687. label : Administrateur
-688. label : Partage
+686. label : Musicien
+687. label : Archiviste
+688. label : Administrateur
+689. label : Partage
 
 ### `config/sync/user.mail.yml (password_reset, register_admin_created)`
 
-689. subject : Votre mot de passe – [site:name]
-690. body : Bonjour,
-691. body : Voici un lien pour choisir un nouveau mot de passe sur [site:name]. Il est valable 7 jours et utilisable une seule fois :
-692. body : Votre identifiant : [user:name]
-693. body : Si vous n’avez rien demandé, ignorez cet email : votre mot de passe actuel reste valable.
-694. body : Une question ? Écrivez à [partotheque:contact].
-695. subject : Votre accès – [site:name]
-696. body : Un compte a été créé pour vous sur [site:name].
-697. body : Choisissez votre mot de passe avec ce lien, valable 7 jours et utilisable une seule fois :
-698. body : Ensuite, connectez-vous ici : [site:login-url]
+690. subject : Votre mot de passe – [site:name]
+691. body : Bonjour,
+692. body : Voici un lien pour choisir un nouveau mot de passe sur [site:name]. Il est valable 7 jours et utilisable une seule fois :
+693. body : Votre identifiant : [user:name]
+694. body : Si vous n’avez rien demandé, ignorez cet email : votre mot de passe actuel reste valable.
+695. body : Une question ? Écrivez à [partotheque:contact].
+696. subject : Votre accès – [site:name]
+697. body : Un compte a été créé pour vous sur [site:name].
+698. body : Choisissez votre mot de passe avec ce lien, valable 7 jours et utilisable une seule fois :
+699. body : Ensuite, connectez-vous ici : [site:login-url]

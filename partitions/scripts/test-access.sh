@@ -2,7 +2,7 @@
 # Access tests of the partothèque on the LOCAL site (DDEV) — see SECURITY.md.
 #
 # Snapshots the database, creates 2 concerts (active / inactive), 2 pieces,
-# publishes 2 existing sheets and creates 2 test accounts, runs the HTTP tests,
+# publishes 2 existing sheets and creates 3 test accounts, runs the HTTP tests,
 # then RESTORES the database in every case.
 # Requirements: local site started (ddev start) with at least 2 sheets.
 # Usage (in partitions/): bash scripts/test-access.sh
@@ -42,7 +42,7 @@ foreach ([$ids[0] => $p1, $ids[1] => $p2] as $mid => $p) {
   $m = $s->load($mid); $m->set("field_piece", $p->id()); $m->setPublished(); $m->save();
   echo $mid, " ", $u->generateString($m->field_media_document->entity->getFileUri()), "\n";
 }
-foreach (["zz_musician" => "musician", "zz_archivist" => "archivist"] as $n => $r) {
+foreach (["zz_musician" => "musician", "zz_archivist" => "archivist", "zz_admin" => "administrator"] as $n => $r) {
   User::create(["name" => $n, "mail" => "$n@example.invalid", "pass" => "'"$PASS"'", "status" => 1, "roles" => [$r]])->save();
 }')
 if [ "$URLS" = "MISSING" ] || [ -z "$URLS" ]; then echo "The local database needs at least 2 sheets."; exit 1; fi
@@ -93,6 +93,23 @@ for p in /manage/import /manage/folder /manage/shares /programs "/manage/sheets/
 done
 check "accounts refused" 403 "$(code -b "$J" "$B/manage/musicians/import")"
 check "PDF of an inactive concert (archivist)" 200 "$(code -b "$J" "$B$U2")"
+
+echo "Administrator"
+# admin_link_only setting: the password is refused, right or wrong, with the
+# same message (the form never tells whether the password is right).
+if ddev drush php:eval 'echo (int) !empty(\Drupal\Core\Site\Settings::get("partotheque", [])["admin_link_only"]);' | grep -q 1; then
+  J=$(login zz_admin)
+  check "password login refused" 403 "$(code -b "$J" "$B/manage/musicians")"
+  for pw in "$PASS" wrong; do
+    FB=$(curl -s -c "$TMP/a.jar" "$B/login" | grep -o 'name="form_build_id" value="[^"]*"' | cut -d'"' -f4)
+    check "link-only message ($pw)" 1 "$(curl -s -b "$TMP/a.jar" --data-urlencode name=zz_admin --data-urlencode "pass=$pw" \
+      --data-urlencode "form_build_id=$FB" --data-urlencode form_id=user_login_form --data-urlencode "op=Se connecter" "$B/login" \
+      | grep -c 'seulement par un lien')"
+  done
+else
+  J=$(login zz_admin)
+  check "password login" 200 "$(code -b "$J" "$B/manage/musicians")"
+fi
 
 echo "Headers"
 H=$(curl -s -D - -o /dev/null -b "$J" "$B/")

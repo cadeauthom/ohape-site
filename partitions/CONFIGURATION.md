@@ -21,6 +21,7 @@ $settings['partotheque'] = [
   'host' => 'OVHcloud',                            // note sur les données
   'sections' => 'wind-band',                       // §3 : wind-band, symphony-orchestra, brass-band
   'share_space_gb' => 1,                           // place des zips des liens de partage, en Go (1 par défaut)
+  'admin_link_only' => TRUE,                       // administrateurs : connexion par lien envoyé par email seulement
 ];
 $config['system.site']['name'] = 'Partothèque Harmonie de Exemple';   // titre des pages et des emails
 $config['system.site']['mail'] = 'site@exemple.org';                  // adresse d'envoi des emails
@@ -33,6 +34,11 @@ $config['update.settings']['notification']['emails'] = ['admin@exemple.org'];  /
 - Les emails envoyés aux musiciens utilisent `[site:name]` et `[partotheque:contact]` : rien à modifier
   dans la configuration.
 - Le mot de passe des musiciens ne peut pas contenir le nom de l'orchestre.
+- **`admin_link_only`** (conseillé) : les comptes Administrateur (et le compte n° 1) ne se connectent plus avec
+  leur mot de passe ; la page de connexion le refuse, sans même le vérifier, et propose « demander un lien de
+  connexion » (page `/password`, lien envoyé à l'adresse du compte, valable 24 h, une seule fois). Un mot de passe
+  volé ou deviné ne sert donc à rien. Si les emails ne partent plus : passer le réglage à `FALSE`
+  (`scripts/deploy-ftp.sh settings FICHIER`), se connecter, régler l'envoi, puis le remettre à `TRUE`.
 - En local, la même chose dans `web/sites/default/settings.local.php` (ignoré par git).
 
 ---

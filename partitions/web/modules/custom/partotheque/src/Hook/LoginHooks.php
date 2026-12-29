@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Drupal\partotheque\Hook;
 
+use Drupal\Component\Render\FormattableMarkup;
+use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\Core\Url;
 use Drupal\partotheque\Identity;
+use Drupal\user\UserInterface;
 
 /**
  * GDPR information note on the login page.
@@ -15,6 +19,11 @@ final class LoginHooks {
   #[Hook('form_user_login_form_alter')]
   public function loginForm(array &$form): void {
     $form['name']['#title'] = 'Identifiant';
+    if (Identity::flag('admin_link_only')) {
+      // First, so that the refusal does not depend on the password: the
+      // form never says whether an administrator password is right.
+      array_unshift($form['#validate'], [self::class, 'linkOnly']);
+    }
     $form['privacy'] = [
       '#type' => 'inline_template',
       '#weight' => 200,
@@ -32,6 +41,28 @@ final class LoginHooks {
 </div>
 TWIG,
     ];
+  }
+
+  /**
+   * 'admin_link_only' setting: administrators log in only by email link.
+   *
+   * A stolen or guessed password is then useless for the most powerful
+   * accounts; the link (page /password) goes to the account's email address.
+   */
+  public static function linkOnly(array &$form, FormStateInterface $form_state): void {
+    $name = trim((string) $form_state->getValue('name'));
+    if ($name === '') {
+      return;
+    }
+    $accounts = \Drupal::entityTypeManager()->getStorage('user')->loadByProperties(['name' => $name]);
+    $account = reset($accounts);
+    if ($account instanceof UserInterface && ((int) $account->id() === 1 || $account->hasRole('administrator'))) {
+      // No password check at all (nor failed attempt counted).
+      $form_state->setValue('pass', '');
+      $form_state->setErrorByName('name', new FormattableMarkup('Ce compte se connecte seulement par un lien envoyé par email : <a href=":url">demander un lien de connexion</a>.', [
+        ':url' => Url::fromRoute('user.pass')->toString(),
+      ]));
+    }
   }
 
 }

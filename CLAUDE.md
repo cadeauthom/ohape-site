@@ -59,6 +59,8 @@ Deux usages, **deux points d'entrée séparés** :
   il présélectionne le filtre Pupitre de la liste des partitions.
 - **Mot de passe** (`PasswordRules.php`, imposé par le serveur) : 8 caractères minimum avec minuscule, majuscule et chiffre, ni prénom, nom, identifiant ou nom de l'orchestre (en entier et chaque mot de 3 lettres ou plus),
   ni mot trop courant. Drupal bloque déjà les essais (5 erreurs par compte en 6 h).
+- **Administrateurs : connexion par lien seulement** (réglage `admin_link_only`, conseillé) : le formulaire refuse leur mot de passe
+  sans le vérifier (`LoginHooks::linkOnly`, même message qu'il soit juste ou faux) et renvoie vers `/password` ; secours si les emails ne partent plus : réglage à `FALSE` via `deploy-ftp.sh settings`.
 - Données par compte : prénom, nom, pupitre, identifiant, email (reset mot de passe), mot de passe haché.
 - Pages du compte hors de `/user` (`RouteSubscriber`) : `/login`, `/password`, `/logout`, `/reset/…`, `/account`.
 - Page « Mon compte » (`FormHooks::userForm`) : identifiant (une seule fois, titre de page « Mon compte »), cadre « Email et mot de passe »
@@ -161,7 +163,7 @@ Deux usages, **deux points d'entrée séparés** :
   d'instruments à un pupitre (« Personnalisés », en cases, `field_site_aliases`, en base, jamais touché par l'alignement) ;
   ils passent avant les noms par défaut (avertissement, nom par défaut barré « → pupitre ») ; « -nom » (clic sur un nom par défaut)
   le neutralise (instrument repéré, pupitre à choisir ; nom par défaut seulement barré, pas de case). Remplacer, neutraliser ou
-  rétablir un défaut depuis « Personnalisés » demande une confirmation dans la ligne. Orgue, célesta (`organ`) et synthé (`synth`) dans Autre ; « clavier », « keyboard » (singulier) en Piano, « claviers », « keyboards » (pluriel, claviers de percussion) en Percussions. Un nom déjà par défaut dans le même pupitre est refusé ; cases sans libellé (infobulles), bleu pour un remplacement, gris barré pour une neutralisation. Vérifier les fichiers avec
+  rétablir un défaut depuis « Personnalisés » demande une confirmation dans la ligne. Orgue, célesta (`organ`) et synthé (`synth`) dans Autre ; « clavier », « keyboard » (singulier) en Piano, « claviers », « keyboards » (pluriel, claviers de percussion) en Percussions. Un nom déjà par défaut dans le même pupitre est refusé ; cases sans libellé (infobulles), pas de couleur : ↪ sur le remplaçant, → sur le défaut remplacé (barré, infobulle « → pupitre »), ⊘ sur le neutralisé (barré). Vérifier les fichiers avec
   `tests/sections.php` (et la lecture des noms avec `tests/guesser.php`) avant chaque déploiement.
   Titre sans arrangeur ni compositeur repérables (`SectionGuesser::withoutAuthors` : morceau commençant par « Arr », « Orch »,
   « Transcr », « Adapt » retiré avec la suite et le nom de personne juste avant ; nom en initiales « A.VIVALDI » retiré).

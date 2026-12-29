@@ -72,7 +72,7 @@ final class SectionsForm extends FormBase {
           'text' => $word,
           'word' => $simple,
           'state' => isset($neutral[$simple]) ? 'neutral' : ($elsewhere ? 'replaced' : ''),
-          'note' => isset($neutral[$simple]) ? 'Neutralisé : cliquer pour le rétablir' : ($elsewhere ? 'Remplacé : va dans ' . $elsewhere : 'Cliquer pour neutraliser'),
+          'note' => isset($neutral[$simple]) ? 'Neutralisé : cliquer pour le rétablir' : ($elsewhere ? '→ ' . $elsewhere : 'Cliquer pour neutraliser'),
         ];
       }
       $form['sections'][$id] = [

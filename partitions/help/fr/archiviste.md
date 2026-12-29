@@ -34,8 +34,8 @@ retenu pour les prochains envois du même morceau.
 
 Noms d’instruments reconnus, liste complète : page Pupitres du site. L’administrateur y ajoute des noms
 (« + Ajouter », clic sur un nom pour le modifier, croix pour le retirer) ; un nom ajouté passe avant les noms par
-défaut (case bleue, le nom par défaut remplacé est barré en bleu), et un clic sur un nom par défaut le neutralise :
-il est barré en gris, le pupitre sera à choisir. Remplacer, neutraliser ou rétablir un nom par défaut depuis « Personnalisés » demande de confirmer.
+défaut (marqué ↪ ; le nom par défaut remplacé est barré et marqué →, l’infobulle dit où il va), et un clic sur un
+nom par défaut le neutralise : il est barré et marqué ⊘, le pupitre sera à choisir. Remplacer, neutraliser ou rétablir un nom par défaut depuis « Personnalisés » demande de confirmer.
 
 ## Valider plusieurs lignes d’un coup
 

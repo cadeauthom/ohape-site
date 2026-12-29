@@ -334,9 +334,12 @@ main form.shares .form-wrapper { max-width: none; }
 .sections .chip--default:hover { border-color: var(--muted); }
 .sections .chip--neutral, .sections .chip--replaced { opacity: .75; }
 .sections :is(.chip--neutral, .chip--replaced) .chip__word { text-decoration: line-through; }
-/* Two colors: neutralized (grey); replaced by a custom name elsewhere (blue, like that name). */
-.sections .chip--replaced { border-color: var(--replaced-color); color: var(--replaced-color); }
-.sections .chip--custom.chip--replacing { border-color: var(--replaced-color); }
+/* States shown by signs, not colors (the orchestra color can be anything):
+   ↪ custom name replacing a default one, → default name gone to another section, ⊘ neutralized. */
+.sections :is(.chip--replaced, .chip--neutral)::before, .sections .chip--replacing .chip__text::before { text-decoration: none; }
+.sections .chip--replaced::before { content: "→"; }
+.sections .chip--neutral::before { content: "⊘"; }
+.sections .chip--replacing .chip__text::before { content: "↪"; }
 .sections .chip--custom { border-color: var(--color); color: var(--text); padding: 0 .1rem 0 .5rem; cursor: default; }
 .sections .chip--custom.chip--neutral { border-style: dashed; }
 .sections .chip__text { display: inline-flex; align-items: center; gap: .25rem; }
@@ -346,7 +349,6 @@ main form.shares .form-wrapper { max-width: none; }
 .sections .chip input { width: auto; min-height: 0; padding: 0 .2rem; font-size: .85rem; }
 .sections .chips { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3rem; flex: 1; }
 .sections .chip-add { width: 8rem; min-height: 0; padding: .1rem .5rem; border: 1px dashed var(--line); border-radius: 1rem; font-size: .85rem; }
-.sections { --replaced-color: #4f8fc7; }
 .sections .section-note { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin-top: .2rem; font-size: .85rem; color: var(--muted); }
 .sections .mini { min-height: 0; margin: 0; padding: .05rem .55rem; border: 1px solid var(--line); border-radius: .3rem; background: none; color: var(--text); font: inherit; font-size: .8rem; line-height: 1.5; cursor: pointer; }
 .sections .mini--primary { border-color: var(--color); background: var(--color); color: var(--on-color, #111); }

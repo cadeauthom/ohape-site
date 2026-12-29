@@ -1,32 +1,38 @@
 # Chaque lien n'apparaît que si la personne a le droit d'ouvrir la page.
 partotheque.partitions:
   title: 'Partitions'
+  title_context: 'partotheque'
   menu_name: main
   route_name: view.partitions.page
   weight: 0
 partotheque.concerts:
   title: 'Programmes'
+  title_context: 'partotheque'
   menu_name: main
   route_name: partotheque.concerts
   weight: 2
 # Pastille : nombre de partitions à valider (MenuHooks).
 partotheque.verifier:
   title: 'Import'
+  title_context: 'partotheque'
   menu_name: main
   route_name: partotheque.valider
   weight: 4
 partotheque.musiciens:
   title: 'Musiciens'
+  title_context: 'partotheque'
   menu_name: main
   route_name: view.musiciens.page
   weight: 5
 partotheque.partages:
   title: 'Partages'
+  title_context: 'partotheque'
   menu_name: main
   route_name: partotheque.partages
   weight: 6
 partotheque.instruments:
   title: 'Pupitres'
+  title_context: 'partotheque'
   menu_name: main
   route_name: partotheque.instruments
   weight: 7

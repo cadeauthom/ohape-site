@@ -9,6 +9,7 @@ partotheque.valider:
   defaults:
     _form: '\Drupal\partotheque\Form\ValiderForm'
     _title: 'Import'
+    _title_context: 'partotheque'
   requirements:
     _permission: 'edit any partition media+create oeuvre content+edit any oeuvre content+create terms in concert'
 partotheque.dossier:
@@ -66,6 +67,7 @@ partotheque.instruments:
   defaults:
     _form: '\Drupal\partotheque\Form\InstrumentsForm'
     _title: 'Pupitres'
+    _title_context: 'partotheque'
   requirements:
     _permission: 'administer taxonomy'
 partotheque.concerts:
@@ -73,6 +75,7 @@ partotheque.concerts:
   defaults:
     _controller: '\Drupal\partotheque\Controller\ConcertsController::page'
     _title: 'Programmes'
+    _title_context: 'partotheque'
   requirements:
     _permission: 'view media'
 partotheque.vue:
@@ -97,6 +100,7 @@ partotheque.partages:
   defaults:
     _form: '\Drupal\partotheque\Form\PartagesForm'
     _title: 'Partages'
+    _title_context: 'partotheque'
   requirements:
     _permission: 'share partitions'
 partotheque.partage:

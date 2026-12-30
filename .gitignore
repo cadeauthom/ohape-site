@@ -26,6 +26,8 @@
 */private/
 
 # Settings holding secrets
+# Production files of the orchestra (settings with passwords, logo, favicon): never versioned
+/prod/
 */web/sites/*/settings.local.php
 */web/sites/*/settings.*.local.php
 */web/sites/*/services.local.yml

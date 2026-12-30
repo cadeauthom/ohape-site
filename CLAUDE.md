@@ -284,6 +284,8 @@ vignettes répétées, navigation dupliquée).
 ```
 (racine du dépôt)/
 ├── CLAUDE.md
+├── prod/         # fichiers de production de l'orchestre, JAMAIS dans git (mots de passe) :
+│   └── partitions/   # settings.local.php, logo.png, favicon.png, deploy-ftp.conf (scripts/deploy-ftp.sh init)
 ├── new/          # projet Composer Drupal du site public  → multisite new.exemple.fr (puis www)
 │   ├── composer.json
 │   ├── config/sync/      # config exportée, versionnée
@@ -319,9 +321,11 @@ vignettes répétées, navigation dupliquée).
 - Messages de commit : une ligne, en français, sans `Co-Authored-By`.
 
 ### Déploiement (FTP en ligne de commande)
-- **Déploiement par étiquette git** : `partitions/scripts/deploy-ftp.sh` (lftp) : `install TAG --settings FICHIER` puis `update TAG`, `settings FICHIER` (seulement `settings.local.php` + logo et favicon : identité, couleur, adresses)
+- **Déploiement par étiquette git** : `partitions/scripts/deploy-ftp.sh` (lftp) : `init` (crée `prod/partitions/`), `install TAG` puis `update TAG`, `settings` (seulement `settings.local.php` + logo et favicon : identité, couleur, adresses)
   (miroir avec suppression ; `--with-settings` si `settings.php` a changé), `version` (version en ligne), `--dry-run` ;
-  hôte, utilisateur et dossier dans `scripts/deploy-ftp.local.conf` (ignoré par git, `*.local.conf`) ou en options (`--host`, `--user`, `--dir`, `--no-tls`, prioritaires), mot de passe demandé.
+  **Fichiers de production** dans `prod/partitions/` à la racine du dépôt (ignoré par git, `--prod DIR` pour un autre) : `settings.local.php`
+  (mot de passe de la base, `hash_salt`, identité), le logo et le favicon qu'il nomme (envoyés vers `web/sites/default/files/`), `deploy-ftp.conf` ;
+  hôte, utilisateur et dossier dans `deploy-ftp.conf` ou en options (`--host`, `--user`, `--dir`, `--no-tls`, prioritaires), mot de passe demandé.
   Une version = étiquette + commit (dans `VERSION` et `UPDATING`) : une étiquette déplacée est signalée et refusée sous le même nom.
   Procédure : `partitions/INSTALL.md` §1 et §2. FileZilla reste possible à la main.
 - Jamais la copie de travail : le script extrait l'étiquette dans `.deploy/TAG/` (ignoré par git) et y lance `composer install --no-dev`

@@ -5,17 +5,29 @@
 set -euo pipefail
 
 PROJECT="$(cd "$(dirname "$0")/.." && pwd)"
-CONF="$PROJECT/scripts/deploy-ftp.local.conf"
+# Production files of the orchestra, never versioned (prod/ is ignored by git):
+# prod/partitions/ at the top of the repository, next to partitions/.
+PROD="$(cd "$PROJECT/.." && pwd)/prod/$(basename "$PROJECT")"
 
 usage() {
   cat <<'EOF'
 Usage:
-  scripts/deploy-ftp.sh install TAG --settings FILE [--dry-run] [--force]
+  scripts/deploy-ftp.sh init
+  scripts/deploy-ftp.sh install TAG [--settings FILE] [--dry-run] [--force]
   scripts/deploy-ftp.sh update TAG [--with-settings] [--dry-run] [--force]
-  scripts/deploy-ftp.sh settings FILE [--dry-run]
+  scripts/deploy-ftp.sh settings [FILE] [--dry-run]
   scripts/deploy-ftp.sh version
   scripts/deploy-ftp.sh --help
   Connection options, for every command: [--host HOST] [--user USER] [--dir DIR] [--no-tls]
+  Production folder, for every command: [--prod DIR]
+
+The production files of the orchestra are kept together, outside git, in
+prod/partitions/ at the top of the repository (or --prod DIR):
+  settings.local.php   production settings (database, hash_salt, identity),
+                       uploaded as web/sites/default/settings.local.php;
+  logo.png, favicon.png  the files named by 'logo' and 'favicon' in it;
+  deploy-ftp.conf      FTP_HOST, FTP_USER, FTP_DIR, FTP_TLS.
+`init` creates the folder from the templates.
 
 Only a git tag is deployed, never the working copy: the tag is extracted
 (git archive) into .deploy/TAG/, its dependencies installed there
@@ -25,10 +37,14 @@ is a tag AND its commit: if the tag is moved to another commit, it is no longer
 the version installed (the script says so and refuses to treat them as equal).
 
 Commands:
+  init       Creates the production folder: settings.local.php (from
+             scaffold/settings.local.example.php), deploy-ftp.conf (from
+             scripts/deploy-ftp.example.conf), and copies of the logo and
+             favicon of the local site if any. Never overwrites a file. No FTP.
   install    First upload: code (config/, vendor/, web/, composer.json,
-             composer.lock), the production settings FILE uploaded as
-             web/sites/default/settings.local.php, logo and favicon (top level
-             of the local web/sites/default/files/), creates private/tmp/,
+             composer.lock), the production settings uploaded as
+             web/sites/default/settings.local.php, the logo and favicon they
+             name (from the same folder), creates private/tmp/,
              then makes settings.php, settings.local.php (444) and
              web/sites/default (555) read-only. The database is imported
              separately (phpMyAdmin). Refused if a version is already there.
@@ -42,15 +58,18 @@ Commands:
              to finish (same TAG) or go back (previous TAG): both allowed
              without --force, the database being untouched.
   settings   Production settings only (orchestra name, color, logo, contact,
-             emails, database…): uploads FILE as web/sites/default/
+             emails, database…): uploads the settings as web/sites/default/
              settings.local.php (permissions reopened for the transfer, then
-             444/555 again), plus logo and favicon (top level of the local
-             web/sites/default/files/). No code, no database. Then clear the
-             caches (Configuration > Développement > Performances).
+             444/555 again), plus the logo and favicon they name (from the
+             same folder). No code, no database. Then clear the caches
+             (Configuration > Développement > Performances).
   version    Show the version installed on the host.
 
 Options:
-  --settings FILE   (install) production settings.local.php to upload.
+  --settings FILE   (install) production settings.local.php to upload
+                    (default: settings.local.php of the production folder).
+  --prod DIR        Production folder (default: prod/partitions/ at the top
+                    of the repository).
   --with-settings   (update) also upload web/sites/default/settings.php,
                     reopening its permissions for the transfer.
   --dry-run         Show what would be uploaded or deleted; change nothing.
@@ -62,12 +81,12 @@ Options:
   --no-tls          Plain FTP (else FTP_TLS, yes by default).
   -h, --help        Show this help.
 
-Configuration: scripts/deploy-ftp.local.conf (ignored by git, optional when
---host, --user and --dir are given), copied from scripts/deploy-ftp.example.conf:
-FTP_HOST, FTP_USER, FTP_DIR, FTP_TLS.
+Configuration: deploy-ftp.conf of the production folder (optional when --host,
+--user and --dir are given; scripts/deploy-ftp.local.conf is still read if it
+is missing): FTP_HOST, FTP_USER, FTP_DIR, FTP_TLS.
 The password is asked each time (or read from FTP_PASSWORD), never stored.
 
-Requirements: git, lftp (macOS: brew install lftp), DDEV running.
+Requirements: git, lftp (macOS: brew install lftp), DDEV running (not for init).
 EOF
   exit "${1:-0}"
 }
@@ -80,8 +99,8 @@ fail() {
 COMMAND="${1:-}"
 case "$COMMAND" in
   install|update) shift; TAG="${1:-}"; [ -n "$TAG" ] && [ "${TAG#-}" = "$TAG" ] || usage 1; shift ;;
-  settings) shift; SETTINGS="${1:-}"; [ -n "$SETTINGS" ] && [ "${SETTINGS#-}" = "$SETTINGS" ] || usage 1; shift ;;
-  version) shift ;;
+  settings) shift; if [ -n "${1:-}" ] && [ "${1#-}" = "$1" ]; then SETTINGS="$1"; shift; fi ;;
+  init|version) shift ;;
   -h|--help) usage 0 ;;
   *) usage 1 ;;
 esac
@@ -97,6 +116,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) DRY_RUN="--dry-run" ;;
     --settings) SETTINGS="${2:-}"; shift ;;
+    --prod) PROD="${2:-}"; shift ;;
     --with-settings) WITH_SETTINGS=1 ;;
     --force) FORCE=1 ;;
     --host) OPT_HOST="${2:-}"; shift ;;
@@ -108,6 +128,36 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+
+# init: the production folder from the templates, without overwriting anything.
+if [ "$COMMAND" = init ]; then
+  mkdir -p "$PROD"
+  copy() { # source, target name
+    if [ -e "$PROD/$2" ]; then
+      echo "  kept     $PROD/$2"
+    elif [ -f "$1" ]; then
+      cp "$1" "$PROD/$2" && echo "  created  $PROD/$2"
+    fi
+  }
+  echo "Production folder: $PROD"
+  copy "$PROJECT/scaffold/settings.local.example.php" settings.local.php
+  copy "$PROJECT/scripts/deploy-ftp.example.conf" deploy-ftp.conf
+  for f in "$PROJECT"/web/sites/default/files/logo.* "$PROJECT"/web/sites/default/files/favicon.*; do
+    [ -f "$f" ] && copy "$f" "$(basename "$f")"
+  done
+  chmod 600 "$PROD/settings.local.php" "$PROD/deploy-ftp.conf" 2>/dev/null || true
+  TOP_DIR="$(cd "$PROJECT/.." && pwd)"
+  if git -C "$TOP_DIR" rev-parse --git-dir >/dev/null 2>&1 && ! git -C "$TOP_DIR" check-ignore -q "$PROD/settings.local.php"; then
+    echo "WARNING: $PROD is not ignored by git: add it to .gitignore before any commit." >&2
+  fi
+  echo "Next: fill in the TO_FILL values of settings.local.php and deploy-ftp.conf;"
+  echo "the logo and favicon named in settings.local.php must be in this folder."
+  exit 0
+fi
+
+SETTINGS="${SETTINGS:-$PROD/settings.local.php}"
+CONF="$PROD/deploy-ftp.conf"
+[ -f "$CONF" ] || CONF="$PROJECT/scripts/deploy-ftp.local.conf"
 
 command -v lftp >/dev/null || fail "lftp not found (macOS: brew install lftp)."
 FTP_HOST="" FTP_USER="" FTP_DIR="" FTP_TLS=""
@@ -122,7 +172,7 @@ FTP_DIR="${OPT_DIR:-$FTP_DIR}"
 FTP_TLS="${OPT_TLS:-${FTP_TLS:-yes}}"
 for v in FTP_HOST FTP_USER FTP_DIR; do
   [ -n "${!v}" ] && [ "${!v}" != TO_FILL ] \
-    || fail "$v missing: --$(printf '%s' "${v#FTP_}" | tr 'A-Z' 'a-z') option or $CONF (copy of scripts/deploy-ftp.example.conf)."
+    || fail "$v missing: --$(printf '%s' "${v#FTP_}" | tr 'A-Z' 'a-z') option or $PROD/deploy-ftp.conf (scripts/deploy-ftp.sh init)."
 done
 
 # Checks before connecting.
@@ -137,9 +187,38 @@ if [ "$COMMAND" = install ] || [ "$COMMAND" = update ]; then
     || fail "tag $TAG has no ${PREFIX}composer.lock."
 fi
 if [ "$COMMAND" = install ] || [ "$COMMAND" = settings ]; then
-  [ -n "$SETTINGS" ] && [ -f "$SETTINGS" ] || fail "$COMMAND needs the production settings.local.php FILE."
-  ! grep -q "TO_FILL" "$SETTINGS" || fail "$SETTINGS still contains TO_FILL placeholders."
+  [ -f "$SETTINGS" ] || fail "no production settings $SETTINGS (scripts/deploy-ftp.sh init, or --settings FILE)."
+  # Placeholders left outside the comments.
+  ! grep -v '^[[:space:]]*\(\*\|//\|#\|/\*\)' "$SETTINGS" | grep -q "TO_FILL" \
+    || fail "$SETTINGS still contains TO_FILL placeholders."
+  # Logo and favicon named in the settings ('sites/default/files/NAME'): the
+  # file NAME next to the settings is uploaded to web/sites/default/files/.
+  IDENTITY_FILES=""
+  for key in logo favicon; do
+    value="$(sed -n "s/^[[:space:]]*'$key'[[:space:]]*=>[[:space:]]*'\([^']*\)'.*/\1/p" "$SETTINGS" | head -n 1)"
+    [ -n "$value" ] || continue
+    case "$value" in
+      sites/default/files/*) ;;
+      *) fail "'$key' must be in sites/default/files/ (here: $value)." ;;
+    esac
+    file="$(dirname "$SETTINGS")/${value#sites/default/files/}"
+    [ -f "$file" ] || fail "'$key' names $value: put ${value#sites/default/files/} next to $SETTINGS."
+    IDENTITY_FILES="$IDENTITY_FILES$file
+"
+  done
 fi
+# Upload commands for the logo and favicon (web/sites/default/files/ exists).
+identity_files() {
+  local file
+  printf '%s' "${IDENTITY_FILES:-}" | while IFS= read -r file; do
+    [ -n "$file" ] || continue
+    if [ -n "$DRY_RUN" ]; then
+      echo "!echo 'would upload $file to web/sites/default/files/'"
+    else
+      echo "put \"$file\" -o \"web/sites/default/files/$(basename "$file")\""
+    fi
+  done
+}
 
 if [ -z "${FTP_PASSWORD:-}" ]; then
   read -r -s -p "FTP password for $FTP_USER: " FTP_PASSWORD
@@ -213,9 +292,7 @@ if [ "$COMMAND" = settings ]; then
       echo "chmod 444 web/sites/default/settings.local.php"
       echo "chmod 555 web/sites/default"
     fi
-    if [ -d "$PROJECT/web/sites/default/files" ]; then
-      echo "mirror -R $DRY_RUN --no-perms --verbose=1 --no-recursion -X .DS_Store -x ^\\.htaccess\$ \"$PROJECT/web/sites/default/files\" web/sites/default/files"
-    fi
+    identity_files
     echo "bye"
   } > "$TMP/settings.lftp"
   echo "settings${DRY_RUN:+ (dry run)}: $SETTINGS to $FTP_USER@$FTP_HOST:$FTP_DIR/web/sites/default/settings.local.php"
@@ -298,10 +375,9 @@ DELETE=""
 
   if [ "$COMMAND" = install ]; then
     echo "$MIRROR -x ^files/ -x ^settings\\.local\\.php\$ -x ^settings\\.ddev\\.php\$ \"$BUILD/web/sites/default\" web/sites/default"
-    # Logo and favicon (not in git): top level of the local files/, without generated subfolders.
-    if [ -d "$PROJECT/web/sites/default/files" ]; then
-      echo "$MIRROR --no-recursion -x ^\\.htaccess\$ \"$PROJECT/web/sites/default/files\" web/sites/default/files"
-    fi
+    # Logo and favicon (not in git): from the production folder.
+    [ -n "$DRY_RUN" ] || echo "mkdir -p -f web/sites/default/files"
+    identity_files
     if [ -z "$DRY_RUN" ]; then
       echo "put \"$SETTINGS\" -o web/sites/default/settings.local.php"
       echo "mkdir -p -f private/tmp"

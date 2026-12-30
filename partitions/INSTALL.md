@@ -23,10 +23,20 @@ et fonctionnement courant : [`CONFIGURATION.md`](CONFIGURATION.md). Sécurité e
 2. **Identité** : écrire `web/sites/default/settings.local.php` ([`CONFIGURATION.md`](CONFIGURATION.md) §1) ;
    vérifier le site en local ; choisir la liste des pupitres **avant** d'envoyer des partitions
    ([`CONFIGURATION.md`](CONFIGURATION.md) §3).
-3. **Réglages de production** : copier [`scaffold/settings.local.example.php`](scaffold/settings.local.example.php)
-   hors du dépôt et remplir les `TO_FILL` : base de données, `hash_salt` (`openssl rand -base64 55`),
+3. **Dossier de production** : `scripts/deploy-ftp.sh init` crée `prod/partitions/` à la racine du dépôt
+   (ignoré par git : il contient des mots de passe) avec tout ce qui est propre au site en ligne :
+   ```
+   prod/partitions/
+   ├── settings.local.php   # copie de scaffold/settings.local.example.php
+   ├── deploy-ftp.conf      # copie de scripts/deploy-ftp.example.conf
+   ├── logo.png             # copiés du site local s'il en a
+   └── favicon.png
+   ```
+   Remplir les `TO_FILL` de `settings.local.php` : base de données, `hash_salt` (`openssl rand -base64 55`),
    `trusted_host_patterns` (l'adresse du site), identité ([`CONFIGURATION.md`](CONFIGURATION.md) §1), adresse
-   d'envoi des emails, adresse des alertes de sécurité.
+   d'envoi des emails, adresse des alertes de sécurité. Le logo et le favicon nommés dans `'logo'` et `'favicon'`
+   (`sites/default/files/NOM`) doivent être dans ce dossier sous ce `NOM`. Garder ce dossier (et une copie
+   ailleurs) : il sert à réinstaller et à chaque commande `settings`.
 4. **Préparer l'envoi** :
    ```
    ddev drush cache:rebuild
@@ -34,19 +44,18 @@ et fonctionnement courant : [`CONFIGURATION.md`](CONFIGURATION.md). Sécurité e
    ddev export-db --file=../partotheque.sql.gz
    git tag -a v1.0.0 -m "Première mise en ligne"   # seule une version étiquetée s'envoie
    ```
-   Puis copier `scripts/deploy-ftp.example.conf` en `scripts/deploy-ftp.local.conf` (ignoré par git) : serveur
-   FTP, identifiant, dossier du projet sur l'hébergement (celui dont `web/` est la racine du sous-domaine) ; ou les
-   donner à chaque commande (`--host`, `--user`, `--dir`, `--no-tls`), qui passent avant le fichier. Le mot de passe
-   est demandé à chaque envoi.
+   Remplir `prod/partitions/deploy-ftp.conf` : serveur FTP, identifiant, dossier du projet sur l'hébergement
+   (celui dont `web/` est la racine du sous-domaine) ; ou les donner à chaque commande (`--host`, `--user`, `--dir`,
+   `--no-tls`), qui passent avant le fichier. Le mot de passe est demandé à chaque envoi.
 5. **Envoyer** :
    ```
-   scripts/deploy-ftp.sh install v1.0.0 --settings ../prod/settings.local.php --dry-run   # liste, sans rien envoyer
-   scripts/deploy-ftp.sh install v1.0.0 --settings ../prod/settings.local.php
+   scripts/deploy-ftp.sh install v1.0.0 --dry-run   # liste, sans rien envoyer
+   scripts/deploy-ftp.sh install v1.0.0
    ```
    Le script n'envoie jamais la copie de travail : il extrait l'étiquette (`git archive`) dans `.deploy/v1.0.0/`
    (ignoré par git), y installe les dépendances sans les outils de développement (`composer install --no-dev`,
    dans DDEV), puis envoie `config/`, `vendor/`, `web/`, `composer.json` et `composer.lock`, le fichier de réglages
-   sous le nom `web/sites/default/settings.local.php`, le logo et le favicon (premier niveau du dossier local
+   sous le nom `web/sites/default/settings.local.php`, le logo et le favicon (depuis `prod/partitions/`, vers
    `web/sites/default/files/`), crée `private/tmp/` (les sous-dossiers `sheets/` et `shares/` se créent
    seuls), puis met `settings.php` et `settings.local.php` en `444` et `web/sites/default` en `555` (sinon le
    rapport d'état signale « Protection désactivée »). En dernier, il dépose à côté de `web/` un fichier `VERSION`
@@ -143,13 +152,15 @@ La base ne change qu'à l'étape 4, dans le navigateur :
 ### Modifier la configuration
 - **`settings.local.php` de production** : nom de l'orchestre et du site, couleur, logo, favicon, adresse de
   contact, adresse d'envoi des emails, alertes de sécurité, place des liens de partage, base de données. La mise à
-  jour n'y touche jamais ; pour le changer, modifier sa copie (hors du dépôt, elle sert aussi à réinstaller) puis :
+  jour n'y touche jamais ; pour le changer, modifier `prod/partitions/settings.local.php` (ou remplacer le logo,
+  le favicon dans ce dossier) puis :
   ```
-  scripts/deploy-ftp.sh settings ../prod/settings.local.php --dry-run
-  scripts/deploy-ftp.sh settings ../prod/settings.local.php
+  scripts/deploy-ftp.sh settings --dry-run
+  scripts/deploy-ftp.sh settings
   ```
   Le script rouvre les droits le temps de l'envoi (puis remet `444` et `555`), envoie aussi le logo et le favicon
-  (premier niveau du dossier local `web/sites/default/files/`) et refuse un fichier qui contient encore `TO_FILL`.
+  nommés dans le fichier, refuse un fichier qui contient encore `TO_FILL` ou dont le logo ou le favicon manque.
+  Le fichier est envoyé **en entier** : il doit garder le mot de passe de la base.
   Ni code ni base : vider ensuite les caches (Configuration > Développement > Performances).
 - **Configuration Drupal** (tout ce qui se règle dans Configuration, Structure, Personnes > Rôles et
   permissions…) : rien à y faire en usage normal, l'identité est dans `settings.local.php`. Ce qu'on pourrait
@@ -166,12 +177,12 @@ machine peut reprendre, finir ou revenir en arrière, avec :
 - le dépôt cloné **avec les étiquettes** (`git fetch --tags`) : le script refuse une version en ligne dont il ne
   connaît pas le commit ;
 - DDEV démarré (`ddev start`) : les dépendances s'installent dans le conteneur ; lftp ;
-- le serveur, l'identifiant et le dossier : `scripts/deploy-ftp.local.conf` recréé à partir de
-  `scripts/deploy-ftp.example.conf`, ou les options `--host`, `--user`, `--dir` ; et le mot de passe FTP.
+- le serveur, l'identifiant et le dossier : `prod/partitions/deploy-ftp.conf` (copié depuis l'autre machine, ou
+  recréé par `scripts/deploy-ftp.sh init`), ou les options `--host`, `--user`, `--dir` ; et le mot de passe FTP.
 
 Ni la base locale, ni `settings.local.php`, ni `private/` ne sont nécessaires pour une mise à jour : le script
-n'envoie que ce qui vient de l'étiquette. (Une installation demande en plus le fichier de réglages de production et
-le logo et le favicon dans `web/sites/default/files/`.)
+n'envoie que ce qui vient de l'étiquette. (Une installation ou la commande `settings` demande en plus tout le dossier
+`prod/partitions/` : réglages, logo, favicon.)
 
 ### Envoi interrompu, retour arrière
 - **Pendant l'envoi**, le fichier `UPDATING` ferme le site à tout le monde, administrateurs compris (page

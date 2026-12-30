@@ -67,8 +67,8 @@ Onglet **Informations générales** > Configuration > **Modifier la configuratio
 
 ### 1.5 Accès FTP
 - Onglet **FTP-SSH** : noter le serveur (`ftp.clusterXXX.hosting.ovh.net`) et l'identifiant, pour
-  `partitions/scripts/deploy-ftp.local.conf` (`FTP_DIR=partitions`, le dossier dont `web/` est la racine du
-  multisite). Mot de passe oublié : « … » > **Modifier le mot de passe** sur la ligne de l'identifiant.
+  `prod/partitions/deploy-ftp.conf` (créé par `partitions/scripts/deploy-ftp.sh init` ; `FTP_DIR=partitions`, le
+  dossier dont `web/` est la racine du multisite). Mot de passe oublié : « … » > **Modifier le mot de passe** sur la ligne de l'identifiant.
 - Le script chiffre la connexion (FTPS) ; si elle est refusée, mettre `FTP_TLS=no` dans ce fichier.
 - Connaître le **chemin absolu** de l'hébergement (du type `/homez.XXX/utilisateur/`), pour `file_private_path` et
   `.htpasswd` : visible dans le rapport d'état Drupal après installation, ou via un fichier PHP temporaire

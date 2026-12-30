@@ -24,14 +24,14 @@ use Drupal\Core\Site\Settings;
  * @endcode
  *
  * Everything is optional: without settings, the site stays neutral (no
- * orchestra name nor logo, grey color, contact = site address).
+ * orchestra name nor logo, blue color, contact = site address).
  */
 final class Identity {
 
   /**
    * Color without a setting: neutral.
    */
-  public const COLOR = '#7a8794';
+  public const COLOR = '#2a6f97';
 
   private static function setting(string $name): string {
     try {

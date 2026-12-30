@@ -4,8 +4,8 @@
    theme use a darker version. */
 :root {
   color-scheme: light;
-  --color: #7a8794;
-  --on-color: #1a1206;
+  --color: #2a6f97;
+  --on-color: #fff;
   --color-light: color-mix(in srgb, var(--color) 75%, white);
   --bg: #faf8f5;
   --surface: #fff;

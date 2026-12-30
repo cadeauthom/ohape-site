@@ -3,9 +3,10 @@
 /**
  * Production settings: template, without secrets.
  *
- * Copy it under another name outside the repository, fill in the "TO_FILL"
- * values, then upload it to the host as partitions/web/sites/default/
- * settings.local.php (scripts/deploy-ftp.sh install --settings FILE does it).
+ * scripts/deploy-ftp.sh init copies it to prod/partitions/settings.local.php
+ * (ignored by git), next to the logo and favicon it names; replace the
+ * placeholders there. The script uploads it to the host as
+ * web/sites/default/settings.local.php (install, settings).
  * Never version the filled-in copy.
  */
 
@@ -39,7 +40,7 @@ $settings['partotheque'] = [
   // Address musicians can write to (login page, emails).
   'contact' => 'TO_FILL@example.org',
   // Main color (#rrggbb); the text on it adapts.
-  'color' => '#7a8794',
+  'color' => '#2a6f97',
   // Logo, relative to web/: put it once in web/sites/default/files/
   // (a folder the deployment never overwrites).
   'logo' => 'sites/default/files/logo.png',

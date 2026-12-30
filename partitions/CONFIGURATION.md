@@ -8,7 +8,7 @@ courant du site en ligne. Installation et mises à jour : [`INSTALL.md`](INSTALL
 ## 1. Identité de l'orchestre
 
 Le code partagé ne contient ni nom d'orchestre, ni logo, ni couleur, ni adresse : sans réglage, le site
-est neutre (gris, sans logo). Chaque orchestre les règle à l'installation dans **`settings.local.php`**
+est neutre (bleu `#2a6f97`, sans logo). Chaque orchestre les règle à l'installation dans **`settings.local.php`**
 (modèle : [`scaffold/settings.local.example.php`](scaffold/settings.local.example.php), fin du fichier) :
 
 ```php
@@ -28,9 +28,11 @@ $config['system.site']['mail'] = 'site@exemple.org';                  // adresse
 $config['update.settings']['notification']['emails'] = ['admin@exemple.org'];  // alertes de sécurité
 ```
 
-- Le **logo** se dépose **une fois** par FTP dans `web/sites/default/files/` (dossier jamais écrasé
-  par la synchronisation). PNG, JPG, SVG ou WebP ; affiché sur 52 px de haut. Le **favicon** aussi
-  (carré, 32 à 64 px) ; sans lui, l'icône du thème est gardée.
+- Le **logo** et le **favicon** ne sont pas dans git. En ligne, ils sont dans `web/sites/default/files/` (dossier
+  jamais touché par les mises à jour) : le script de déploiement les y envoie depuis `prod/partitions/`, sous le
+  nom écrit dans `'logo'` et `'favicon'` (INSTALL.md §1). En local, les mettre dans `web/sites/default/files/`.
+  Logo : PNG, JPG, SVG ou WebP, affiché sur 52 px de haut. Favicon : carré, 32 à 64 px ; sans lui, l'icône du thème
+  est gardée.
 - Les emails envoyés aux musiciens utilisent `[site:name]` et `[partotheque:contact]` : rien à modifier
   dans la configuration.
 - Le mot de passe des musiciens ne peut pas contenir le nom de l'orchestre.
@@ -38,7 +40,7 @@ $config['update.settings']['notification']['emails'] = ['admin@exemple.org'];  /
   leur mot de passe ; la page de connexion le refuse, sans même le vérifier, et propose « demander un lien de
   connexion » (page `/password`, lien envoyé à l'adresse du compte, valable 24 h, une seule fois). Un mot de passe
   volé ou deviné ne sert donc à rien. Si les emails ne partent plus : passer le réglage à `FALSE`
-  (`scripts/deploy-ftp.sh settings FICHIER`), se connecter, régler l'envoi, puis le remettre à `TRUE`.
+  (`scripts/deploy-ftp.sh settings`), se connecter, régler l'envoi, puis le remettre à `TRUE`.
 - En local, la même chose dans `web/sites/default/settings.local.php` (ignoré par git).
 
 ---
